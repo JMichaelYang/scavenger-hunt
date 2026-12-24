@@ -3,12 +3,9 @@ import type { Game, Team, Timestamp } from "./game";
 import type { Hint, Hunt, Quest } from "./hunt";
 import type { HintBoughtEvent, Media, PlayEvent, SubmissionStatus, SubmittedEvent } from "./play-event";
 
-/** Where a team stands. Always worked out from the game's events, never stored. */
 export interface TeamProgress {
   openQuests: OpenQuest[];
-  /** The latest submission for each submitted quest. */
   submissions: Submission[];
-  /** Points from accepted quests, minus the cost of bought hints. Can be negative. */
   score: number;
 }
 
@@ -16,11 +13,9 @@ export interface OpenQuest {
   quest: Quest;
   openedAt: Timestamp;
   openHints: Hint[];
-  /** The next hint in order. Missing when every hint is open. */
   nextHint?: NextHint;
 }
 
-/** Leaves out the hint's content, because the team has not opened it yet. */
 export type NextHint =
   | { id: string; type: "forPoints"; cost: number }
   | { id: string; type: "timed"; opensAt: Timestamp };
@@ -99,10 +94,8 @@ function getOpenQuests(
   const { startedAt } = game;
   if (startedAt === undefined) return [];
 
-  // Nothing new opens once time runs out.
   const asOf = Math.min(now, startedAt + hunt.duration);
 
-  // Use first submissions, so submitting again never moves an unlock.
   const firstSubmittedAt = new Map<string, Timestamp>();
   for (const { questId, at } of submitted) {
     if (!firstSubmittedAt.has(questId)) firstSubmittedAt.set(questId, at);
@@ -115,7 +108,6 @@ function getOpenQuests(
   });
 }
 
-/** Returns undefined while the quest is still waiting on submissions. */
 function getQuestOpenedAt(
   team: Team,
   quest: Quest,
@@ -133,7 +125,6 @@ function getQuestOpenedAt(
       return times.every((time) => time !== undefined) ? Math.max(...times) : undefined;
     }
     case "afterSubmissions":
-      // Map keeps insertion order, which is the order of first submission.
       return [...firstSubmittedAt.values()][unlock.count - 1];
   }
 }

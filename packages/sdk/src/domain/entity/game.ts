@@ -1,15 +1,12 @@
 import { findDuplicates, findUnlockProblems } from "./hunt";
 import type { Hunt, Quest, QuestUnlock } from "./hunt";
 
-/** Point in time, in milliseconds since the Unix epoch. */
 export type Timestamp = number;
 
-/** One playing of a hunt. */
 export interface Game {
   id: string;
   huntId: string;
   teams: Team[];
-  /** Missing until the game starts. */
   startedAt?: Timestamp;
 }
 
@@ -17,7 +14,6 @@ export interface Team {
   id: string;
   name: string;
   players: Player[];
-  /** Replaces the unlock of individual quests for this team, by quest id. */
   unlocks: Record<string, QuestUnlock>;
 }
 
@@ -30,10 +26,6 @@ export function questUnlockFor(team: Team, quest: Quest): QuestUnlock {
   return team.unlocks[quest.id] ?? quest.unlock;
 }
 
-/**
- * Describes each mistake in how a game is set up for its hunt. Empty when there are none.
- * Expects the hunt itself to have no problems.
- */
 export function findGameProblems(hunt: Hunt, game: Game): string[] {
   const problems: string[] = [];
   const questIds = hunt.quests.map((quest) => quest.id);
@@ -60,7 +52,6 @@ export function findGameProblems(hunt: Hunt, game: Game): string[] {
   return problems;
 }
 
-/** Finds quests that stay closed even if the team submits everything it can. */
 function findUnreachableQuests(hunt: Hunt, team: Team): Quest[] {
   const reachable = new Set<string>();
   const canOpen = (quest: Quest): boolean => {
@@ -77,7 +68,6 @@ function findUnreachableQuests(hunt: Hunt, team: Team): Quest[] {
     }
   };
 
-  // Each newly reachable quest can make others reachable, so repeat until nothing changes.
   let closed = hunt.quests;
   for (;;) {
     const opened = closed.filter(canOpen);

@@ -1,7 +1,5 @@
-/** Length of time in milliseconds. */
 export type Duration = number;
 
-/** The content of a scavenger hunt, written before anyone plays it. */
 export interface Hunt {
   id: string;
   name: string;
@@ -11,22 +9,18 @@ export interface Hunt {
 
 export interface Quest {
   id: string;
-  /** Freeform label for display, such as "main" or "side". */
   type: string;
   title: string;
   description: string;
-  /** Image URLs. */
   images: string[];
   points: number;
   unlock: QuestUnlock;
-  /** Opened in order. */
   hints: Hint[];
 }
 
 export interface Hint {
   id: string;
   text: string;
-  /** Image URLs. */
   images: string[];
   unlock: HintUnlock;
 }
@@ -34,9 +28,7 @@ export interface Hint {
 export type QuestUnlock =
   | { type: "atStart" }
   | { type: "afterGameStart"; duration: Duration }
-  /** Opens once the team has submitted every listed quest. */
   | { type: "afterQuests"; questIds: string[] }
-  /** Opens once the team has submitted any `count` different quests. */
   | { type: "afterSubmissions"; count: number };
 
 export type HintUnlock =
@@ -44,7 +36,6 @@ export type HintUnlock =
   | { type: "afterQuestOpens"; duration: Duration }
   | { type: "forPoints"; cost: number };
 
-/** Describes each mistake in a hunt's content. Empty when there are none. */
 export function findHuntProblems(hunt: Hunt): string[] {
   const problems: string[] = [];
   if (!(hunt.duration > 0)) problems.push("Hunt duration must be more than 0.");
