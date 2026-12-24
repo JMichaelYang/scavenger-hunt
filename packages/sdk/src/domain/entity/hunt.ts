@@ -1,9 +1,7 @@
-export type Duration = number;
-
 export interface Hunt {
   id: string;
   name: string;
-  duration: Duration;
+  durationMs: number;
   quests: Quest[];
 }
 
@@ -28,17 +26,17 @@ export interface Hint {
 
 export type QuestUnlock =
   | { type: "atStart" }
-  | { type: "afterGameStart"; duration: Duration }
+  | { type: "afterGameStart"; durationMs: number }
   | { type: "afterQuests"; questIds: string[]; count?: number };
 
 export type HintUnlock =
   | { type: "withQuest" }
-  | { type: "afterQuestOpens"; duration: Duration }
+  | { type: "afterQuestOpens"; durationMs: number }
   | { type: "forPoints"; cost: number };
 
 export function findHuntProblems(hunt: Hunt): string[] {
   const problems: string[] = [];
-  if (!(hunt.duration > 0)) problems.push("Hunt duration must be more than 0.");
+  if (!(hunt.durationMs > 0)) problems.push("Hunt duration must be more than 0.");
 
   const questIds = hunt.quests.map((quest) => quest.id);
   for (const id of findDuplicates(questIds)) {
@@ -61,7 +59,7 @@ export function findHuntProblems(hunt: Hunt): string[] {
       if (unlock.type === "forPoints" && !(unlock.cost >= 0)) {
         problems.push(`${name} hint "${id}" must cost 0 or more points.`);
       }
-      if (unlock.type === "afterQuestOpens" && !(unlock.duration >= 0)) {
+      if (unlock.type === "afterQuestOpens" && !(unlock.durationMs >= 0)) {
         problems.push(`${name} hint "${id}" must wait for 0 or more time.`);
       }
     }
@@ -74,7 +72,7 @@ export function findUnlockProblems(name: string, unlock: QuestUnlock, questIds: 
     case "atStart":
       return [];
     case "afterGameStart":
-      return unlock.duration >= 0 ? [] : [`${name} must wait for 0 or more time.`];
+      return unlock.durationMs >= 0 ? [] : [`${name} must wait for 0 or more time.`];
     case "afterQuests": {
       const listed = new Set(unlock.questIds);
       if (listed.size === 0) return [`${name} must wait for at least one quest.`];

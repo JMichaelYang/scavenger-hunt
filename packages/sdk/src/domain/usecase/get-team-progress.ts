@@ -1,8 +1,8 @@
-import { questUnlockFor } from "./game";
-import type { Game, Team, Timestamp } from "./game";
-import { isCorrectAnswer } from "./hunt";
-import type { Hint, Hunt, Quest } from "./hunt";
-import type { HintBoughtEvent, HostStatus, Media, PlayEvent, SubmittedEvent } from "./play-event";
+import { questUnlockFor } from "../entity/game";
+import type { Game, Team, EpochMs } from "../entity/game";
+import { isCorrectAnswer } from "../entity/hunt";
+import type { Hint, Hunt, Quest } from "../entity/hunt";
+import type { HintBoughtEvent, HostStatus, Media, PlayEvent, SubmittedEvent } from "../entity/play-event";
 
 export interface TeamProgress {
   openQuests: OpenQuest[];
@@ -13,21 +13,21 @@ export interface TeamProgress {
 export interface OpenQuest {
   quest: Omit<Quest, "hints" | "answers">;
   needsAnswer: boolean;
-  openedAt: Timestamp;
+  openedAt: EpochMs;
   openHints: Hint[];
   nextHint?: NextHint;
 }
 
 export type NextHint =
   | { id: string; type: "forPoints"; cost: number }
-  | { id: string; type: "timed"; opensAt: Timestamp };
+  | { id: string; type: "timed"; opensAt: EpochMs };
 
 export interface Submission {
   id: string;
   questId: string;
   media: Media[];
   answer?: string;
-  submittedAt: Timestamp;
+  submittedAt: EpochMs;
   status: SubmissionStatus;
 }
 
@@ -38,12 +38,12 @@ export function getTeamProgress(
   game: Game,
   team: Team,
   events: PlayEvent[],
-  now: Timestamp,
+  now: EpochMs,
 ): TeamProgress {
   const { startedAt } = game;
   if (startedAt === undefined) return { openQuests: [], submissions: [], score: 0 };
 
-  const endsAt = game.endsAt ?? startedAt + hunt.duration;
+  const endsAt = game.endsAt ?? startedAt + hunt.durationMs;
   const isInPlay = ({ at }: PlayEvent) => at >= startedAt && at <= endsAt;
 
   const teamEvents = events
@@ -81,8 +81,8 @@ function passesOnItsOwn(hunt: Hunt, { questId, answer }: SubmittedEvent): boolea
   return answers === undefined || isCorrectAnswer(answers, answer ?? "");
 }
 
-function getPassedAt(hunt: Hunt, submitted: SubmittedEvent[], events: PlayEvent[]): Map<string, Timestamp> {
-  const passedAt = new Map<string, Timestamp>();
+function getPassedAt(hunt: Hunt, submitted: SubmittedEvent[], events: PlayEvent[]): Map<string, EpochMs> {
+  const passedAt = new Map<string, EpochMs>();
   for (const submission of submitted) {
     const passing = passesOnItsOwn(hunt, submission)
       ? submission
@@ -114,10 +114,10 @@ function getScore(hunt: Hunt, submissions: Submission[], purchases: HintBoughtEv
 function getOpenQuests(
   hunt: Hunt,
   team: Team,
-  startedAt: Timestamp,
-  passedAt: Map<string, Timestamp>,
+  startedAt: EpochMs,
+  passedAt: Map<string, EpochMs>,
   purchases: HintBoughtEvent[],
-  asOf: Timestamp,
+  asOf: EpochMs,
 ): OpenQuest[] {
   return hunt.quests.flatMap((quest) => {
     const openedAt = getQuestOpenedAt(team, quest, startedAt, passedAt);
@@ -135,15 +135,15 @@ function getOpenQuests(
 function getQuestOpenedAt(
   team: Team,
   quest: Quest,
-  startedAt: Timestamp,
-  passedAt: Map<string, Timestamp>,
-): Timestamp | undefined {
+  startedAt: EpochMs,
+  passedAt: Map<string, EpochMs>,
+): EpochMs | undefined {
   const unlock = questUnlockFor(team, quest);
   switch (unlock.type) {
     case "atStart":
       return startedAt;
     case "afterGameStart":
-      return startedAt + unlock.duration;
+      return startedAt + unlock.durationMs;
     case "afterQuests": {
       const listed = new Set(unlock.questIds);
       const times = [...passedAt]
@@ -157,9 +157,9 @@ function getQuestOpenedAt(
 
 function getHints(
   quest: Quest,
-  questOpenedAt: Timestamp,
+  questOpenedAt: EpochMs,
   purchases: HintBoughtEvent[],
-  asOf: Timestamp,
+  asOf: EpochMs,
 ): Pick<OpenQuest, "openHints" | "nextHint"> {
   const openHints: Hint[] = [];
   for (const hint of quest.hints) {
@@ -167,8 +167,8 @@ function getHints(
     if (unlock.type === "forPoints" && !findPurchase(purchases, quest, hint)) {
       return { openHints, nextHint: { id, type: "forPoints", cost: unlock.cost } };
     }
-    if (unlock.type === "afterQuestOpens" && questOpenedAt + unlock.duration > asOf) {
-      return { openHints, nextHint: { id, type: "timed", opensAt: questOpenedAt + unlock.duration } };
+    if (unlock.type === "afterQuestOpens" && questOpenedAt + unlock.durationMs > asOf) {
+      return { openHints, nextHint: { id, type: "timed", opensAt: questOpenedAt + unlock.durationMs } };
     }
     openHints.push(hint);
   }

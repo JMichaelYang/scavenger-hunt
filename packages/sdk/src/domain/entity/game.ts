@@ -1,14 +1,14 @@
 import { findDuplicates, findUnlockProblems } from "./hunt";
 import type { Hunt, Quest, QuestUnlock } from "./hunt";
 
-export type Timestamp = number;
+export type EpochMs = number;
 
 export interface Game {
   id: string;
   huntId: string;
   teams: Team[];
-  startedAt?: Timestamp;
-  endsAt?: Timestamp;
+  startedAt?: EpochMs;
+  endsAt?: EpochMs;
 }
 
 export interface Team {
@@ -28,6 +28,8 @@ export function questUnlockFor(team: Team, quest: Quest): QuestUnlock {
 }
 
 export function findGameProblems(hunt: Hunt, game: Game): string[] {
+  if (game.huntId !== hunt.id) return [`Game is for hunt "${game.huntId}", not "${hunt.id}".`];
+
   const problems: string[] = [];
   const questIds = hunt.quests.map((quest) => quest.id);
 
@@ -46,34 +48,49 @@ export function findGameProblems(hunt: Hunt, game: Game): string[] {
       }
       problems.push(...findUnlockProblems(`${name} quest "${questId}"`, unlock, questIds));
     }
-    for (const quest of findUnreachableQuests(hunt, team)) {
-      problems.push(`${name} can never open quest "${quest.id}".`);
-    }
+    problems.push(...findUnreachableContent(hunt, team).map((content) => `${name} can never open ${content}.`));
   }
   return problems;
 }
 
-function findUnreachableQuests(hunt: Hunt, team: Team): Quest[] {
-  const reachable = new Set<string>();
-  const canOpen = (quest: Quest): boolean => {
+function findUnreachableContent(hunt: Hunt, team: Team): string[] {
+  const openings = findEarliestOpenings(hunt, team);
+  return hunt.quests.flatMap((quest) => {
+    const opensAfterMs = openings.get(quest.id) ?? Infinity;
+    if (opensAfterMs >= hunt.durationMs) return [`quest "${quest.id}"`];
+    return quest.hints
+      .filter(({ unlock }) => unlock.type === "afterQuestOpens" && opensAfterMs + unlock.durationMs >= hunt.durationMs)
+      .map((hint) => `hint "${hint.id}" of quest "${quest.id}"`);
+  });
+}
+
+function findEarliestOpenings(hunt: Hunt, team: Team): Map<string, number> {
+  const openings = new Map<string, number>();
+  const getOpening = (quest: Quest): number => {
     const unlock = questUnlockFor(team, quest);
     switch (unlock.type) {
       case "atStart":
-        return true;
+        return 0;
       case "afterGameStart":
-        return unlock.duration < hunt.duration;
+        return unlock.durationMs;
       case "afterQuests": {
         const listed = [...new Set(unlock.questIds)];
-        return listed.filter((id) => reachable.has(id)).length >= (unlock.count ?? listed.length);
+        const times = listed.map((id) => openings.get(id) ?? Infinity).sort((a, b) => a - b);
+        return times[(unlock.count ?? listed.length) - 1] ?? Infinity;
       }
     }
   };
 
-  let closed = hunt.quests;
-  for (;;) {
-    const opened = closed.filter(canOpen);
-    if (opened.length === 0) return closed;
-    for (const quest of opened) reachable.add(quest.id);
-    closed = closed.filter((quest) => !reachable.has(quest.id));
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const quest of hunt.quests) {
+      const opening = getOpening(quest);
+      if (opening < (openings.get(quest.id) ?? Infinity)) {
+        openings.set(quest.id, opening);
+        changed = true;
+      }
+    }
   }
+  return openings;
 }

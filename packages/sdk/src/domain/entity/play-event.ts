@@ -1,4 +1,4 @@
-import type { Timestamp } from "./game";
+import type { EpochMs } from "./game";
 
 export type PlayEvent = SubmittedEvent | HintBoughtEvent | StatusChangedEvent;
 
@@ -6,7 +6,7 @@ interface PlayEventBase {
   id: string;
   gameId: string;
   teamId: string;
-  at: Timestamp;
+  at: EpochMs;
 }
 
 export interface SubmittedEvent extends PlayEventBase {
