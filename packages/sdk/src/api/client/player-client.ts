@@ -15,25 +15,30 @@ import type { GetStandingsUseCase } from "../../application/usecase/get-standing
 import type { GetTeamProgressUseCase } from "../../application/usecase/get-team-progress-usecase";
 import type { SubmitAnswerUseCase } from "../../application/usecase/submit-answer-usecase";
 
-interface PlayerUseCases {
-  getTeamProgress: GetTeamProgressUseCase;
-  submitAnswer: SubmitAnswerUseCase;
-  buyHint: BuyHintUseCase;
-  getStandings: GetStandingsUseCase;
-}
-
 export class PlayerClient {
-  private readonly useCases: PlayerUseCases;
+  private readonly getTeamProgressUseCase: GetTeamProgressUseCase;
+  private readonly submitAnswerUseCase: SubmitAnswerUseCase;
+  private readonly buyHintUseCase: BuyHintUseCase;
+  private readonly getStandingsUseCase: GetStandingsUseCase;
   private readonly ids: { gameId: string; teamId: string; playerId: string };
 
-  constructor(useCases: PlayerUseCases, ids: { gameId: string; teamId: string; playerId: string }) {
-    this.useCases = useCases;
+  constructor(
+    getTeamProgressUseCase: GetTeamProgressUseCase,
+    submitAnswerUseCase: SubmitAnswerUseCase,
+    buyHintUseCase: BuyHintUseCase,
+    getStandingsUseCase: GetStandingsUseCase,
+    ids: { gameId: string; teamId: string; playerId: string },
+  ) {
+    this.getTeamProgressUseCase = getTeamProgressUseCase;
+    this.submitAnswerUseCase = submitAnswerUseCase;
+    this.buyHintUseCase = buyHintUseCase;
+    this.getStandingsUseCase = getStandingsUseCase;
     this.ids = ids;
   }
 
   getProgress(): Promise<ResultDto<TeamProgressDto, GetTeamProgressRefusalDto>> {
     const { gameId, teamId } = this.ids;
-    return this.useCases.getTeamProgress.execute({ gameId, teamId });
+    return this.getTeamProgressUseCase.execute({ gameId, teamId });
   }
 
   submitAnswer(input: {
@@ -42,7 +47,7 @@ export class PlayerClient {
     answer: AnswerDto;
   }): Promise<ResultDto<{ status: SubmissionStatusDto }, SubmitAnswerRefusalDto>> {
     const { requestId, questId, answer } = input;
-    return this.useCases.submitAnswer.execute({ ...this.ids, eventId: requestId, questId, answer });
+    return this.submitAnswerUseCase.execute({ ...this.ids, eventId: requestId, questId, answer });
   }
 
   buyHint(input: {
@@ -51,11 +56,11 @@ export class PlayerClient {
     hintId: string;
   }): Promise<ResultDto<HintDto, BuyHintRefusalDto>> {
     const { requestId, questId, hintId } = input;
-    return this.useCases.buyHint.execute({ ...this.ids, eventId: requestId, questId, hintId });
+    return this.buyHintUseCase.execute({ ...this.ids, eventId: requestId, questId, hintId });
   }
 
   getStandings(): Promise<ResultDto<StandingDto[], GetStandingsRefusalDto>> {
     const { gameId } = this.ids;
-    return this.useCases.getStandings.execute({ gameId });
+    return this.getStandingsUseCase.execute({ gameId });
   }
 }
