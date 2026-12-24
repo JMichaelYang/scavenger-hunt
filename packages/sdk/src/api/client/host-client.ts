@@ -20,39 +20,50 @@ import type { OpenQuestUseCase } from "../../application/usecase/open-quest-usec
 import type { SetSubmissionStatusUseCase } from "../../application/usecase/set-submission-status-usecase";
 import type { StartGameUseCase } from "../../application/usecase/start-game-usecase";
 
-export interface HostUseCases {
-  drawTeams: DrawTeamsUseCase;
-  createGame: CreateGameUseCase;
-  startGame: StartGameUseCase;
-  changeGameEnd: ChangeGameEndUseCase;
-  openQuest: OpenQuestUseCase;
-  setSubmissionStatus: SetSubmissionStatusUseCase;
-  getGameOverview: GetGameOverviewUseCase;
-}
-
 export class HostClient {
-  private readonly useCases: HostUseCases;
+  private readonly drawTeamsUseCase: DrawTeamsUseCase;
+  private readonly createGameUseCase: CreateGameUseCase;
+  private readonly startGameUseCase: StartGameUseCase;
+  private readonly changeGameEndUseCase: ChangeGameEndUseCase;
+  private readonly openQuestUseCase: OpenQuestUseCase;
+  private readonly setSubmissionStatusUseCase: SetSubmissionStatusUseCase;
+  private readonly getGameOverviewUseCase: GetGameOverviewUseCase;
   private readonly ids: { gameId: string };
 
-  constructor(useCases: HostUseCases, ids: { gameId: string }) {
-    this.useCases = useCases;
+  constructor(
+    drawTeamsUseCase: DrawTeamsUseCase,
+    createGameUseCase: CreateGameUseCase,
+    startGameUseCase: StartGameUseCase,
+    changeGameEndUseCase: ChangeGameEndUseCase,
+    openQuestUseCase: OpenQuestUseCase,
+    setSubmissionStatusUseCase: SetSubmissionStatusUseCase,
+    getGameOverviewUseCase: GetGameOverviewUseCase,
+    ids: { gameId: string },
+  ) {
+    this.drawTeamsUseCase = drawTeamsUseCase;
+    this.createGameUseCase = createGameUseCase;
+    this.startGameUseCase = startGameUseCase;
+    this.changeGameEndUseCase = changeGameEndUseCase;
+    this.openQuestUseCase = openQuestUseCase;
+    this.setSubmissionStatusUseCase = setSubmissionStatusUseCase;
+    this.getGameOverviewUseCase = getGameOverviewUseCase;
     this.ids = ids;
   }
 
   drawTeams(input: { players: PlayerDto[]; teamCount: number }): ResultDto<PlayerDto[][], DrawTeamsRefusalDto> {
-    return this.useCases.drawTeams.execute(input);
+    return this.drawTeamsUseCase.execute(input);
   }
 
   createGame(input: { huntId: string; teams: TeamSetupDto[] }): Promise<ResultDto<undefined, CreateGameRefusalDto>> {
-    return this.useCases.createGame.execute({ ...input, ...this.ids });
+    return this.createGameUseCase.execute({ ...input, ...this.ids });
   }
 
   startGame(input: { startsAt?: number } = {}): Promise<ResultDto<undefined, StartGameRefusalDto>> {
-    return this.useCases.startGame.execute({ ...input, ...this.ids });
+    return this.startGameUseCase.execute({ ...input, ...this.ids });
   }
 
   changeGameEnd(input: { endsAt?: number } = {}): Promise<ResultDto<undefined, ChangeGameEndRefusalDto>> {
-    return this.useCases.changeGameEnd.execute({ ...input, ...this.ids });
+    return this.changeGameEndUseCase.execute({ ...input, ...this.ids });
   }
 
   openQuest(input: {
@@ -61,7 +72,7 @@ export class HostClient {
     questId: string;
   }): Promise<ResultDto<undefined, OpenQuestRefusalDto>> {
     const { requestId, teamId, questId } = input;
-    return this.useCases.openQuest.execute({ ...this.ids, eventId: requestId, teamId, questId });
+    return this.openQuestUseCase.execute({ ...this.ids, eventId: requestId, teamId, questId });
   }
 
   setSubmissionStatus(input: {
@@ -70,10 +81,10 @@ export class HostClient {
     status: HostStatusDto;
   }): Promise<ResultDto<undefined, SetSubmissionStatusRefusalDto>> {
     const { requestId, submissionId, status } = input;
-    return this.useCases.setSubmissionStatus.execute({ ...this.ids, eventId: requestId, submissionId, status });
+    return this.setSubmissionStatusUseCase.execute({ ...this.ids, eventId: requestId, submissionId, status });
   }
 
   getGameOverview(): Promise<ResultDto<GameOverviewDto, GetGameOverviewRefusalDto>> {
-    return this.useCases.getGameOverview.execute(this.ids);
+    return this.getGameOverviewUseCase.execute(this.ids);
   }
 }
