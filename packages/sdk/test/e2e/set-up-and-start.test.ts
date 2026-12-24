@@ -1,20 +1,11 @@
 import { expect, test } from "vitest";
 import { createSdk } from "../../src/index";
-import type { PlayerClient, ResultDto } from "../../src/index";
 import { createClock } from "./support/clock";
+import { getOpenQuestIds, getValue } from "./support/results";
 import { blueTeam, gameId, greenTeam, players, redTeam, setUpGame } from "./support/sample-game";
 import { MINUTE_MS, sampleHunt } from "./support/sample-hunt";
 
 const done = { ok: true, value: undefined };
-
-function getValue<T>(result: ResultDto<T, string>): T {
-  if (!result.ok) throw new Error(`Refused: ${result.reason}`);
-  return result.value;
-}
-
-async function getOpenQuestIds(player: PlayerClient): Promise<string[]> {
-  return getValue(await player.getProgress()).openQuests.map(({ id }) => id);
-}
 
 test("the host draws teams, creates the game and starts it, and each team sees only its own first quest", async () => {
   const clock = createClock();
