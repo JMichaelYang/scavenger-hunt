@@ -6,7 +6,8 @@
   "exports": "./src/index.ts",
   "scripts": {
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate-migration": "atlas migrate diff --dir file://migrations --to file://schema.sql --dev-url 'sqlite://dev?mode=memory'"
   },
   "devDependencies": {
     "vitest": "^5.1.2"

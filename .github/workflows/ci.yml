@@ -22,6 +22,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
+      - uses: ariga/setup-atlas@v0
+        with:
+          version: v1.4.8
+      - name: Check that migrations match the schema
+        run: |
+          pnpm --filter @scavenger-hunt/sdk generate-migration missing_migration
+          changes="$(git status --porcelain --untracked-files=all -- packages/sdk/migrations)"
+          if [ -n "$changes" ]; then
+            echo "::error::packages/sdk/schema.sql changed without a migration. Run generate-migration and commit the result."
+            echo "$changes"
+            exit 1
+          fi
 
   test:
     runs-on: ubuntu-latest

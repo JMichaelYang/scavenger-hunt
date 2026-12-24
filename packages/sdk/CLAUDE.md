@@ -24,6 +24,8 @@ src/
     model/     stored and wire formats, and their mapping to entities
 test/
   e2e/         one file per user journey
+schema.sql     every database table; the source of truth
+migrations/    generated from schema.sql; never edited by hand
 ```
 
 ### Dependencies
@@ -61,6 +63,25 @@ test/
 3. Add the use case, its DTOs and the repo interfaces in `application/`.
 4. Implement the repos, sources and models in `data/`.
 5. Expose it through `api/client`, then wire it in `di/`.
+
+## Database
+
+Queries are plain SQL, with no ORM. To change a table, edit `schema.sql`, then generate a migration and commit both:
+
+```sh
+pnpm --filter @scavenger-hunt/sdk generate-migration <name>
+```
+
+- Name the migration after the change, such as `add_team_color`.
+- Never edit, rename or delete a file in `migrations/`. To fix a mistake, change the schema and generate another migration.
+- CI fails if `schema.sql` changed without a migration.
+- Mark key columns `NOT NULL`, because SQLite allows `NULL` in primary keys that aren't integers.
+
+The command needs [Atlas](https://atlasgo.io) but no account or login. Install the version pinned in `.github/workflows/ci.yml`:
+
+```sh
+curl -sSf https://atlasgo.sh | ATLAS_VERSION=v1.4.8 sh
+```
 
 ## Testing
 
