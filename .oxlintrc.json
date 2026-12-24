@@ -69,7 +69,7 @@
       }
     },
     {
-      "files": ["packages/sdk/e2e/**"],
+      "files": ["packages/sdk/test/**"],
       "rules": {
         "no-restricted-imports": ["error", {
           "patterns": [
