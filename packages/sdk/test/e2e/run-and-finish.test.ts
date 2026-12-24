@@ -1,0 +1,183 @@
+import { expect, test } from "vitest";
+import type { AnswerDto, HostClient, TeamOverviewDto } from "../../src/index";
+import { getOpenQuestIds, getValue } from "./support/results";
+import { blueTeam, greenTeam, players, redTeam, setUpGame } from "./support/sample-game";
+import { MINUTE_MS, sampleHunt } from "./support/sample-hunt";
+
+const done = { ok: true, value: undefined };
+const accepted = { ok: true, value: { status: "accepted" } };
+const photo: AnswerDto = { type: "media", media: [{ id: "photo", kind: "photo" }] };
+
+async function getTeamOverview(host: HostClient, teamId: string): Promise<TeamOverviewDto> {
+  const team = getValue(await host.getGameOverview()).teams.find(({ id }) => id === teamId);
+  if (!team) throw new Error(`The overview has no team "${teamId}"`);
+  return team;
+}
+
+test("the host watches both teams and corrects submissions without closing the quests they opened", async () => {
+  const { sdk, host } = await setUpGame({ started: true });
+  const ruby = sdk.player(players.ruby);
+  const rory = sdk.player(players.rory);
+  const bella = sdk.player(players.bella);
+
+  expect(await ruby.submitAnswer({ requestId: "ruby-photo", questId: "first-red", answer: photo })).toEqual(accepted);
+  expect(await bella.submitAnswer({ requestId: "bella-photo", questId: "first-blue", answer: photo })).toEqual(
+    accepted,
+  );
+  expect(getValue(await host.getGameOverview()).teams).toMatchObject([
+    {
+      name: "Red Team",
+      progress: { score: 10, submissions: [{ playerId: "ruby", questId: "first-red", status: "accepted" }] },
+    },
+    {
+      name: "Blue Team",
+      progress: { score: 20, submissions: [{ playerId: "bella", questId: "first-blue", status: "accepted" }] },
+    },
+  ]);
+
+  const openAfterPassing = ["first-red", "first-blue", "first-green", "text"];
+  expect(await getOpenQuestIds(ruby)).toEqual(openAfterPassing);
+  expect(
+    await host.setSubmissionStatus({ requestId: "typo", submissionId: "missing", status: "disqualified" }),
+  ).toEqual({ ok: false, reason: "submissionNotFound" });
+  for (const teamId of ["red", "blue"]) {
+    const submissionId = (await getTeamOverview(host, teamId)).progress.submissions[0]?.id ?? "";
+    expect(
+      await host.setSubmissionStatus({ requestId: `disqualify-${teamId}`, submissionId, status: "disqualified" }),
+    ).toEqual(done);
+  }
+  for (const player of [ruby, bella]) {
+    expect(getValue(await player.getProgress())).toMatchObject({
+      score: 0,
+      submissions: [{ status: "disqualified" }],
+    });
+    expect(await getOpenQuestIds(player)).toEqual(openAfterPassing);
+  }
+
+  expect(await rory.submitAnswer({ requestId: "rory-photo", questId: "first-red", answer: photo })).toEqual(accepted);
+  expect(getValue(await ruby.getProgress())).toMatchObject({
+    score: 10,
+    submissions: [{ status: "disqualified" }, { status: "accepted" }],
+  });
+
+  const blueSubmissionId = (await getTeamOverview(host, "blue")).progress.submissions[0]?.id ?? "";
+  expect(
+    await host.setSubmissionStatus({
+      requestId: "restore-blue",
+      submissionId: blueSubmissionId,
+      status: "accepted",
+    }),
+  ).toEqual(done);
+  expect(getValue(await bella.getProgress())).toMatchObject({ score: 20, submissions: [{ status: "accepted" }] });
+
+  expect(
+    await ruby.submitAnswer({
+      requestId: "ruby-text",
+      questId: "text",
+      answer: { type: "text", text: "Velvet Pelicans" },
+    }),
+  ).toEqual({ ok: true, value: { status: "incorrect" } });
+  expect(await getOpenQuestIds(ruby)).not.toContain("media");
+  const wrongAnswer = (await getTeamOverview(host, "red")).progress.submissions.find(
+    ({ status }) => status === "incorrect",
+  );
+  expect(wrongAnswer).toMatchObject({ questId: "text", answer: { type: "text", text: "Velvet Pelicans" } });
+  expect(
+    await host.setSubmissionStatus({
+      requestId: "accept-text",
+      submissionId: wrongAnswer?.id ?? "",
+      status: "accepted",
+    }),
+  ).toEqual(done);
+  expect(getValue(await ruby.getProgress()).score).toBe(90);
+  expect(await getOpenQuestIds(ruby)).toEqual([...openAfterPassing, "media"]);
+  expect((await getTeamOverview(host, "blue")).progress.score).toBe(20);
+});
+
+test("a team is stuck on its first quest, so the host opens another one and the team plays on", async () => {
+  const { sdk, host, clock } = await setUpGame({ started: true });
+  const bella = sdk.player(players.bella);
+  const rescue = { requestId: "rescue", teamId: "blue", questId: "text" };
+
+  clock.advance(10 * MINUTE_MS);
+  expect((await getTeamOverview(host, "blue")).progress).toMatchObject({
+    score: 0,
+    submissions: [],
+    openQuests: [{ id: "first-blue" }],
+  });
+  const openedAt = clock.now();
+  expect(await host.openQuest(rescue)).toEqual(done);
+
+  clock.advance(MINUTE_MS);
+  expect(await host.openQuest(rescue)).toEqual(done);
+  expect(await host.openQuest({ ...rescue, requestId: "rescue-again" })).toEqual({
+    ok: false,
+    reason: "questAlreadyOpen",
+  });
+  expect(getValue(await bella.getProgress()).openQuests).toMatchObject([
+    { id: "first-blue" },
+    { id: "text", openedAt },
+  ]);
+  expect(await getOpenQuestIds(sdk.player(players.ruby))).toEqual(["first-red"]);
+
+  expect(
+    await bella.submitAnswer({
+      requestId: "bella-text",
+      questId: "text",
+      answer: { type: "text", text: "Velvet Pelican" },
+    }),
+  ).toEqual(accepted);
+  expect(await getOpenQuestIds(bella)).toEqual(["first-blue", "text", "media"]);
+  expect(await bella.submitAnswer({ requestId: "bella-photo", questId: "media", answer: photo })).toEqual(accepted);
+  expect((await getTeamOverview(host, "blue")).progress.score).toBe(240);
+});
+
+test("the game runs over, ends in a tie, and a late disqualification changes the standings", async () => {
+  const { sdk, host, clock } = await setUpGame({ teams: [redTeam, blueTeam, greenTeam], started: true });
+  const ruby = sdk.player(players.ruby);
+  const bella = sdk.player(players.bella);
+  const originalEnd = clock.now() + sampleHunt.durationMs;
+
+  expect(await ruby.submitAnswer({ requestId: "ruby-1", questId: "first-red", answer: photo })).toEqual(accepted);
+  expect(await ruby.submitAnswer({ requestId: "ruby-2", questId: "first-blue", answer: photo })).toEqual(accepted);
+  expect(await bella.submitAnswer({ requestId: "bella-1", questId: "first-blue", answer: photo })).toEqual(accepted);
+
+  clock.advance(sampleHunt.durationMs - 5 * MINUTE_MS);
+  expect(await host.changeGameEnd({ endsAt: clock.now() - 1 })).toEqual({ ok: false, reason: "endInPast" });
+  expect(getValue(await host.getGameOverview()).endsAt).toBe(originalEnd);
+  const extendedEnd = originalEnd + 30 * MINUTE_MS;
+  expect(await host.changeGameEnd({ endsAt: extendedEnd })).toEqual(done);
+  expect(getValue(await host.getGameOverview()).endsAt).toBe(extendedEnd);
+
+  clock.advance(15 * MINUTE_MS);
+  expect(await bella.submitAnswer({ requestId: "bella-2", questId: "first-red", answer: photo })).toEqual(accepted);
+  expect(await ruby.getStandings()).toEqual({ ok: false, reason: "gameNotOver" });
+
+  clock.advance(MINUTE_MS);
+  expect(await host.changeGameEnd()).toEqual(done);
+  const tied = [
+    { place: 1, teamId: "red", teamName: "Red Team", score: 30 },
+    { place: 1, teamId: "blue", teamName: "Blue Team", score: 30 },
+    { place: 3, teamId: "green", teamName: "Green Team", score: 0 },
+  ];
+  for (const player of [ruby, bella]) {
+    const standings = getValue(await player.getStandings());
+    expect(standings).toHaveLength(tied.length);
+    expect(standings).toEqual(expect.arrayContaining(tied));
+  }
+
+  clock.advance(5 * MINUTE_MS);
+  const submissionId =
+    (await getTeamOverview(host, "red")).progress.submissions.find(({ questId }) => questId === "first-blue")?.id ??
+    "";
+  expect(await host.setSubmissionStatus({ requestId: "late-check", submissionId, status: "disqualified" })).toEqual(
+    done,
+  );
+  for (const player of [ruby, bella]) {
+    expect(getValue(await player.getStandings())).toEqual([
+      { place: 1, teamId: "blue", teamName: "Blue Team", score: 30 },
+      { place: 2, teamId: "red", teamName: "Red Team", score: 10 },
+      { place: 3, teamId: "green", teamName: "Green Team", score: 0 },
+    ]);
+  }
+});
