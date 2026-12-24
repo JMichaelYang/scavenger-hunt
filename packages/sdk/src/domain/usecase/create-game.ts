@@ -1,0 +1,28 @@
+import { findGameProblems } from "../entity/game";
+import type { Game, Team } from "../entity/game";
+import { findHuntProblems } from "../entity/hunt";
+import type { GameRepo } from "../repo/game-repo";
+import type { HuntRepo } from "../repo/hunt-repo";
+import { refuse, succeed } from "./result";
+import type { Result } from "./result";
+
+export type CreateGameResult =
+  | Result<Game, "huntNotFound" | "gameAlreadyExists">
+  | { ok: false; reason: "invalidSetup"; problems: string[] };
+
+export async function createGame(
+  repos: { hunts: HuntRepo; games: GameRepo },
+  input: { gameId: string; huntId: string; teams: Team[] },
+): Promise<CreateGameResult> {
+  const hunt = await repos.hunts.get(input.huntId);
+  if (!hunt) return refuse("huntNotFound");
+  if (await repos.games.get(input.gameId)) return refuse("gameAlreadyExists");
+
+  const game: Game = { id: input.gameId, huntId: hunt.id, teams: input.teams };
+  const huntProblems = findHuntProblems(hunt);
+  const problems = huntProblems.length > 0 ? huntProblems : findGameProblems(hunt, game);
+  if (problems.length > 0) return { ok: false, reason: "invalidSetup", problems };
+
+  await repos.games.save(game);
+  return succeed(game);
+}
