@@ -8,19 +8,21 @@ import type { HuntRepo } from "../repo/hunt-repo";
 import { loadHunt } from "./util/load-game";
 
 export class GetTeamUseCase {
-  private readonly repos: { hunts: HuntRepo; games: GameRepo };
+  private readonly huntRepo: HuntRepo;
+  private readonly gameRepo: GameRepo;
 
-  constructor(repos: { hunts: HuntRepo; games: GameRepo }) {
-    this.repos = repos;
+  constructor(huntRepo: HuntRepo, gameRepo: GameRepo) {
+    this.huntRepo = huntRepo;
+    this.gameRepo = gameRepo;
   }
 
   async execute(input: { gameId: string; teamId: string }): Promise<ResultDto<TeamDetailsDto, GetTeamRefusalDto>> {
-    const game = await this.repos.games.get(input.gameId);
+    const game = await this.gameRepo.get(input.gameId);
     if (!game) return refuse("gameNotFound");
     const team = game.teams.find(({ id }) => id === input.teamId);
     if (!team) return refuse("teamNotFound");
 
-    const hunt = await loadHunt(this.repos.hunts, game);
+    const hunt = await loadHunt(this.huntRepo, game);
     return succeed(toTeamDetailsDto(hunt, game, team));
   }
 }

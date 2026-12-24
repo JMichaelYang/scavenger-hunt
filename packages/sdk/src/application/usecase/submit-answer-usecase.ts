@@ -6,15 +6,24 @@ import type { SubmitAnswerRefusalDto } from "../dto/refusal-dto";
 import { refuse, succeed } from "../dto/result-dto";
 import type { ResultDto } from "../dto/result-dto";
 import type { SubmissionStatusDto } from "../dto/submission-dto";
+import type { ClockRepo } from "../repo/clock-repo";
+import type { GameRepo } from "../repo/game-repo";
+import type { HuntRepo } from "../repo/hunt-repo";
+import type { PlayEventRepo } from "../repo/play-event-repo";
 import { loadGame } from "./util/load-game";
-import type { GameRepos } from "./util/load-game";
 import { calculateTeamProgress, getSubmissionStatus } from "./util/team-progress";
 
 export class SubmitAnswerUseCase {
-  private readonly repos: GameRepos;
+  private readonly huntRepo: HuntRepo;
+  private readonly gameRepo: GameRepo;
+  private readonly playEventRepo: PlayEventRepo;
+  private readonly clockRepo: ClockRepo;
 
-  constructor(repos: GameRepos) {
-    this.repos = repos;
+  constructor(huntRepo: HuntRepo, gameRepo: GameRepo, playEventRepo: PlayEventRepo, clockRepo: ClockRepo) {
+    this.huntRepo = huntRepo;
+    this.gameRepo = gameRepo;
+    this.playEventRepo = playEventRepo;
+    this.clockRepo = clockRepo;
   }
 
   async execute(input: {
@@ -26,7 +35,7 @@ export class SubmitAnswerUseCase {
     answer: AnswerDto;
   }): Promise<ResultDto<{ status: SubmissionStatusDto }, SubmitAnswerRefusalDto>> {
     const { eventId, gameId, teamId, playerId, questId, answer } = input;
-    const loaded = await loadGame(this.repos, gameId);
+    const loaded = await loadGame(this.huntRepo, this.gameRepo, this.playEventRepo, this.clockRepo, gameId);
     if (!loaded) return refuse("gameNotFound");
     const { hunt, game, events, now } = loaded;
 
@@ -55,7 +64,7 @@ export class SubmitAnswerUseCase {
       answer: fromAnswerDto(answer),
       at: now,
     };
-    await this.repos.events.add(event);
+    await this.playEventRepo.add(event);
     return succeed({ status: getSubmissionStatus(hunt, event, statusChanges) });
   }
 }

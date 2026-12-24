@@ -50,7 +50,7 @@ test/
 
 - Entities, DTOs and models are interfaces. Use `type` only for unions and aliases, which interfaces can't express.
 - Repos are interfaces in `application/repo`, with classes implementing them in `data/repo`.
-- Use cases are stateless classes that take their dependencies in the constructor and expose `execute`. Their only fields are those dependencies, so one instance can serve concurrent requests.
+- Use cases are stateless classes that take each dependency as its own constructor argument and expose `execute`. Their only fields are those dependencies, so one instance can serve concurrent requests.
 - Sources are classes.
 - Clients are classes.
 

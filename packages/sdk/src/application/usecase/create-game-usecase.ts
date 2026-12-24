@@ -10,10 +10,12 @@ import type { GameRepo } from "../repo/game-repo";
 import type { HuntRepo } from "../repo/hunt-repo";
 
 export class CreateGameUseCase {
-  private readonly repos: { hunts: HuntRepo; games: GameRepo };
+  private readonly huntRepo: HuntRepo;
+  private readonly gameRepo: GameRepo;
 
-  constructor(repos: { hunts: HuntRepo; games: GameRepo }) {
-    this.repos = repos;
+  constructor(huntRepo: HuntRepo, gameRepo: GameRepo) {
+    this.huntRepo = huntRepo;
+    this.gameRepo = gameRepo;
   }
 
   async execute(input: {
@@ -21,15 +23,15 @@ export class CreateGameUseCase {
     huntId: string;
     teams: TeamSetupDto[];
   }): Promise<ResultDto<undefined, CreateGameRefusalDto>> {
-    const hunt = await this.repos.hunts.get(input.huntId);
+    const hunt = await this.huntRepo.get(input.huntId);
     if (!hunt) return refuse("huntNotFound");
-    if (await this.repos.games.get(input.gameId)) return refuse("gameAlreadyExists");
+    if (await this.gameRepo.get(input.gameId)) return refuse("gameAlreadyExists");
 
     const game: Game = { id: input.gameId, huntId: hunt.id, teams: input.teams.map(fromTeamSetupDto) };
     if (findHuntProblems(hunt).length > 0) return refuse("invalidHunt");
     if (findGameProblems(hunt, game).length > 0) return refuse("invalidTeams");
 
-    await this.repos.games.save(game);
+    await this.gameRepo.save(game);
     return succeed(undefined);
   }
 }
