@@ -21,9 +21,13 @@ src/
     source/    storage, network and device access
     repo/      implementations of domain/repo
     model/     stored and wire formats, and their mapping to entities
+test/
+  e2e/         one file per user journey
 ```
 
 ### Dependencies
+
+`pnpm lint` enforces this table. If you change it, update `.oxlintrc.json` to match.
 
 | Code in | May import from |
 | --- | --- |
@@ -51,7 +55,7 @@ src/
 Write E2E tests only. Each test follows a path a user can take, from start to outcome.
 
 1. **Define the paths first.** List the happy paths (the user gets what they came for) and the sad paths (something stops them, and what they see instead).
-2. **Test each path.** Use one test per path, named after it, and one file per user journey in `e2e/`.
+2. **Test each path.** Use one test per path, named after it, and one file per user journey in `test/e2e/`.
 
 For example, the journey "answer a clue":
 
