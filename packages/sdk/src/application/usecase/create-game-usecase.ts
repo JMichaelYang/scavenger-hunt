@@ -18,9 +18,8 @@ export async function createGameUseCase(
   if (await repos.games.get(input.gameId)) return refuse("gameAlreadyExists");
 
   const game: Game = { id: input.gameId, huntId: hunt.id, teams: input.teams.map(fromTeamSetupDto) };
-  const huntProblems = findHuntProblems(hunt);
-  const problems = huntProblems.length > 0 ? huntProblems : findGameProblems(hunt, game);
-  if (problems.length > 0) return refuse({ type: "invalidSetup", problems });
+  if (findHuntProblems(hunt).length > 0) return refuse("invalidHunt");
+  if (findGameProblems(hunt, game).length > 0) return refuse("invalidTeams");
 
   await repos.games.save(game);
   return succeed(undefined);
