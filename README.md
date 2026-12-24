@@ -18,4 +18,5 @@ Requires Node 24+ and pnpm.
 pnpm install
 pnpm typecheck
 pnpm lint
+pnpm test
 ```
