@@ -5,17 +5,24 @@ import type { ResultDto } from "../dto/result-dto";
 import type { ClockRepo } from "../repo/clock-repo";
 import type { GameRepo } from "../repo/game-repo";
 
-export async function startGameUseCase(
-  repos: { games: GameRepo; clock: ClockRepo },
-  input: { gameId: string; startsAt?: number },
-): Promise<ResultDto<undefined, StartGameRefusalDto>> {
-  const [game, now] = await Promise.all([repos.games.get(input.gameId), repos.clock.now()]);
-  if (!game) return refuse("gameNotFound");
-  if (hasStarted(game, now)) return refuse("alreadyStarted");
+export class StartGameUseCase {
+  private readonly gameRepo: GameRepo;
+  private readonly clockRepo: ClockRepo;
 
-  const startsAt = input.startsAt ?? now;
-  if (startsAt < now) return refuse("startInPast");
+  constructor(gameRepo: GameRepo, clockRepo: ClockRepo) {
+    this.gameRepo = gameRepo;
+    this.clockRepo = clockRepo;
+  }
 
-  await repos.games.save({ ...game, startsAt });
-  return succeed(undefined);
+  async execute(input: { gameId: string; startsAt?: number }): Promise<ResultDto<undefined, StartGameRefusalDto>> {
+    const [game, now] = await Promise.all([this.gameRepo.get(input.gameId), this.clockRepo.now()]);
+    if (!game) return refuse("gameNotFound");
+    if (hasStarted(game, now)) return refuse("alreadyStarted");
+
+    const startsAt = input.startsAt ?? now;
+    if (startsAt < now) return refuse("startInPast");
+
+    await this.gameRepo.save({ ...game, startsAt });
+    return succeed(undefined);
+  }
 }
