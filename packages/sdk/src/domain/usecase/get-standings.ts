@@ -1,9 +1,9 @@
 import { isOver } from "../entity/game";
-import { loadGame } from "./load-game";
-import type { GameRepos } from "./load-game";
-import { refuse, succeed } from "./result";
-import type { Result } from "./result";
-import { calculateTeamProgress } from "./team-progress";
+import { loadGame } from "./util/load-game";
+import type { GameRepos } from "./util/load-game";
+import { refuse, succeed } from "./util/result";
+import type { Result } from "./util/result";
+import { calculateTeamProgress } from "./util/team-progress";
 
 export interface Standing {
   place: number;
@@ -12,7 +12,7 @@ export interface Standing {
   score: number;
 }
 
-export async function getStandings(
+export async function getStandingsUseCase(
   repos: GameRepos,
   input: { gameId: string },
 ): Promise<Result<Standing[], "gameNotFound" | "gameNotOver">> {

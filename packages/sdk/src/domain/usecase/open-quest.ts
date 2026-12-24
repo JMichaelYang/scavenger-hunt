@@ -1,11 +1,11 @@
 import { isRunning } from "../entity/game";
-import { loadGame } from "./load-game";
-import type { GameRepos } from "./load-game";
-import { refuse, succeed } from "./result";
-import type { Result } from "./result";
-import { calculateTeamProgress } from "./team-progress";
+import { loadGame } from "./util/load-game";
+import type { GameRepos } from "./util/load-game";
+import { refuse, succeed } from "./util/result";
+import type { Result } from "./util/result";
+import { calculateTeamProgress } from "./util/team-progress";
 
-export async function openQuest(
+export async function openQuestUseCase(
   repos: GameRepos,
   input: { eventId: string; gameId: string; teamId: string; questId: string },
 ): Promise<

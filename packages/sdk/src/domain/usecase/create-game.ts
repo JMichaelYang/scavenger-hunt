@@ -3,14 +3,14 @@ import type { Game, Team } from "../entity/game";
 import { findHuntProblems } from "../entity/hunt";
 import type { GameRepo } from "../repo/game-repo";
 import type { HuntRepo } from "../repo/hunt-repo";
-import { refuse, succeed } from "./result";
-import type { Result } from "./result";
+import { refuse, succeed } from "./util/result";
+import type { Result } from "./util/result";
 
 export type CreateGameResult =
   | Result<Game, "huntNotFound" | "gameAlreadyExists">
   | { ok: false; reason: "invalidSetup"; problems: string[] };
 
-export async function createGame(
+export async function createGameUseCase(
   repos: { hunts: HuntRepo; games: GameRepo },
   input: { gameId: string; huntId: string; teams: Team[] },
 ): Promise<CreateGameResult> {

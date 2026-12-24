@@ -2,10 +2,10 @@ import { hasStarted } from "../entity/game";
 import type { EpochMs, Game } from "../entity/game";
 import type { ClockRepo } from "../repo/clock-repo";
 import type { GameRepo } from "../repo/game-repo";
-import { refuse, succeed } from "./result";
-import type { Result } from "./result";
+import { refuse, succeed } from "./util/result";
+import type { Result } from "./util/result";
 
-export async function startGame(
+export async function startGameUseCase(
   repos: { games: GameRepo; clock: ClockRepo },
   input: { gameId: string; startsAt?: EpochMs },
 ): Promise<Result<Game, "gameNotFound" | "alreadyStarted" | "startInPast">> {

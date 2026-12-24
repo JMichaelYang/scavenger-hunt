@@ -1,7 +1,7 @@
-import { getEndsAt, isRunning, questUnlockFor } from "../entity/game";
-import type { Game, Team, EpochMs } from "../entity/game";
-import { matchesText } from "../entity/hunt";
-import type { Hint, Hunt, Quest, QuestAnswer } from "../entity/hunt";
+import { getEndsAt, isRunning, questUnlockFor } from "../../entity/game";
+import type { Game, Team, EpochMs } from "../../entity/game";
+import { matchesText } from "../../entity/hunt";
+import type { Hint, Hunt, Quest, QuestAnswer } from "../../entity/hunt";
 import type {
   HintBoughtEvent,
   HostStatus,
@@ -10,7 +10,7 @@ import type {
   StatusChangedEvent,
   SubmittedAnswer,
   SubmittedEvent,
-} from "../entity/play-event";
+} from "../../entity/play-event";
 
 export interface TeamProgress {
   openQuests: OpenQuest[];

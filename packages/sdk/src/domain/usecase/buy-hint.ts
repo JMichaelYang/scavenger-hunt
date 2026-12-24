@@ -1,10 +1,10 @@
 import { isRunning } from "../entity/game";
 import type { Hint } from "../entity/hunt";
-import { loadGame } from "./load-game";
-import type { GameRepos } from "./load-game";
-import { refuse, succeed } from "./result";
-import type { Result } from "./result";
-import { calculateTeamProgress } from "./team-progress";
+import { loadGame } from "./util/load-game";
+import type { GameRepos } from "./util/load-game";
+import { refuse, succeed } from "./util/result";
+import type { Result } from "./util/result";
+import { calculateTeamProgress } from "./util/team-progress";
 
 export type BuyHintRefusal =
   | "gameNotFound"
@@ -16,7 +16,7 @@ export type BuyHintRefusal =
   | "hintNotNext"
   | "hintNotForSale";
 
-export async function buyHint(
+export async function buyHintUseCase(
   repos: GameRepos,
   input: { eventId: string; gameId: string; teamId: string; playerId: string; questId: string; hintId: string },
 ): Promise<Result<Hint, BuyHintRefusal>> {

@@ -1,11 +1,11 @@
 import { isRunning } from "../entity/game";
 import type { SubmittedAnswer, SubmittedEvent } from "../entity/play-event";
-import { loadGame } from "./load-game";
-import type { GameRepos } from "./load-game";
-import { refuse, succeed } from "./result";
-import type { Result } from "./result";
-import { calculateTeamProgress, getSubmissionStatus } from "./team-progress";
-import type { SubmissionStatus } from "./team-progress";
+import { loadGame } from "./util/load-game";
+import type { GameRepos } from "./util/load-game";
+import { refuse, succeed } from "./util/result";
+import type { Result } from "./util/result";
+import { calculateTeamProgress, getSubmissionStatus } from "./util/team-progress";
+import type { SubmissionStatus } from "./util/team-progress";
 
 export type SubmitAnswerRefusal =
   | "gameNotFound"
@@ -16,7 +16,7 @@ export type SubmitAnswerRefusal =
   | "wrongAnswerType"
   | "emptyAnswer";
 
-export async function submitAnswer(
+export async function submitAnswerUseCase(
   repos: GameRepos,
   input: {
     eventId: string;

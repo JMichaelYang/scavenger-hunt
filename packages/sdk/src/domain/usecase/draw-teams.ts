@@ -1,7 +1,7 @@
-import { refuse, succeed } from "./result";
-import type { Result } from "./result";
+import { refuse, succeed } from "./util/result";
+import type { Result } from "./util/result";
 
-export function drawTeams<T>(
+export function drawTeamsUseCase<T>(
   random: () => number,
   input: { players: T[]; teamCount: number },
 ): Result<T[][], "invalidTeamCount"> {

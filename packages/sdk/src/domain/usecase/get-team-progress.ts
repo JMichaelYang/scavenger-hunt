@@ -1,11 +1,11 @@
-import { loadGame } from "./load-game";
-import type { GameRepos } from "./load-game";
-import { refuse, succeed } from "./result";
-import type { Result } from "./result";
-import { calculateTeamProgress } from "./team-progress";
-import type { TeamProgress } from "./team-progress";
+import { loadGame } from "./util/load-game";
+import type { GameRepos } from "./util/load-game";
+import { refuse, succeed } from "./util/result";
+import type { Result } from "./util/result";
+import { calculateTeamProgress } from "./util/team-progress";
+import type { TeamProgress } from "./util/team-progress";
 
-export async function getTeamProgress(
+export async function getTeamProgressUseCase(
   repos: GameRepos,
   input: { gameId: string; teamId: string },
 ): Promise<Result<TeamProgress, "gameNotFound" | "teamNotFound">> {

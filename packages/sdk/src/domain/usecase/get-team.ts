@@ -2,9 +2,9 @@ import { getEndsAt } from "../entity/game";
 import type { EpochMs, Player } from "../entity/game";
 import type { GameRepo } from "../repo/game-repo";
 import type { HuntRepo } from "../repo/hunt-repo";
-import { loadHunt } from "./load-game";
-import { refuse, succeed } from "./result";
-import type { Result } from "./result";
+import { loadHunt } from "./util/load-game";
+import { refuse, succeed } from "./util/result";
+import type { Result } from "./util/result";
 
 export interface TeamDetails {
   id: string;
@@ -15,7 +15,7 @@ export interface TeamDetails {
   endsAt?: EpochMs;
 }
 
-export async function getTeam(
+export async function getTeamUseCase(
   repos: { hunts: HuntRepo; games: GameRepo },
   input: { gameId: string; teamId: string },
 ): Promise<Result<TeamDetails, "gameNotFound" | "teamNotFound">> {
