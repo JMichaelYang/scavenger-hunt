@@ -1,4 +1,4 @@
-import { isRunning } from "../entity/game";
+import { isRunning } from "../../domain/entity/game";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
 import { refuse, succeed } from "./util/result";

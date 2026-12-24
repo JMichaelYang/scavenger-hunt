@@ -1,5 +1,5 @@
 import type { Game } from "../../domain/entity/game";
-import type { GameRepo } from "../../domain/repo/game-repo";
+import type { GameRepo } from "../../application/repo/game-repo";
 
 export class InMemoryGameRepo implements GameRepo {
   private readonly storedGames = new Map<string, string>();

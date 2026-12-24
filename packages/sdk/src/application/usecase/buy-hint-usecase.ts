@@ -1,5 +1,5 @@
-import { isRunning } from "../entity/game";
-import type { Hint } from "../entity/hunt";
+import { isRunning } from "../../domain/entity/game";
+import type { Hint } from "../../domain/entity/hunt";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
 import { refuse, succeed } from "./util/result";
