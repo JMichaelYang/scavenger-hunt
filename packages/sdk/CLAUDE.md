@@ -30,7 +30,7 @@ src/
 | `domain/` | `domain/` only |
 | `data/` | `data/`, `domain/entity`, `domain/repo` |
 | `api/` | `api/`, `domain/` |
-| `di/` | anything; the only place outside `data/` that imports `data/` |
+| `di/` | anything |
 
 - `domain/` does no I/O. Anything external, including the current time and randomness, comes in as an argument or through an interface in `domain/repo`.
 - Use cases receive repo interfaces as arguments and never construct them.
