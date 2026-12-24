@@ -8,11 +8,11 @@ The SDK follows clean architecture. Create folders as code needs them.
 
 ```
 src/
-  index.ts     public entry point; only re-exports the public parts of api/
+  index.ts     public entry point; only re-exports the public parts of api/ and di/
+  di/          wires sources, repos and use cases; exports the function that creates a client
   api/
     client/    what apps call
     model/     public input, output and error types
-    di/        wires sources, repos and use cases; exports the function that creates a client
   domain/
     entity/    core types and the rules that always hold for them
     repo/      repo interfaces
@@ -29,8 +29,8 @@ src/
 | --- | --- |
 | `domain/` | `domain/` only |
 | `data/` | `data/`, `domain/entity`, `domain/repo` |
-| `api/client`, `api/model` | `api/`, `domain/` |
-| `api/di` | anything; the only place in `api/` that imports `data/` |
+| `api/` | `api/`, `domain/` |
+| `di/` | anything; the only place outside `data/` that imports `data/` |
 
 - `domain/` does no I/O. Anything external, including the current time and randomness, comes in as an argument or through an interface in `domain/repo`.
 - Use cases receive repo interfaces as arguments and never construct them.
@@ -44,7 +44,7 @@ src/
 1. Write down its happy and sad paths (see Testing).
 2. Add the entities, repo interfaces and use case in `domain/`.
 3. Implement the repos, sources and models in `data/`.
-4. Wire it in `api/di`, then expose it through `api/client` and `api/model`.
+4. Expose it through `api/client` and `api/model`, then wire it in `di/`.
 
 ## Testing
 
