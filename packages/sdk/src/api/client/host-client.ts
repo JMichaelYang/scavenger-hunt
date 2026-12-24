@@ -12,40 +12,47 @@ import type {
 import type { ResultDto } from "../../application/dto/result-dto";
 import type { HostStatusDto } from "../../application/dto/submission-dto";
 import type { TeamSetupDto } from "../../application/dto/team-setup-dto";
-import { changeGameEndUseCase } from "../../application/usecase/change-game-end-usecase";
-import { createGameUseCase } from "../../application/usecase/create-game-usecase";
-import { drawTeamsUseCase } from "../../application/usecase/draw-teams-usecase";
-import { getGameOverviewUseCase } from "../../application/usecase/get-game-overview-usecase";
-import { openQuestUseCase } from "../../application/usecase/open-quest-usecase";
-import { setSubmissionStatusUseCase } from "../../application/usecase/set-submission-status-usecase";
-import { startGameUseCase } from "../../application/usecase/start-game-usecase";
-import type { GameRepos } from "../../application/usecase/util/load-game";
+import type { ChangeGameEndUseCase } from "../../application/usecase/change-game-end-usecase";
+import type { CreateGameUseCase } from "../../application/usecase/create-game-usecase";
+import type { DrawTeamsUseCase } from "../../application/usecase/draw-teams-usecase";
+import type { GetGameOverviewUseCase } from "../../application/usecase/get-game-overview-usecase";
+import type { OpenQuestUseCase } from "../../application/usecase/open-quest-usecase";
+import type { SetSubmissionStatusUseCase } from "../../application/usecase/set-submission-status-usecase";
+import type { StartGameUseCase } from "../../application/usecase/start-game-usecase";
+
+export interface HostUseCases {
+  drawTeams: DrawTeamsUseCase;
+  createGame: CreateGameUseCase;
+  startGame: StartGameUseCase;
+  changeGameEnd: ChangeGameEndUseCase;
+  openQuest: OpenQuestUseCase;
+  setSubmissionStatus: SetSubmissionStatusUseCase;
+  getGameOverview: GetGameOverviewUseCase;
+}
 
 export class HostClient {
-  private readonly repos: GameRepos;
-  private readonly random: () => number;
+  private readonly useCases: HostUseCases;
   private readonly ids: { gameId: string };
 
-  constructor(repos: GameRepos, random: () => number, ids: { gameId: string }) {
-    this.repos = repos;
-    this.random = random;
+  constructor(useCases: HostUseCases, ids: { gameId: string }) {
+    this.useCases = useCases;
     this.ids = ids;
   }
 
   drawTeams(input: { players: PlayerDto[]; teamCount: number }): ResultDto<PlayerDto[][], DrawTeamsRefusalDto> {
-    return drawTeamsUseCase(this.random, input);
+    return this.useCases.drawTeams.execute(input);
   }
 
   createGame(input: { huntId: string; teams: TeamSetupDto[] }): Promise<ResultDto<undefined, CreateGameRefusalDto>> {
-    return createGameUseCase(this.repos, { ...input, ...this.ids });
+    return this.useCases.createGame.execute({ ...input, ...this.ids });
   }
 
   startGame(input: { startsAt?: number } = {}): Promise<ResultDto<undefined, StartGameRefusalDto>> {
-    return startGameUseCase(this.repos, { ...input, ...this.ids });
+    return this.useCases.startGame.execute({ ...input, ...this.ids });
   }
 
   changeGameEnd(input: { endsAt?: number } = {}): Promise<ResultDto<undefined, ChangeGameEndRefusalDto>> {
-    return changeGameEndUseCase(this.repos, { ...input, ...this.ids });
+    return this.useCases.changeGameEnd.execute({ ...input, ...this.ids });
   }
 
   openQuest(input: {
@@ -53,8 +60,8 @@ export class HostClient {
     teamId: string;
     questId: string;
   }): Promise<ResultDto<undefined, OpenQuestRefusalDto>> {
-    const { requestId, ...rest } = input;
-    return openQuestUseCase(this.repos, { ...rest, ...this.ids, eventId: requestId });
+    const { requestId, teamId, questId } = input;
+    return this.useCases.openQuest.execute({ ...this.ids, eventId: requestId, teamId, questId });
   }
 
   setSubmissionStatus(input: {
@@ -62,11 +69,11 @@ export class HostClient {
     submissionId: string;
     status: HostStatusDto;
   }): Promise<ResultDto<undefined, SetSubmissionStatusRefusalDto>> {
-    const { requestId, ...rest } = input;
-    return setSubmissionStatusUseCase(this.repos, { ...rest, ...this.ids, eventId: requestId });
+    const { requestId, submissionId, status } = input;
+    return this.useCases.setSubmissionStatus.execute({ ...this.ids, eventId: requestId, submissionId, status });
   }
 
   getGameOverview(): Promise<ResultDto<GameOverviewDto, GetGameOverviewRefusalDto>> {
-    return getGameOverviewUseCase(this.repos, this.ids);
+    return this.useCases.getGameOverview.execute(this.ids);
   }
 }
