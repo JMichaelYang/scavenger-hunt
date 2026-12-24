@@ -35,7 +35,7 @@ test/
 | `domain/` | `domain/` only |
 | `application/` | `application/`, `domain/` |
 | `data/` | `data/`, `domain/entity`, `application/repo` |
-| `api/` | `api/`, `application/`, `domain/` |
+| `api/` | `api/`, `application/` |
 | `di/` | anything |
 
 - `domain/` and `application/` do no I/O and import no packages. Anything external, including the current time and randomness, comes in as an argument or through an interface in `application/repo`.

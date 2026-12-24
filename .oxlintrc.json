@@ -66,8 +66,8 @@
         "no-restricted-imports": ["error", {
           "patterns": [
             {
-              "group": ["**/data", "**/data/**", "**/di", "**/di/**"],
-              "message": "api/ may only import from api/, application/ and domain/."
+              "group": ["**/domain", "**/domain/**", "**/data", "**/data/**", "**/di", "**/di/**"],
+              "message": "api/ may only import from api/ and application/."
             },
             {
               "regex": "^@scavenger-hunt/|^\\.\\./\\.\\.(/index(\\.ts)?)?/?$",
