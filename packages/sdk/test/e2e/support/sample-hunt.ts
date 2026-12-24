@@ -84,7 +84,7 @@ export const sampleHunt: HuntSetupDto = {
       images: [],
       points: 160,
       answer: { type: "media" },
-      unlock: afterAnyFirstQuest,
+      unlock: { type: "afterQuests", questIds: ["text"] },
       hints: [],
     },
     {
@@ -96,6 +96,24 @@ export const sampleHunt: HuntSetupDto = {
       points: 320,
       answer: { type: "text", accepted: ["Marmalade Comet"] },
       unlock: { type: "afterGameStart", durationMs: 30 * MINUTE_MS },
+      hints: [
+        {
+          id: "timed-hint-1",
+          text: "Look for the striped sail",
+          images: [],
+          unlock: { type: "withQuest" },
+        },
+      ],
+    },
+    {
+      id: "finale",
+      type: "main",
+      title: "Champagne Carousel",
+      description: "Take a team photo at the finish.",
+      images: [],
+      points: 640,
+      answer: { type: "media" },
+      unlock: { type: "afterQuests", questIds: ["media", "timed"] },
       hints: [],
     },
   ],
