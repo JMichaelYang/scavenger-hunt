@@ -1,0 +1,46 @@
+import { Sdk } from "../api/client/sdk";
+import type { Hunt } from "../application/dto/hunt-dto";
+import type { ClockRepo } from "../application/repo/clock-repo";
+import type { RandomRepo } from "../application/repo/random-repo";
+import { BuyHintUseCase } from "../application/usecase/buy-hint-usecase";
+import { ChangeGameEndUseCase } from "../application/usecase/change-game-end-usecase";
+import { CreateGameUseCase } from "../application/usecase/create-game-usecase";
+import { DrawTeamsUseCase } from "../application/usecase/draw-teams-usecase";
+import { GetGameOverviewUseCase } from "../application/usecase/get-game-overview-usecase";
+import { GetStandingsUseCase } from "../application/usecase/get-standings-usecase";
+import { GetTeamUseCase } from "../application/usecase/get-team-usecase";
+import { GetTeamProgressUseCase } from "../application/usecase/get-team-progress-usecase";
+import { OpenQuestUseCase } from "../application/usecase/open-quest-usecase";
+import { SetSubmissionStatusUseCase } from "../application/usecase/set-submission-status-usecase";
+import { StartGameUseCase } from "../application/usecase/start-game-usecase";
+import { SubmitAnswerUseCase } from "../application/usecase/submit-answer-usecase";
+import { InMemoryGameRepo } from "../data/repo/in-memory-game-repo";
+import { InMemoryHuntRepo } from "../data/repo/in-memory-hunt-repo";
+import { InMemoryPlayEventRepo } from "../data/repo/in-memory-play-event-repo";
+import { SystemClockRepo } from "../data/repo/system-clock-repo";
+import { SystemRandomRepo } from "../data/repo/system-random-repo";
+
+export function createSdk(options: { hunts: Hunt[]; now?: () => number; random?: () => number }): Sdk {
+  const { hunts, now, random } = options;
+
+  const huntRepo = new InMemoryHuntRepo(hunts);
+  const gameRepo = new InMemoryGameRepo();
+  const playEventRepo = new InMemoryPlayEventRepo();
+  const clockRepo: ClockRepo = now ? { now: async () => now() } : new SystemClockRepo();
+  const randomRepo: RandomRepo = random ? { next: random } : new SystemRandomRepo();
+
+  return new Sdk(
+    new GetTeamUseCase(huntRepo, gameRepo),
+    new GetTeamProgressUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
+    new SubmitAnswerUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
+    new BuyHintUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
+    new GetStandingsUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
+    new DrawTeamsUseCase(randomRepo),
+    new CreateGameUseCase(huntRepo, gameRepo),
+    new StartGameUseCase(gameRepo, clockRepo),
+    new ChangeGameEndUseCase(gameRepo, clockRepo),
+    new OpenQuestUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
+    new SetSubmissionStatusUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
+    new GetGameOverviewUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
+  );
+}

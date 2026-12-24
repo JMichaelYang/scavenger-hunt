@@ -9,7 +9,7 @@ The SDK follows clean architecture. Create folders as code needs them.
 ```
 src/
   index.ts     public entry point; only re-exports the public parts of api/ and di/
-  di/          wires sources, repos and use cases; exports the function that creates a client
+  di/          wires sources, repos and use cases; exports the function that creates the SDK
   api/
     client/    what apps call
   application/
@@ -43,7 +43,7 @@ test/
 - Repos accept and return entities. Data models never leave `data/`.
 - Use cases return `application/dto` types, never entities, unlock rules, locked hints or accepted answers.
 - Clients stay thin: call a use case and return its result. Rules belong in `domain/`.
-- Entities never leave the SDK. They can hold things a player must not see, such as answers to unsolved clues.
+- Entities never leave the SDK, because they can hold things a player must not see, such as answers to unsolved clues. The one exception is `Hunt` and the types it is made of, which are exported as types because hunts are written with them.
 - Failures a user can cause, such as a wrong answer, have public types in `application/dto`, so apps can handle each one.
 
 ### Forms
@@ -78,6 +78,6 @@ For example, the journey "answer a clue":
 Rules:
 
 - Call the SDK only through its public entry point, and assert only on what a user could observe.
-- Run the real client, use cases and repos together. Replace only what is outside the SDK, such as a remote service or the clock, by passing a fake source when creating the client.
+- Run the real client, use cases and repos together. Replace only what is outside the SDK, such as a remote service or the clock, by passing a fake to `createSdk`.
 - Don't write unit tests for individual use cases, repos, mappers or helpers. If a small piece matters, a user path exercises it.
 - When fixing a bug, add or extend the user path that hits it.
