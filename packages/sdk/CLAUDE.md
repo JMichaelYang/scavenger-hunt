@@ -1,0 +1,67 @@
+# SDK
+
+Business logic for running a scavenger hunt. No UI, and nothing specific to one hunt.
+
+## Architecture
+
+The SDK follows clean architecture. Create folders as code needs them.
+
+```
+src/
+  index.ts     public entry point; only re-exports the public parts of api/
+  api/
+    client/    what apps call
+    model/     public input, output and error types
+    di/        wires sources, repos and use cases; exports the function that creates a client
+  domain/
+    entity/    core types and the rules that always hold for them
+    repo/      repo interfaces
+    usecase/   one user or organizer action each
+  data/
+    source/    storage, network and device access
+    repo/      implementations of domain/repo
+    model/     stored and wire formats, and their mapping to entities
+```
+
+### Dependencies
+
+| Code in | May import from |
+| --- | --- |
+| `domain/` | `domain/` only |
+| `data/` | `data/`, `domain/entity`, `domain/repo` |
+| `api/client`, `api/model` | `api/`, `domain/` |
+| `api/di` | anything; the only place in `api/` that imports `data/` |
+
+- `domain/` does no I/O. Anything external, including the current time and randomness, comes in as an argument or through an interface in `domain/repo`.
+- Use cases receive repo interfaces as arguments and never construct them.
+- Repos accept and return entities. Data models never leave `data/`.
+- Clients stay thin: call a use case, then map the result to an `api/model` type. Rules belong in `domain/`.
+- Entities never leave the SDK. They can hold things a player must not see, such as answers to unsolved clues.
+- Failures a user can cause, such as a wrong answer, have public types in `api/model`, so apps can handle each one.
+
+### Adding a feature
+
+1. Write down its happy and sad paths (see Testing).
+2. Add the entities, repo interfaces and use case in `domain/`.
+3. Implement the repos, sources and models in `data/`.
+4. Wire it in `api/di`, then expose it through `api/client` and `api/model`.
+
+## Testing
+
+Write E2E tests only. Each test follows a path a user can take, from start to outcome.
+
+1. **Define the paths first.** List the happy paths (the user gets what they came for) and the sad paths (something stops them, and what they see instead).
+2. **Test each path.** Use one test per path, named after it, and one file per user journey in `e2e/`.
+
+For example, the journey "answer a clue":
+
+- Happy: a player submits the right answer and the next clue unlocks.
+- Sad: a player submits a wrong answer, is told so, and stays on the same clue.
+- Sad: a player submits an answer after the hunt has ended and is told it is over.
+
+Rules:
+
+- Call the SDK only through its public entry point, and assert only on what a user could observe.
+- Run the real client, use cases and repos together. Replace only what is outside the SDK, such as a remote service or the clock, by passing a fake source when creating the client.
+- Don't write unit tests for individual use cases, repos, mappers or helpers. If a small piece matters, a user path exercises it.
+- When fixing a bug, add or extend the user path that hits it.
