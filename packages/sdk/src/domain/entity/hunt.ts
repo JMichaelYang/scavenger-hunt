@@ -12,7 +12,7 @@ export interface Quest {
   description: string;
   images: string[];
   points: number;
-  answers?: string[];
+  answer: QuestAnswer;
   unlock: QuestUnlock;
   hints: Hint[];
 }
@@ -23,6 +23,8 @@ export interface Hint {
   images: string[];
   unlock: HintUnlock;
 }
+
+export type QuestAnswer = { type: "media" } | { type: "text"; accepted: string[] };
 
 export type QuestUnlock =
   | { type: "atStart" }
@@ -47,9 +49,12 @@ export function findHuntProblems(hunt: Hunt): string[] {
     const name = `Quest "${quest.id}"`;
     if (!(quest.points >= 0)) problems.push(`${name} must be worth 0 or more points.`);
     problems.push(...findUnlockProblems(name, quest.unlock, questIds));
-    if (quest.answers?.length === 0) problems.push(`${name} must accept at least one answer.`);
-    for (const answer of quest.answers ?? []) {
-      if (normalizeAnswer(answer) === "") problems.push(`${name} answer "${answer}" must contain a letter or number.`);
+    if (quest.answer.type === "text") {
+      const { accepted } = quest.answer;
+      if (accepted.length === 0) problems.push(`${name} must accept at least one answer.`);
+      for (const text of accepted.filter((text) => normalizeText(text) === "")) {
+        problems.push(`${name} answer "${text}" must contain a letter or number.`);
+      }
     }
 
     for (const id of findDuplicates(quest.hints.map((hint) => hint.id))) {
@@ -89,13 +94,13 @@ export function findUnlockProblems(name: string, unlock: QuestUnlock, questIds: 
   }
 }
 
-export function isCorrectAnswer(answers: string[], answer: string): boolean {
-  const given = normalizeAnswer(answer);
-  return given !== "" && answers.some((accepted) => normalizeAnswer(accepted) === given);
+export function matchesText(accepted: string[], text: string): boolean {
+  const given = normalizeText(text);
+  return given !== "" && accepted.some((candidate) => normalizeText(candidate) === given);
 }
 
-function normalizeAnswer(answer: string): string {
-  return answer
+function normalizeText(text: string): string {
+  return text
     .normalize("NFKD")
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, "");

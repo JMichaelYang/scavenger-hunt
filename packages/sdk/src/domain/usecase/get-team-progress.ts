@@ -1,8 +1,8 @@
 import { questUnlockFor } from "../entity/game";
 import type { Game, Team, EpochMs } from "../entity/game";
-import { isCorrectAnswer } from "../entity/hunt";
-import type { Hint, Hunt, Quest } from "../entity/hunt";
-import type { HintBoughtEvent, HostStatus, Media, PlayEvent, SubmittedEvent } from "../entity/play-event";
+import { matchesText } from "../entity/hunt";
+import type { Hint, Hunt, Quest, QuestAnswer } from "../entity/hunt";
+import type { HintBoughtEvent, HostStatus, PlayEvent, SubmittedAnswer, SubmittedEvent } from "../entity/play-event";
 
 export interface TeamProgress {
   openQuests: OpenQuest[];
@@ -11,8 +11,8 @@ export interface TeamProgress {
 }
 
 export interface OpenQuest {
-  quest: Omit<Quest, "hints" | "answers">;
-  needsAnswer: boolean;
+  quest: Omit<Quest, "hints" | "answer">;
+  answerType: QuestAnswer["type"];
   openedAt: EpochMs;
   openHints: Hint[];
   nextHint?: NextHint;
@@ -25,8 +25,7 @@ export type NextHint =
 export interface Submission {
   id: string;
   questId: string;
-  media: Media[];
-  answer?: string;
+  answer: SubmittedAnswer;
   submittedAt: EpochMs;
   status: SubmissionStatus;
 }
@@ -69,7 +68,6 @@ function getSubmissions(hunt: Hunt, submitted: SubmittedEvent[], events: PlayEve
   return submitted.map((event) => ({
     id: event.id,
     questId: event.questId,
-    media: event.media,
     answer: event.answer,
     submittedAt: event.at,
     status: statuses.get(event.id) ?? (passesOnItsOwn(hunt, event) ? "accepted" : "incorrect"),
@@ -77,8 +75,10 @@ function getSubmissions(hunt: Hunt, submitted: SubmittedEvent[], events: PlayEve
 }
 
 function passesOnItsOwn(hunt: Hunt, { questId, answer }: SubmittedEvent): boolean {
-  const answers = hunt.quests.find((quest) => quest.id === questId)?.answers;
-  return answers === undefined || isCorrectAnswer(answers, answer ?? "");
+  const expected = hunt.quests.find((quest) => quest.id === questId)?.answer;
+  if (expected?.type === "media") return answer.type === "media" && answer.media.length > 0;
+  if (expected?.type === "text") return answer.type === "text" && matchesText(expected.accepted, answer.text);
+  return false;
 }
 
 function getPassedAt(hunt: Hunt, submitted: SubmittedEvent[], events: PlayEvent[]): Map<string, EpochMs> {
@@ -122,10 +122,10 @@ function getOpenQuests(
   return hunt.quests.flatMap((quest) => {
     const openedAt = getQuestOpenedAt(team, quest, startedAt, passedAt);
     if (openedAt === undefined || openedAt > asOf) return [];
-    const { hints: _, answers, ...visibleQuest } = quest;
+    const { hints: _, answer, ...visibleQuest } = quest;
     return {
       quest: visibleQuest,
-      needsAnswer: answers !== undefined,
+      answerType: answer.type,
       openedAt,
       ...getHints(quest, openedAt, purchases, asOf),
     };
