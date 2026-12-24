@@ -8,9 +8,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "lint": "oxlint"
   },
   "devDependencies": {
+    "oxlint": "^1.99.0",
     "typescript": "^7.1.2"
   }
 }

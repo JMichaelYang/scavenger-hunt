@@ -25,6 +25,8 @@ src/
 
 ### Dependencies
 
+`pnpm lint` enforces this table. If you change it, update `.oxlintrc.json` to match.
+
 | Code in | May import from |
 | --- | --- |
 | `domain/` | `domain/` only |
