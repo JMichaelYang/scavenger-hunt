@@ -9,7 +9,7 @@ The SDK follows clean architecture. Create folders as code needs them.
 ```
 src/
   index.ts     public entry point; only re-exports the public parts of api/ and di/
-  di/          wires sources, repos and use cases; exports the function that creates the SDK
+  di/          wires sources, repos and use cases; exports the function that creates a client
   api/
     client/    what apps call
   application/
@@ -78,6 +78,6 @@ For example, the journey "answer a clue":
 Rules:
 
 - Call the SDK only through its public entry point, and assert only on what a user could observe.
-- Run the real client, use cases and repos together. Replace only what is outside the SDK, such as a remote service or the clock, by passing a fake to `createSdk`.
+- Run the real client, use cases and repos together. Replace only what is outside the SDK, such as a remote service or the clock, by passing a fake source when creating the client.
 - Don't write unit tests for individual use cases, repos, mappers or helpers. If a small piece matters, a user path exercises it.
 - When fixing a bug, add or extend the user path that hits it.
