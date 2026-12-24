@@ -8,6 +8,7 @@ export interface Game {
   huntId: string;
   teams: Team[];
   startedAt?: Timestamp;
+  endsAt?: Timestamp;
 }
 
 export interface Team {
@@ -61,10 +62,10 @@ function findUnreachableQuests(hunt: Hunt, team: Team): Quest[] {
         return true;
       case "afterGameStart":
         return unlock.duration < hunt.duration;
-      case "afterQuests":
-        return unlock.questIds.every((id) => reachable.has(id));
-      case "afterSubmissions":
-        return reachable.size >= unlock.count;
+      case "afterQuests": {
+        const listed = [...new Set(unlock.questIds)];
+        return listed.filter((id) => reachable.has(id)).length >= (unlock.count ?? listed.length);
+      }
     }
   };
 

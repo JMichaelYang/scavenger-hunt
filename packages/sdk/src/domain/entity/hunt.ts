@@ -28,8 +28,7 @@ export interface Hint {
 export type QuestUnlock =
   | { type: "atStart" }
   | { type: "afterGameStart"; duration: Duration }
-  | { type: "afterQuests"; questIds: string[] }
-  | { type: "afterSubmissions"; count: number };
+  | { type: "afterQuests"; questIds: string[]; count?: number };
 
 export type HintUnlock =
   | { type: "withQuest" }
@@ -71,15 +70,19 @@ export function findUnlockProblems(name: string, unlock: QuestUnlock, questIds: 
       return [];
     case "afterGameStart":
       return unlock.duration >= 0 ? [] : [`${name} must wait for 0 or more time.`];
-    case "afterSubmissions":
-      return Number.isInteger(unlock.count) && unlock.count > 0
-        ? []
-        : [`${name} must wait for a whole number of submissions, 1 or more.`];
-    case "afterQuests":
-      if (unlock.questIds.length === 0) return [`${name} must wait for at least one quest.`];
-      return unlock.questIds
+    case "afterQuests": {
+      const listed = new Set(unlock.questIds);
+      if (listed.size === 0) return [`${name} must wait for at least one quest.`];
+
+      const problems = [...listed]
         .filter((id) => !questIds.includes(id))
         .map((id) => `${name} waits for "${id}", which does not exist.`);
+      const { count } = unlock;
+      if (count !== undefined && !(Number.isInteger(count) && count >= 1 && count <= listed.size)) {
+        problems.push(`${name} must wait for between 1 and ${listed.size} of its listed quests.`);
+      }
+      return problems;
+    }
   }
 }
 

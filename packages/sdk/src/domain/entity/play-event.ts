@@ -30,6 +30,6 @@ export interface StatusChangedEvent extends PlayEventBase {
 export type SubmissionStatus = "accepted" | "disqualified";
 
 export interface Media {
+  id: string;
   kind: "photo" | "video";
-  url: string;
 }
