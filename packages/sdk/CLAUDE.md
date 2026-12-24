@@ -64,20 +64,20 @@ test/
 
 ## Testing
 
-Write E2E tests only. Each test follows a path a user can take, from start to outcome.
+Write E2E tests only. Each test tells the story of someone getting something done, from start to outcome.
 
 1. **Define the paths first.** List the happy paths (the user gets what they came for) and the sad paths (something stops them, and what they see instead).
-2. **Test each path.** Use one test per path, named after it, and one file per user journey in `test/e2e/`.
+2. **Group them into stories.** Use one file per user journey in `test/e2e/`, and one test per story, named after it. Put each sad path in the story where a user would run into it, then carry on, so the test also shows that they can recover.
 
-For example, the journey "answer a clue":
+For example, the journey "answer a clue" has two stories:
 
-- Happy: a player submits the right answer and the next clue unlocks.
-- Sad: a player submits a wrong answer, is told so, and stays on the same clue.
-- Sad: a player submits an answer after the hunt has ended and is told it is over.
+- A player submits a wrong answer, is told so and stays on the same clue. They submit the right answer and the next clue unlocks.
+- A player is still on a clue when the hunt ends. They submit an answer and are told it is over.
 
 Rules:
 
 - Call the SDK only through its public entry point, and assert only on what a user could observe.
 - Run the real client, use cases and repos together. Replace only what is outside the SDK, such as a remote service or the clock, by passing a fake source when creating the client.
+- Don't write a test that makes one call and checks one refusal. Make it a step in a story.
 - Don't write unit tests for individual use cases, repos, mappers or helpers. If a small piece matters, a user path exercises it.
-- When fixing a bug, add or extend the user path that hits it.
+- When fixing a bug, add or extend the story that hits it.
