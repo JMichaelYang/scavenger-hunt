@@ -43,7 +43,7 @@ test/
 - Repos accept and return entities. Data models never leave `data/`.
 - Use cases return `application/dto` types, never entities, unlock rules, locked hints or accepted answers.
 - Clients stay thin: call a use case and return its result. Rules belong in `domain/`.
-- Entities never leave the SDK, because they can hold things a player must not see, such as answers to unsolved clues. The one exception is `Hunt` and the types it is made of, which are exported as types because hunts are written with them.
+- Entities never leave the SDK. They can hold things a player must not see, such as answers to unsolved clues.
 - Failures a user can cause, such as a wrong answer, have public types in `application/dto`, so apps can handle each one.
 
 ### Forms

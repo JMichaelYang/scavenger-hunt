@@ -1,5 +1,6 @@
 import { Sdk } from "../api/client/sdk";
-import type { Hunt } from "../application/dto/hunt-dto";
+import { fromHuntSetupDto } from "../application/dto/hunt-setup-dto";
+import type { HuntSetupDto } from "../application/dto/hunt-setup-dto";
 import type { ClockRepo } from "../application/repo/clock-repo";
 import type { RandomRepo } from "../application/repo/random-repo";
 import { BuyHintUseCase } from "../application/usecase/buy-hint-usecase";
@@ -20,10 +21,10 @@ import { InMemoryPlayEventRepo } from "../data/repo/in-memory-play-event-repo";
 import { SystemClockRepo } from "../data/repo/system-clock-repo";
 import { SystemRandomRepo } from "../data/repo/system-random-repo";
 
-export function createSdk(options: { hunts: Hunt[]; now?: () => number; random?: () => number }): Sdk {
+export function createSdk(options: { hunts: HuntSetupDto[]; now?: () => number; random?: () => number }): Sdk {
   const { hunts, now, random } = options;
 
-  const huntRepo = new InMemoryHuntRepo(hunts);
+  const huntRepo = new InMemoryHuntRepo(hunts.map(fromHuntSetupDto));
   const gameRepo = new InMemoryGameRepo();
   const playEventRepo = new InMemoryPlayEventRepo();
   const clockRepo: ClockRepo = now ? { now: async () => now() } : new SystemClockRepo();

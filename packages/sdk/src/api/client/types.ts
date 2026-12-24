@@ -1,7 +1,14 @@
 export type { AnswerDto, MediaDto } from "../../application/dto/answer-dto";
 export type { GameOverviewDto, TeamOverviewDto } from "../../application/dto/game-overview-dto";
 export type { HintDto } from "../../application/dto/hint-dto";
-export type { Hint, HintUnlock, Hunt, Quest, QuestAnswer, QuestUnlock } from "../../application/dto/hunt-dto";
+export type {
+  HintSetupDto,
+  HintUnlockDto,
+  HuntSetupDto,
+  QuestAnswerSetupDto,
+  QuestSetupDto,
+  QuestUnlockDto,
+} from "../../application/dto/hunt-setup-dto";
 export type { NextHintDto, OpenQuestDto } from "../../application/dto/open-quest-dto";
 export type { PlayerDto } from "../../application/dto/player-dto";
 export type {
