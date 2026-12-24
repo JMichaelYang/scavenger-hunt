@@ -1,9 +1,9 @@
 import { hasStarted } from "../../domain/entity/game";
 import type { ChangeGameEndRefusalDto } from "../dto/refusal-dto";
+import { refuse, succeed } from "../dto/result-dto";
 import type { ResultDto } from "../dto/result-dto";
 import type { ClockRepo } from "../repo/clock-repo";
 import type { GameRepo } from "../repo/game-repo";
-import { refuse, succeed } from "./util/result";
 
 export async function changeGameEndUseCase(
   repos: { games: GameRepo; clock: ClockRepo },

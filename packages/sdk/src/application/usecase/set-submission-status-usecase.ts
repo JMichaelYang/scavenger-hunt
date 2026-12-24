@@ -1,9 +1,9 @@
 import type { SetSubmissionStatusRefusalDto } from "../dto/refusal-dto";
+import { refuse, succeed } from "../dto/result-dto";
 import type { ResultDto } from "../dto/result-dto";
 import type { HostStatusDto } from "../dto/submission-dto";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
-import { refuse, succeed } from "./util/result";
 import { getSubmissionStatus } from "./util/team-progress";
 
 export async function setSubmissionStatusUseCase(

@@ -1,6 +1,6 @@
 import type { DrawTeamsRefusalDto } from "../dto/refusal-dto";
+import { refuse, succeed } from "../dto/result-dto";
 import type { ResultDto } from "../dto/result-dto";
-import { refuse, succeed } from "./util/result";
 
 export function drawTeamsUseCase<T>(
   random: () => number,

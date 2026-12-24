@@ -1,10 +1,10 @@
 import { toGameOverviewDto, toTeamOverviewDto } from "../dto/game-overview-dto";
 import type { GameOverviewDto } from "../dto/game-overview-dto";
 import type { GetGameOverviewRefusalDto } from "../dto/refusal-dto";
+import { refuse, succeed } from "../dto/result-dto";
 import type { ResultDto } from "../dto/result-dto";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
-import { refuse, succeed } from "./util/result";
 import { calculateTeamProgress } from "./util/team-progress";
 
 export async function getGameOverviewUseCase(
