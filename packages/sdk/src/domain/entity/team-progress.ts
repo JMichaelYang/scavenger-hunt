@@ -1,7 +1,8 @@
 import { questUnlockFor } from "./game";
 import type { Game, Team, Timestamp } from "./game";
+import { isCorrectAnswer } from "./hunt";
 import type { Hint, Hunt, Quest } from "./hunt";
-import type { HintBoughtEvent, Media, PlayEvent, SubmissionStatus, SubmittedEvent } from "./play-event";
+import type { HintBoughtEvent, HostStatus, Media, PlayEvent, SubmittedEvent } from "./play-event";
 
 export interface TeamProgress {
   openQuests: OpenQuest[];
@@ -10,7 +11,8 @@ export interface TeamProgress {
 }
 
 export interface OpenQuest {
-  quest: Omit<Quest, "hints">;
+  quest: Omit<Quest, "hints" | "answers">;
+  needsAnswer: boolean;
   openedAt: Timestamp;
   openHints: Hint[];
   nextHint?: NextHint;
@@ -24,9 +26,12 @@ export interface Submission {
   id: string;
   questId: string;
   media: Media[];
+  answer?: string;
   submittedAt: Timestamp;
   status: SubmissionStatus;
 }
+
+export type SubmissionStatus = HostStatus | "incorrect";
 
 export function getTeamProgress(
   hunt: Hunt,
@@ -47,27 +52,48 @@ export function getTeamProgress(
   const submitted = teamEvents.filter((event) => event.type === "submitted").filter(isInPlay);
   const purchases = teamEvents.filter((event) => event.type === "hintBought").filter(isInPlay);
 
-  const submissions = getSubmissions(submitted, teamEvents);
+  const submissions = getSubmissions(hunt, submitted, teamEvents);
   return {
-    openQuests: getOpenQuests(hunt, team, startedAt, submitted, purchases, Math.min(now, endsAt)),
+    openQuests: getOpenQuests(hunt, team, startedAt, getPassedAt(hunt, submitted, teamEvents), purchases, Math.min(now, endsAt)),
     submissions,
     score: getScore(hunt, submissions, purchases),
   };
 }
 
-function getSubmissions(submitted: SubmittedEvent[], events: PlayEvent[]): Submission[] {
-  const statuses = new Map<string, SubmissionStatus>();
+function getSubmissions(hunt: Hunt, submitted: SubmittedEvent[], events: PlayEvent[]): Submission[] {
+  const statuses = new Map<string, HostStatus>();
   for (const event of events) {
     if (event.type === "statusChanged") statuses.set(event.submissionId, event.status);
   }
 
-  return submitted.map(({ id, questId, media, at }) => ({
-    id,
-    questId,
-    media,
-    submittedAt: at,
-    status: statuses.get(id) ?? "accepted",
+  return submitted.map((event) => ({
+    id: event.id,
+    questId: event.questId,
+    media: event.media,
+    answer: event.answer,
+    submittedAt: event.at,
+    status: statuses.get(event.id) ?? (passesOnItsOwn(hunt, event) ? "accepted" : "incorrect"),
   }));
+}
+
+function passesOnItsOwn(hunt: Hunt, { questId, answer }: SubmittedEvent): boolean {
+  const answers = hunt.quests.find((quest) => quest.id === questId)?.answers;
+  return answers === undefined || isCorrectAnswer(answers, answer ?? "");
+}
+
+function getPassedAt(hunt: Hunt, submitted: SubmittedEvent[], events: PlayEvent[]): Map<string, Timestamp> {
+  const passedAt = new Map<string, Timestamp>();
+  for (const submission of submitted) {
+    const passing = passesOnItsOwn(hunt, submission)
+      ? submission
+      : events.find(
+          (event) =>
+            event.type === "statusChanged" && event.submissionId === submission.id && event.status === "accepted",
+        );
+    if (!passing) continue;
+    passedAt.set(submission.questId, Math.min(passing.at, passedAt.get(submission.questId) ?? Infinity));
+  }
+  return passedAt;
 }
 
 function getScore(hunt: Hunt, submissions: Submission[], purchases: HintBoughtEvent[]): number {
@@ -89,20 +115,20 @@ function getOpenQuests(
   hunt: Hunt,
   team: Team,
   startedAt: Timestamp,
-  submitted: SubmittedEvent[],
+  passedAt: Map<string, Timestamp>,
   purchases: HintBoughtEvent[],
   asOf: Timestamp,
 ): OpenQuest[] {
-  const firstSubmittedAt = new Map<string, Timestamp>();
-  for (const { questId, at } of submitted) {
-    if (!firstSubmittedAt.has(questId)) firstSubmittedAt.set(questId, at);
-  }
-
   return hunt.quests.flatMap((quest) => {
-    const openedAt = getQuestOpenedAt(team, quest, startedAt, firstSubmittedAt);
+    const openedAt = getQuestOpenedAt(team, quest, startedAt, passedAt);
     if (openedAt === undefined || openedAt > asOf) return [];
-    const { hints: _, ...visibleQuest } = quest;
-    return { quest: visibleQuest, openedAt, ...getHints(quest, openedAt, purchases, asOf) };
+    const { hints: _, answers, ...visibleQuest } = quest;
+    return {
+      quest: visibleQuest,
+      needsAnswer: answers !== undefined,
+      openedAt,
+      ...getHints(quest, openedAt, purchases, asOf),
+    };
   });
 }
 
@@ -110,7 +136,7 @@ function getQuestOpenedAt(
   team: Team,
   quest: Quest,
   startedAt: Timestamp,
-  firstSubmittedAt: Map<string, Timestamp>,
+  passedAt: Map<string, Timestamp>,
 ): Timestamp | undefined {
   const unlock = questUnlockFor(team, quest);
   switch (unlock.type) {
@@ -120,7 +146,10 @@ function getQuestOpenedAt(
       return startedAt + unlock.duration;
     case "afterQuests": {
       const listed = new Set(unlock.questIds);
-      const times = [...firstSubmittedAt].filter(([id]) => listed.has(id)).map(([, at]) => at);
+      const times = [...passedAt]
+        .filter(([id]) => listed.has(id))
+        .map(([, at]) => at)
+        .sort((a, b) => a - b);
       return times[(unlock.count ?? listed.size) - 1];
     }
   }

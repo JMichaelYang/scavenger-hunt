@@ -14,6 +14,7 @@ export interface Quest {
   description: string;
   images: string[];
   points: number;
+  answers?: string[];
   unlock: QuestUnlock;
   hints: Hint[];
 }
@@ -48,6 +49,10 @@ export function findHuntProblems(hunt: Hunt): string[] {
     const name = `Quest "${quest.id}"`;
     if (!(quest.points >= 0)) problems.push(`${name} must be worth 0 or more points.`);
     problems.push(...findUnlockProblems(name, quest.unlock, questIds));
+    if (quest.answers?.length === 0) problems.push(`${name} must accept at least one answer.`);
+    for (const answer of quest.answers ?? []) {
+      if (normalizeAnswer(answer) === "") problems.push(`${name} answer "${answer}" must contain a letter or number.`);
+    }
 
     for (const id of findDuplicates(quest.hints.map((hint) => hint.id))) {
       problems.push(`${name} has more than one hint with the id "${id}".`);
@@ -84,6 +89,18 @@ export function findUnlockProblems(name: string, unlock: QuestUnlock, questIds: 
       return problems;
     }
   }
+}
+
+export function isCorrectAnswer(answers: string[], answer: string): boolean {
+  const given = normalizeAnswer(answer);
+  return given !== "" && answers.some((accepted) => normalizeAnswer(accepted) === given);
+}
+
+function normalizeAnswer(answer: string): string {
+  return answer
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, "");
 }
 
 export function findDuplicates(ids: string[]): string[] {

@@ -13,6 +13,7 @@ export interface SubmittedEvent extends PlayEventBase {
   type: "submitted";
   questId: string;
   media: Media[];
+  answer?: string;
 }
 
 export interface HintBoughtEvent extends PlayEventBase {
@@ -24,10 +25,10 @@ export interface HintBoughtEvent extends PlayEventBase {
 export interface StatusChangedEvent extends PlayEventBase {
   type: "statusChanged";
   submissionId: string;
-  status: SubmissionStatus;
+  status: HostStatus;
 }
 
-export type SubmissionStatus = "accepted" | "disqualified";
+export type HostStatus = "accepted" | "disqualified";
 
 export interface Media {
   id: string;
