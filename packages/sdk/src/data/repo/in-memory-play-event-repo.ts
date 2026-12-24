@@ -1,0 +1,17 @@
+import type { PlayEvent } from "../../domain/entity/play-event";
+import type { PlayEventRepo } from "../../domain/repo/play-event-repo";
+
+export class InMemoryPlayEventRepo implements PlayEventRepo {
+  private readonly storedEvents = new Map<string, string>();
+
+  async add(event: PlayEvent): Promise<void> {
+    if (this.storedEvents.has(event.id)) return;
+    this.storedEvents.set(event.id, JSON.stringify(event));
+  }
+
+  async list(gameId: string): Promise<PlayEvent[]> {
+    return [...this.storedEvents.values()]
+      .map((stored) => JSON.parse(stored) as PlayEvent)
+      .filter((event) => event.gameId === gameId);
+  }
+}
