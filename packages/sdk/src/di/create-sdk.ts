@@ -1,0 +1,61 @@
+import { Sdk } from "../api/client/sdk";
+import { fromHuntSetupDto } from "../application/dto/hunt-setup-dto";
+import type { HuntSetupDto } from "../application/dto/hunt-setup-dto";
+import type { ClockRepo } from "../application/repo/clock-repo";
+import type { RandomRepo } from "../application/repo/random-repo";
+import { BuyHintUseCase } from "../application/usecase/buy-hint-usecase";
+import { ChangeGameEndUseCase } from "../application/usecase/change-game-end-usecase";
+import { CreateGameUseCase } from "../application/usecase/create-game-usecase";
+import { DrawTeamsUseCase } from "../application/usecase/draw-teams-usecase";
+import { GetGameOverviewUseCase } from "../application/usecase/get-game-overview-usecase";
+import { GetStandingsUseCase } from "../application/usecase/get-standings-usecase";
+import { GetTeamUseCase } from "../application/usecase/get-team-usecase";
+import { GetTeamProgressUseCase } from "../application/usecase/get-team-progress-usecase";
+import { OpenQuestUseCase } from "../application/usecase/open-quest-usecase";
+import { SetSubmissionStatusUseCase } from "../application/usecase/set-submission-status-usecase";
+import { StartGameUseCase } from "../application/usecase/start-game-usecase";
+import { SubmitAnswerUseCase } from "../application/usecase/submit-answer-usecase";
+import { InMemoryGameRepo } from "../data/repo/in-memory-game-repo";
+import { InMemoryHuntRepo } from "../data/repo/in-memory-hunt-repo";
+import { InMemoryPlayEventRepo } from "../data/repo/in-memory-play-event-repo";
+import { SystemClockRepo } from "../data/repo/system-clock-repo";
+import { SystemRandomRepo } from "../data/repo/system-random-repo";
+
+export function createSdk(options: { hunts: HuntSetupDto[]; now?: () => number; random?: () => number }): Sdk {
+  const { hunts, now, random } = options;
+
+  const clockRepo: ClockRepo = now ? { now: async () => now() } : new SystemClockRepo();
+  const randomRepo: RandomRepo = random ? { next: random } : new SystemRandomRepo();
+
+  const huntRepo = new InMemoryHuntRepo(hunts.map(fromHuntSetupDto));
+  const gameRepo = new InMemoryGameRepo();
+  const playEventRepo = new InMemoryPlayEventRepo();
+
+  const getTeamUseCase = new GetTeamUseCase(huntRepo, gameRepo);
+  const getTeamProgressUseCase = new GetTeamProgressUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const submitAnswerUseCase = new SubmitAnswerUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const buyHintUseCase = new BuyHintUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const getStandingsUseCase = new GetStandingsUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const drawTeamsUseCase = new DrawTeamsUseCase(randomRepo);
+  const createGameUseCase = new CreateGameUseCase(huntRepo, gameRepo);
+  const startGameUseCase = new StartGameUseCase(gameRepo, clockRepo);
+  const changeGameEndUseCase = new ChangeGameEndUseCase(gameRepo, clockRepo);
+  const openQuestUseCase = new OpenQuestUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const setSubmissionStatusUseCase = new SetSubmissionStatusUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const getGameOverviewUseCase = new GetGameOverviewUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+
+  return new Sdk(
+    getTeamUseCase,
+    getTeamProgressUseCase,
+    submitAnswerUseCase,
+    buyHintUseCase,
+    getStandingsUseCase,
+    drawTeamsUseCase,
+    createGameUseCase,
+    startGameUseCase,
+    changeGameEndUseCase,
+    openQuestUseCase,
+    setSubmissionStatusUseCase,
+    getGameOverviewUseCase,
+  );
+}

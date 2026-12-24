@@ -6,7 +6,7 @@ import type { GameRepo } from "../../repo/game-repo";
 import type { HuntRepo } from "../../repo/hunt-repo";
 import type { PlayEventRepo } from "../../repo/play-event-repo";
 
-export interface LoadedGame {
+interface LoadedGame {
   hunt: Hunt;
   game: Game;
   events: PlayEvent[];
