@@ -7,7 +7,7 @@ export interface Game {
   id: string;
   huntId: string;
   teams: Team[];
-  startedAt?: EpochMs;
+  startsAt?: EpochMs;
   endsAt?: EpochMs;
 }
 

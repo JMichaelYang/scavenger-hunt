@@ -39,11 +39,11 @@ export function getTeamProgress(
   events: PlayEvent[],
   now: EpochMs,
 ): TeamProgress {
-  const { startedAt } = game;
-  if (startedAt === undefined) return { openQuests: [], submissions: [], score: 0 };
+  const { startsAt } = game;
+  if (startsAt === undefined) return { openQuests: [], submissions: [], score: 0 };
 
-  const endsAt = game.endsAt ?? startedAt + hunt.durationMs;
-  const isInPlay = ({ at }: PlayEvent) => at >= startedAt && at <= endsAt;
+  const endsAt = game.endsAt ?? startsAt + hunt.durationMs;
+  const isInPlay = ({ at }: PlayEvent) => at >= startsAt && at <= endsAt;
 
   const teamEvents = events
     .filter((event) => event.gameId === game.id && event.teamId === team.id)
@@ -53,7 +53,7 @@ export function getTeamProgress(
 
   const submissions = getSubmissions(hunt, submitted, teamEvents);
   return {
-    openQuests: getOpenQuests(hunt, team, startedAt, getPassedAt(hunt, submitted, teamEvents), purchases, Math.min(now, endsAt)),
+    openQuests: getOpenQuests(hunt, team, startsAt, getPassedAt(hunt, submitted, teamEvents), purchases, Math.min(now, endsAt)),
     submissions,
     score: getScore(hunt, submissions, purchases),
   };
@@ -114,13 +114,13 @@ function getScore(hunt: Hunt, submissions: Submission[], purchases: HintBoughtEv
 function getOpenQuests(
   hunt: Hunt,
   team: Team,
-  startedAt: EpochMs,
+  startsAt: EpochMs,
   passedAt: Map<string, EpochMs>,
   purchases: HintBoughtEvent[],
   asOf: EpochMs,
 ): OpenQuest[] {
   return hunt.quests.flatMap((quest) => {
-    const openedAt = getQuestOpenedAt(team, quest, startedAt, passedAt);
+    const openedAt = getQuestOpenedAt(team, quest, startsAt, passedAt);
     if (openedAt === undefined || openedAt > asOf) return [];
     const { hints: _, answer, ...visibleQuest } = quest;
     return {
@@ -135,15 +135,15 @@ function getOpenQuests(
 function getQuestOpenedAt(
   team: Team,
   quest: Quest,
-  startedAt: EpochMs,
+  startsAt: EpochMs,
   passedAt: Map<string, EpochMs>,
 ): EpochMs | undefined {
   const unlock = questUnlockFor(team, quest);
   switch (unlock.type) {
     case "atStart":
-      return startedAt;
+      return startsAt;
     case "afterGameStart":
-      return startedAt + unlock.durationMs;
+      return startsAt + unlock.durationMs;
     case "afterQuests": {
       const listed = new Set(unlock.questIds);
       const times = [...passedAt]
