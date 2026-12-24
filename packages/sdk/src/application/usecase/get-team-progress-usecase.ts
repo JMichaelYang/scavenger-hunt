@@ -1,14 +1,15 @@
+import type { GetTeamProgressRefusalDto } from "../dto/refusal-dto";
+import type { TeamProgressDto } from "../dto/team-progress-dto";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
 import { refuse, succeed } from "./util/result";
 import type { Result } from "./util/result";
 import { calculateTeamProgress } from "./util/team-progress";
-import type { TeamProgress } from "./util/team-progress";
 
 export async function getTeamProgressUseCase(
   repos: GameRepos,
   input: { gameId: string; teamId: string },
-): Promise<Result<TeamProgress, "gameNotFound" | "teamNotFound">> {
+): Promise<Result<TeamProgressDto, GetTeamProgressRefusalDto>> {
   const loaded = await loadGame(repos, input.gameId);
   if (!loaded) return refuse("gameNotFound");
   const { hunt, game, events, now } = loaded;

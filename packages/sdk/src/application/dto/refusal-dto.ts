@@ -1,0 +1,49 @@
+export type GetTeamRefusalDto = "gameNotFound" | "teamNotFound";
+
+export type GetTeamProgressRefusalDto = "gameNotFound" | "teamNotFound";
+
+export type SubmitAnswerRefusalDto =
+  | "gameNotFound"
+  | "teamNotFound"
+  | "playerNotFound"
+  | "gameNotRunning"
+  | "questNotOpen"
+  | "wrongAnswerType"
+  | "emptyAnswer";
+
+export type BuyHintRefusalDto =
+  | "gameNotFound"
+  | "teamNotFound"
+  | "playerNotFound"
+  | "gameNotRunning"
+  | "questNotOpen"
+  | "questAlreadyPassed"
+  | "hintNotNext"
+  | "hintNotForSale";
+
+export type GetStandingsRefusalDto = "gameNotFound" | "gameNotOver";
+
+export type DrawTeamsRefusalDto = "invalidTeamCount";
+
+export type CreateGameRefusalDto = "huntNotFound" | "gameAlreadyExists";
+
+export interface InvalidSetupDto {
+  ok: false;
+  reason: "invalidSetup";
+  problems: string[];
+}
+
+export type StartGameRefusalDto = "gameNotFound" | "alreadyStarted" | "startInPast";
+
+export type ChangeGameEndRefusalDto = "gameNotFound" | "notStarted" | "endInPast";
+
+export type OpenQuestRefusalDto =
+  | "gameNotFound"
+  | "teamNotFound"
+  | "questNotFound"
+  | "gameNotRunning"
+  | "questAlreadyOpen";
+
+export type SetSubmissionStatusRefusalDto = "gameNotFound" | "submissionNotFound";
+
+export type GetGameOverviewRefusalDto = "gameNotFound";

@@ -1,4 +1,5 @@
-import type { HostStatus } from "../../domain/entity/play-event";
+import type { SetSubmissionStatusRefusalDto } from "../dto/refusal-dto";
+import type { HostStatusDto } from "../dto/submission-dto";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
 import { refuse, succeed } from "./util/result";
@@ -7,8 +8,8 @@ import { getSubmissionStatus } from "./util/team-progress";
 
 export async function setSubmissionStatusUseCase(
   repos: GameRepos,
-  input: { eventId: string; gameId: string; submissionId: string; status: HostStatus },
-): Promise<Result<undefined, "gameNotFound" | "submissionNotFound">> {
+  input: { eventId: string; gameId: string; submissionId: string; status: HostStatusDto },
+): Promise<Result<undefined, SetSubmissionStatusRefusalDto>> {
   const { eventId, gameId, submissionId, status } = input;
   const loaded = await loadGame(repos, gameId);
   if (!loaded) return refuse("gameNotFound");

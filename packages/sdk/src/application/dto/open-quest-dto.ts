@@ -1,6 +1,5 @@
-import type { NextHint, OpenQuest } from "../../domain/usecase/util/team-progress";
+import type { Quest } from "../../domain/entity/hunt";
 import type { AnswerDto } from "./answer-dto";
-import { toHintDto } from "./hint-dto";
 import type { HintDto } from "./hint-dto";
 
 export interface OpenQuestDto {
@@ -20,8 +19,11 @@ export type NextHintDto =
   | { id: string; type: "forPoints"; cost: number }
   | { id: string; type: "timed"; opensAt: number };
 
-export function toOpenQuestDto(openQuest: OpenQuest): OpenQuestDto {
-  const { quest, answerType, openedAt, openHints, nextHint } = openQuest;
+export function toOpenQuestDto(
+  quest: Quest,
+  openedAt: number,
+  hints: Pick<OpenQuestDto, "openHints" | "nextHint">,
+): OpenQuestDto {
   return {
     id: quest.id,
     type: quest.type,
@@ -29,18 +31,9 @@ export function toOpenQuestDto(openQuest: OpenQuest): OpenQuestDto {
     description: quest.description,
     images: [...quest.images],
     points: quest.points,
-    answerType,
+    answerType: quest.answer.type,
     openedAt,
-    openHints: openHints.map(toHintDto),
-    nextHint: nextHint && toNextHintDto(nextHint),
+    openHints: hints.openHints,
+    nextHint: hints.nextHint,
   };
-}
-
-function toNextHintDto(nextHint: NextHint): NextHintDto {
-  switch (nextHint.type) {
-    case "forPoints":
-      return { id: nextHint.id, type: "forPoints", cost: nextHint.cost };
-    case "timed":
-      return { id: nextHint.id, type: "timed", opensAt: nextHint.opensAt };
-  }
 }
