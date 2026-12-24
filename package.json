@@ -9,7 +9,8 @@
   },
   "scripts": {
     "typecheck": "pnpm -r typecheck",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "test": "pnpm -r test"
   },
   "devDependencies": {
     "oxlint": "^1.99.0",
