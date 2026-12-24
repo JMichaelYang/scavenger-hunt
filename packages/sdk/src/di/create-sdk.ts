@@ -24,24 +24,38 @@ import { SystemRandomRepo } from "../data/repo/system-random-repo";
 export function createSdk(options: { hunts: HuntSetupDto[]; now?: () => number; random?: () => number }): Sdk {
   const { hunts, now, random } = options;
 
-  const huntRepo = new InMemoryHuntRepo(hunts.map(fromHuntSetupDto));
-  const gameRepo = new InMemoryGameRepo();
-  const playEventRepo = new InMemoryPlayEventRepo();
   const clockRepo: ClockRepo = now ? { now: async () => now() } : new SystemClockRepo();
   const randomRepo: RandomRepo = random ? { next: random } : new SystemRandomRepo();
 
+  const huntRepo = new InMemoryHuntRepo(hunts.map(fromHuntSetupDto));
+  const gameRepo = new InMemoryGameRepo();
+  const playEventRepo = new InMemoryPlayEventRepo();
+
+  const getTeamUseCase = new GetTeamUseCase(huntRepo, gameRepo);
+  const getTeamProgressUseCase = new GetTeamProgressUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const submitAnswerUseCase = new SubmitAnswerUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const buyHintUseCase = new BuyHintUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const getStandingsUseCase = new GetStandingsUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const drawTeamsUseCase = new DrawTeamsUseCase(randomRepo);
+  const createGameUseCase = new CreateGameUseCase(huntRepo, gameRepo);
+  const startGameUseCase = new StartGameUseCase(gameRepo, clockRepo);
+  const changeGameEndUseCase = new ChangeGameEndUseCase(gameRepo, clockRepo);
+  const openQuestUseCase = new OpenQuestUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const setSubmissionStatusUseCase = new SetSubmissionStatusUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const getGameOverviewUseCase = new GetGameOverviewUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+
   return new Sdk(
-    new GetTeamUseCase(huntRepo, gameRepo),
-    new GetTeamProgressUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
-    new SubmitAnswerUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
-    new BuyHintUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
-    new GetStandingsUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
-    new DrawTeamsUseCase(randomRepo),
-    new CreateGameUseCase(huntRepo, gameRepo),
-    new StartGameUseCase(gameRepo, clockRepo),
-    new ChangeGameEndUseCase(gameRepo, clockRepo),
-    new OpenQuestUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
-    new SetSubmissionStatusUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
-    new GetGameOverviewUseCase(huntRepo, gameRepo, playEventRepo, clockRepo),
+    getTeamUseCase,
+    getTeamProgressUseCase,
+    submitAnswerUseCase,
+    buyHintUseCase,
+    getStandingsUseCase,
+    drawTeamsUseCase,
+    createGameUseCase,
+    startGameUseCase,
+    changeGameEndUseCase,
+    openQuestUseCase,
+    setSubmissionStatusUseCase,
+    getGameOverviewUseCase,
   );
 }
