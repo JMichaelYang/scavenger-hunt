@@ -27,10 +27,30 @@ export function questUnlockFor(team: Team, quest: Quest): QuestUnlock {
   return team.unlocks[quest.id] ?? quest.unlock;
 }
 
+export function getEndsAt(hunt: Hunt, game: Game): EpochMs | undefined {
+  if (game.startsAt === undefined) return undefined;
+  return game.endsAt ?? game.startsAt + hunt.durationMs;
+}
+
+export function hasStarted(game: Game, now: EpochMs): boolean {
+  return game.startsAt !== undefined && now >= game.startsAt;
+}
+
+export function isOver(hunt: Hunt, game: Game, now: EpochMs): boolean {
+  const endsAt = getEndsAt(hunt, game);
+  return endsAt !== undefined && now >= endsAt;
+}
+
+export function isRunning(hunt: Hunt, game: Game, now: EpochMs): boolean {
+  return hasStarted(game, now) && !isOver(hunt, game, now);
+}
+
 export function findGameProblems(hunt: Hunt, game: Game): string[] {
   if (game.huntId !== hunt.id) return [`Game is for hunt "${game.huntId}", not "${hunt.id}".`];
 
   const problems: string[] = [];
+  if (game.teams.length === 0) problems.push("Game must have at least one team.");
+
   const questIds = hunt.quests.map((quest) => quest.id);
 
   for (const id of findDuplicates(game.teams.map((team) => team.id))) {

@@ -1,8 +1,16 @@
-import { questUnlockFor } from "../entity/game";
-import type { Game, Team, EpochMs } from "../entity/game";
-import { matchesText } from "../entity/hunt";
-import type { Hint, Hunt, Quest, QuestAnswer } from "../entity/hunt";
-import type { HintBoughtEvent, HostStatus, PlayEvent, SubmittedAnswer, SubmittedEvent } from "../entity/play-event";
+import { getEndsAt, isRunning, questUnlockFor } from "../../entity/game";
+import type { Game, Team, EpochMs } from "../../entity/game";
+import { matchesText } from "../../entity/hunt";
+import type { Hint, Hunt, Quest, QuestAnswer } from "../../entity/hunt";
+import type {
+  HintBoughtEvent,
+  HostStatus,
+  PlayEvent,
+  QuestOpenedEvent,
+  StatusChangedEvent,
+  SubmittedAnswer,
+  SubmittedEvent,
+} from "../../entity/play-event";
 
 export interface TeamProgress {
   openQuests: OpenQuest[];
@@ -24,6 +32,7 @@ export type NextHint =
 
 export interface Submission {
   id: string;
+  playerId: string;
   questId: string;
   answer: SubmittedAnswer;
   submittedAt: EpochMs;
@@ -32,7 +41,7 @@ export interface Submission {
 
 export type SubmissionStatus = HostStatus | "incorrect";
 
-export function getTeamProgress(
+export function calculateTeamProgress(
   hunt: Hunt,
   game: Game,
   team: Team,
@@ -42,35 +51,42 @@ export function getTeamProgress(
   const { startsAt } = game;
   if (startsAt === undefined) return { openQuests: [], submissions: [], score: 0 };
 
-  const endsAt = game.endsAt ?? startsAt + hunt.durationMs;
-  const isInPlay = ({ at }: PlayEvent) => at >= startsAt && at <= endsAt;
-
   const teamEvents = events
     .filter((event) => event.gameId === game.id && event.teamId === team.id)
     .sort((a, b) => a.at - b.at);
-  const submitted = teamEvents.filter((event) => event.type === "submitted").filter(isInPlay);
-  const purchases = teamEvents.filter((event) => event.type === "hintBought").filter(isInPlay);
+  const inPlay = teamEvents.filter((event) => isRunning(hunt, game, event.at));
+  const submitted = inPlay.filter((event) => event.type === "submitted");
+  const purchases = inPlay.filter((event) => event.type === "hintBought");
+  const manualOpenings = inPlay.filter((event) => event.type === "questOpened");
+  const statusChanges = teamEvents.filter((event) => event.type === "statusChanged");
 
-  const submissions = getSubmissions(hunt, submitted, teamEvents);
+  const submissions = getSubmissions(hunt, submitted, statusChanges);
+  const passedAt = getPassedAt(hunt, submitted, statusChanges);
+  const asOf = Math.min(now, getEndsAt(hunt, game) ?? now);
   return {
-    openQuests: getOpenQuests(hunt, team, startsAt, getPassedAt(hunt, submitted, teamEvents), purchases, Math.min(now, endsAt)),
+    openQuests: getOpenQuests(hunt, team, startsAt, passedAt, manualOpenings, purchases, asOf),
     submissions,
     score: getScore(hunt, submissions, purchases),
   };
 }
 
-function getSubmissions(hunt: Hunt, submitted: SubmittedEvent[], events: PlayEvent[]): Submission[] {
-  const statuses = new Map<string, HostStatus>();
-  for (const event of events) {
-    if (event.type === "statusChanged") statuses.set(event.submissionId, event.status);
-  }
+export function getSubmissionStatus(
+  hunt: Hunt,
+  submission: SubmittedEvent,
+  statusChanges: StatusChangedEvent[],
+): SubmissionStatus {
+  const latest = statusChanges.findLast((change) => change.submissionId === submission.id);
+  return latest?.status ?? (passesOnItsOwn(hunt, submission) ? "accepted" : "incorrect");
+}
 
+function getSubmissions(hunt: Hunt, submitted: SubmittedEvent[], statusChanges: StatusChangedEvent[]): Submission[] {
   return submitted.map((event) => ({
     id: event.id,
+    playerId: event.playerId,
     questId: event.questId,
     answer: event.answer,
     submittedAt: event.at,
-    status: statuses.get(event.id) ?? (passesOnItsOwn(hunt, event) ? "accepted" : "incorrect"),
+    status: getSubmissionStatus(hunt, event, statusChanges),
   }));
 }
 
@@ -81,15 +97,16 @@ function passesOnItsOwn(hunt: Hunt, { questId, answer }: SubmittedEvent): boolea
   return false;
 }
 
-function getPassedAt(hunt: Hunt, submitted: SubmittedEvent[], events: PlayEvent[]): Map<string, EpochMs> {
+function getPassedAt(
+  hunt: Hunt,
+  submitted: SubmittedEvent[],
+  statusChanges: StatusChangedEvent[],
+): Map<string, EpochMs> {
   const passedAt = new Map<string, EpochMs>();
   for (const submission of submitted) {
     const passing = passesOnItsOwn(hunt, submission)
       ? submission
-      : events.find(
-          (event) =>
-            event.type === "statusChanged" && event.submissionId === submission.id && event.status === "accepted",
-        );
+      : statusChanges.find((change) => change.submissionId === submission.id && change.status === "accepted");
     if (!passing) continue;
     passedAt.set(submission.questId, Math.min(passing.at, passedAt.get(submission.questId) ?? Infinity));
   }
@@ -116,12 +133,16 @@ function getOpenQuests(
   team: Team,
   startsAt: EpochMs,
   passedAt: Map<string, EpochMs>,
+  manualOpenings: QuestOpenedEvent[],
   purchases: HintBoughtEvent[],
   asOf: EpochMs,
 ): OpenQuest[] {
   return hunt.quests.flatMap((quest) => {
-    const openedAt = getQuestOpenedAt(team, quest, startsAt, passedAt);
-    if (openedAt === undefined || openedAt > asOf) return [];
+    const openedAt = Math.min(
+      getUnlockedAt(team, quest, startsAt, passedAt) ?? Infinity,
+      manualOpenings.find((opening) => opening.questId === quest.id)?.at ?? Infinity,
+    );
+    if (openedAt > asOf) return [];
     const { hints: _, answer, ...visibleQuest } = quest;
     return {
       quest: visibleQuest,
@@ -132,7 +153,7 @@ function getOpenQuests(
   });
 }
 
-function getQuestOpenedAt(
+function getUnlockedAt(
   team: Team,
   quest: Quest,
   startsAt: EpochMs,

@@ -1,0 +1,34 @@
+import { isOver } from "../entity/game";
+import { loadGame } from "./util/load-game";
+import type { GameRepos } from "./util/load-game";
+import { refuse, succeed } from "./util/result";
+import type { Result } from "./util/result";
+import { calculateTeamProgress } from "./util/team-progress";
+
+export interface Standing {
+  place: number;
+  teamId: string;
+  teamName: string;
+  score: number;
+}
+
+export async function getStandingsUseCase(
+  repos: GameRepos,
+  input: { gameId: string },
+): Promise<Result<Standing[], "gameNotFound" | "gameNotOver">> {
+  const loaded = await loadGame(repos, input.gameId);
+  if (!loaded) return refuse("gameNotFound");
+  const { hunt, game, events, now } = loaded;
+  if (!isOver(hunt, game, now)) return refuse("gameNotOver");
+
+  const scores = game.teams.map((team) => ({
+    teamId: team.id,
+    teamName: team.name,
+    score: calculateTeamProgress(hunt, game, team, events, now).score,
+  }));
+  return succeed(
+    scores
+      .map((entry) => ({ ...entry, place: 1 + scores.filter(({ score }) => score > entry.score).length }))
+      .sort((a, b) => a.place - b.place),
+  );
+}

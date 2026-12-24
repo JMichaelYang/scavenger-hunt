@@ -1,6 +1,6 @@
 import type { EpochMs } from "./game";
 
-export type PlayEvent = SubmittedEvent | HintBoughtEvent | StatusChangedEvent;
+export type PlayEvent = SubmittedEvent | HintBoughtEvent | QuestOpenedEvent | StatusChangedEvent;
 
 interface PlayEventBase {
   id: string;
@@ -11,14 +11,21 @@ interface PlayEventBase {
 
 export interface SubmittedEvent extends PlayEventBase {
   type: "submitted";
+  playerId: string;
   questId: string;
   answer: SubmittedAnswer;
 }
 
 export interface HintBoughtEvent extends PlayEventBase {
   type: "hintBought";
+  playerId: string;
   questId: string;
   hintId: string;
+}
+
+export interface QuestOpenedEvent extends PlayEventBase {
+  type: "questOpened";
+  questId: string;
 }
 
 export interface StatusChangedEvent extends PlayEventBase {
