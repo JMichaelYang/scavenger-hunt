@@ -22,10 +22,10 @@ src/
     source/    storage, network and device access
     repo/      implementations of application/repo
     model/     stored and wire formats, and their mapping to entities
+    schema.sql every database table
+    migrations/ generated from schema.sql by `pnpm generate-migration <name>`, never written by hand
 test/
   e2e/         one file per user journey
-schema.sql     every database table
-migrations/    generated from schema.sql by `pnpm generate-migration <name>`, never written by hand
 ```
 
 ### Dependencies
