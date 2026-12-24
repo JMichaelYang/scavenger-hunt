@@ -12,7 +12,7 @@ src/
   di/          wires sources, repos and use cases; exports the function that creates a client
   api/
     client/    what apps call
-    model/     public input, output and error types
+    dto/       public input, output and error types
   domain/
     entity/    core types and the rules that always hold for them
     repo/      repo interfaces
@@ -35,16 +35,16 @@ src/
 - `domain/` does no I/O. Anything external, including the current time and randomness, comes in as an argument or through an interface in `domain/repo`.
 - Use cases receive repo interfaces as arguments and never construct them.
 - Repos accept and return entities. Data models never leave `data/`.
-- Clients stay thin: call a use case, then map the result to an `api/model` type. Rules belong in `domain/`.
+- Clients stay thin: call a use case, then map the result to an `api/dto` type. Rules belong in `domain/`.
 - Entities never leave the SDK. They can hold things a player must not see, such as answers to unsolved clues.
-- Failures a user can cause, such as a wrong answer, have public types in `api/model`, so apps can handle each one.
+- Failures a user can cause, such as a wrong answer, have public types in `api/dto`, so apps can handle each one.
 
 ### Adding a feature
 
 1. Write down its happy and sad paths (see Testing).
 2. Add the entities, repo interfaces and use case in `domain/`.
 3. Implement the repos, sources and models in `data/`.
-4. Expose it through `api/client` and `api/model`, then wire it in `di/`.
+4. Expose it through `api/client` and `api/dto`, then wire it in `di/`.
 
 ## Testing
 
