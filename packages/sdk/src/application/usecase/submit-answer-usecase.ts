@@ -3,11 +3,11 @@ import type { SubmittedEvent } from "../../domain/entity/play-event";
 import { fromAnswerDto } from "../dto/answer-dto";
 import type { AnswerDto } from "../dto/answer-dto";
 import type { SubmitAnswerRefusalDto } from "../dto/refusal-dto";
+import { refuse, succeed } from "../dto/result-dto";
+import type { ResultDto } from "../dto/result-dto";
 import type { SubmissionStatusDto } from "../dto/submission-dto";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
-import { refuse, succeed } from "./util/result";
-import type { Result } from "./util/result";
 import { calculateTeamProgress, getSubmissionStatus } from "./util/team-progress";
 
 export async function submitAnswerUseCase(
@@ -20,7 +20,7 @@ export async function submitAnswerUseCase(
     questId: string;
     answer: AnswerDto;
   },
-): Promise<Result<{ status: SubmissionStatusDto }, SubmitAnswerRefusalDto>> {
+): Promise<ResultDto<{ status: SubmissionStatusDto }, SubmitAnswerRefusalDto>> {
   const { eventId, gameId, teamId, playerId, questId, answer } = input;
   const loaded = await loadGame(repos, gameId);
   if (!loaded) return refuse("gameNotFound");

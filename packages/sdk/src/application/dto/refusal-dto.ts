@@ -25,13 +25,7 @@ export type GetStandingsRefusalDto = "gameNotFound" | "gameNotOver";
 
 export type DrawTeamsRefusalDto = "invalidTeamCount";
 
-export type CreateGameRefusalDto = "huntNotFound" | "gameAlreadyExists";
-
-export interface InvalidSetupDto {
-  ok: false;
-  reason: "invalidSetup";
-  problems: string[];
-}
+export type CreateGameRefusalDto = "huntNotFound" | "gameAlreadyExists" | "invalidHunt" | "invalidTeams";
 
 export type StartGameRefusalDto = "gameNotFound" | "alreadyStarted" | "startInPast";
 

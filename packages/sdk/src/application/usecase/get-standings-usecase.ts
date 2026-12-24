@@ -1,16 +1,16 @@
 import { isOver } from "../../domain/entity/game";
 import type { GetStandingsRefusalDto } from "../dto/refusal-dto";
+import { refuse, succeed } from "../dto/result-dto";
+import type { ResultDto } from "../dto/result-dto";
 import type { StandingDto } from "../dto/standing-dto";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
-import { refuse, succeed } from "./util/result";
-import type { Result } from "./util/result";
 import { calculateTeamProgress } from "./util/team-progress";
 
 export async function getStandingsUseCase(
   repos: GameRepos,
   input: { gameId: string },
-): Promise<Result<StandingDto[], GetStandingsRefusalDto>> {
+): Promise<ResultDto<StandingDto[], GetStandingsRefusalDto>> {
   const loaded = await loadGame(repos, input.gameId);
   if (!loaded) return refuse("gameNotFound");
   const { hunt, game, events, now } = loaded;

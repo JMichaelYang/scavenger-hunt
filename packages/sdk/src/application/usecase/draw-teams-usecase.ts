@@ -1,11 +1,11 @@
 import type { DrawTeamsRefusalDto } from "../dto/refusal-dto";
-import { refuse, succeed } from "./util/result";
-import type { Result } from "./util/result";
+import { refuse, succeed } from "../dto/result-dto";
+import type { ResultDto } from "../dto/result-dto";
 
 export function drawTeamsUseCase<T>(
   random: () => number,
   input: { players: T[]; teamCount: number },
-): Result<T[][], DrawTeamsRefusalDto> {
+): ResultDto<T[][], DrawTeamsRefusalDto> {
   const { players, teamCount } = input;
   if (!Number.isInteger(teamCount) || teamCount < 1 || teamCount > players.length) return refuse("invalidTeamCount");
 
