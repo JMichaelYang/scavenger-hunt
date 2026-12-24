@@ -1,4 +1,4 @@
-import type { Game } from "../entity/game";
+import type { Game } from "../../domain/entity/game";
 
 export interface GameRepo {
   get(gameId: string): Promise<Game | undefined>;

@@ -1,5 +1,5 @@
-import { isRunning } from "../entity/game";
-import type { SubmittedAnswer, SubmittedEvent } from "../entity/play-event";
+import { isRunning } from "../../domain/entity/game";
+import type { SubmittedAnswer, SubmittedEvent } from "../../domain/entity/play-event";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
 import { refuse, succeed } from "./util/result";

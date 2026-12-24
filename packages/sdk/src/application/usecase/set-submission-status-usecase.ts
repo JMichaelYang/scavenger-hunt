@@ -1,4 +1,4 @@
-import type { HostStatus } from "../entity/play-event";
+import type { HostStatus } from "../../domain/entity/play-event";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
 import { refuse, succeed } from "./util/result";

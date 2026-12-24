@@ -1,5 +1,5 @@
 import type { PlayEvent } from "../../domain/entity/play-event";
-import type { PlayEventRepo } from "../../domain/repo/play-event-repo";
+import type { PlayEventRepo } from "../../application/repo/play-event-repo";
 
 export class InMemoryPlayEventRepo implements PlayEventRepo {
   private readonly storedEvents = new Map<string, string>();

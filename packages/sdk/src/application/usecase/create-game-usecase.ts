@@ -1,6 +1,6 @@
-import { findGameProblems } from "../entity/game";
-import type { Game, Team } from "../entity/game";
-import { findHuntProblems } from "../entity/hunt";
+import { findGameProblems } from "../../domain/entity/game";
+import type { Game, Team } from "../../domain/entity/game";
+import { findHuntProblems } from "../../domain/entity/hunt";
 import type { GameRepo } from "../repo/game-repo";
 import type { HuntRepo } from "../repo/hunt-repo";
 import { refuse, succeed } from "./util/result";

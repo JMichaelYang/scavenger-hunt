@@ -12,14 +12,15 @@ src/
   di/          wires sources, repos and use cases; exports the function that creates a client
   api/
     client/    what apps call
+  application/
+    usecase/   one user or organizer action each
+    repo/      repo interfaces
     dto/       public input, output and error types
   domain/
     entity/    core types and the rules that always hold for them
-    repo/      repo interfaces
-    usecase/   one user or organizer action each
   data/
     source/    storage, network and device access
-    repo/      implementations of domain/repo
+    repo/      implementations of application/repo
     model/     stored and wire formats, and their mapping to entities
 test/
   e2e/         one file per user journey
@@ -32,23 +33,26 @@ test/
 | Code in | May import from |
 | --- | --- |
 | `domain/` | `domain/` only |
-| `data/` | `data/`, `domain/entity`, `domain/repo` |
-| `api/` | `api/`, `domain/` |
+| `application/` | `application/`, `domain/` |
+| `data/` | `data/`, `domain/entity`, `application/repo` |
+| `api/` | `api/`, `application/` |
 | `di/` | anything |
 
-- `domain/` does no I/O. Anything external, including the current time and randomness, comes in as an argument or through an interface in `domain/repo`.
+- `domain/` and `application/` do no I/O and import no packages. Anything external, including the current time and randomness, comes in as an argument or through an interface in `application/repo`.
 - Use cases receive repo interfaces as arguments and never construct them.
 - Repos accept and return entities. Data models never leave `data/`.
-- Clients stay thin: call a use case, then map the result to an `api/dto` type. Rules belong in `domain/`.
+- Use cases return `application/dto` types, never entities, unlock rules, locked hints or accepted answers.
+- Clients stay thin: call a use case and return its result. Rules belong in `domain/`.
 - Entities never leave the SDK. They can hold things a player must not see, such as answers to unsolved clues.
-- Failures a user can cause, such as a wrong answer, have public types in `api/dto`, so apps can handle each one.
+- Failures a user can cause, such as a wrong answer, have public types in `application/dto`, so apps can handle each one.
 
 ### Adding a feature
 
 1. Write down its happy and sad paths (see Testing).
-2. Add the entities, repo interfaces and use case in `domain/`.
-3. Implement the repos, sources and models in `data/`.
-4. Expose it through `api/client` and `api/dto`, then wire it in `di/`.
+2. Add the entities in `domain/`.
+3. Add the use case, its DTOs and the repo interfaces in `application/`.
+4. Implement the repos, sources and models in `data/`.
+5. Expose it through `api/client`, then wire it in `di/`.
 
 ## Testing
 
