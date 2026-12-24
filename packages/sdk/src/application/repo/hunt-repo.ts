@@ -1,4 +1,4 @@
-import type { Hunt } from "../entity/hunt";
+import type { Hunt } from "../../domain/entity/hunt";
 
 export interface HuntRepo {
   get(huntId: string): Promise<Hunt | undefined>;

@@ -1,5 +1,5 @@
-import { getEndsAt } from "../entity/game";
-import type { EpochMs, Player } from "../entity/game";
+import { getEndsAt } from "../../domain/entity/game";
+import type { EpochMs, Player } from "../../domain/entity/game";
 import type { GameRepo } from "../repo/game-repo";
 import type { HuntRepo } from "../repo/hunt-repo";
 import { loadHunt } from "./util/load-game";

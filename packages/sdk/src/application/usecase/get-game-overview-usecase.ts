@@ -1,4 +1,4 @@
-import type { Game, Team } from "../entity/game";
+import type { Game, Team } from "../../domain/entity/game";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
 import { refuse, succeed } from "./util/result";

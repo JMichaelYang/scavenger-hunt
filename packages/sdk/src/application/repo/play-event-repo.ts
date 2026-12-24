@@ -1,4 +1,4 @@
-import type { PlayEvent } from "../entity/play-event";
+import type { PlayEvent } from "../../domain/entity/play-event";
 
 export interface PlayEventRepo {
   add(event: PlayEvent): Promise<void>;
