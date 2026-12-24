@@ -43,18 +43,6 @@ test/
 - Entities never leave the SDK. They can hold things a player must not see, such as answers to unsolved clues.
 - Failures a user can cause, such as a wrong answer, have public types in `api/dto`, so apps can handle each one.
 
-### Repo guarantees
-
-Every implementation of a `domain/repo` interface must keep these:
-
-- `get` returns `undefined` when nothing matches. Storage and network failures throw.
-- `GameRepo.save` creates the game, or replaces the one with the same id.
-- `PlayEventRepo.add` does nothing if an event with the same id is already stored, so a retry is safe. Events are never changed or removed.
-- `PlayEventRepo.list` returns events in the order they were added.
-- `ClockRepo.now` gives every device in a game the same clock, not the phone's own.
-
-A use case reads the clock once, checks the action against that time, and uses it as the event's `at`.
-
 ### Adding a feature
 
 1. Write down its happy and sad paths (see Testing).
