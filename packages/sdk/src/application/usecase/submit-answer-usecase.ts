@@ -1,20 +1,14 @@
 import { isRunning } from "../../domain/entity/game";
-import type { SubmittedAnswer, SubmittedEvent } from "../../domain/entity/play-event";
+import type { SubmittedEvent } from "../../domain/entity/play-event";
+import { fromAnswerDto } from "../dto/answer-dto";
+import type { AnswerDto } from "../dto/answer-dto";
+import type { SubmitAnswerRefusalDto } from "../dto/refusal-dto";
+import type { SubmissionStatusDto } from "../dto/submission-dto";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
 import { refuse, succeed } from "./util/result";
 import type { Result } from "./util/result";
 import { calculateTeamProgress, getSubmissionStatus } from "./util/team-progress";
-import type { SubmissionStatus } from "./util/team-progress";
-
-export type SubmitAnswerRefusal =
-  | "gameNotFound"
-  | "teamNotFound"
-  | "playerNotFound"
-  | "gameNotRunning"
-  | "questNotOpen"
-  | "wrongAnswerType"
-  | "emptyAnswer";
 
 export async function submitAnswerUseCase(
   repos: GameRepos,
@@ -24,9 +18,9 @@ export async function submitAnswerUseCase(
     teamId: string;
     playerId: string;
     questId: string;
-    answer: SubmittedAnswer;
+    answer: AnswerDto;
   },
-): Promise<Result<{ status: SubmissionStatus }, SubmitAnswerRefusal>> {
+): Promise<Result<{ status: SubmissionStatusDto }, SubmitAnswerRefusalDto>> {
   const { eventId, gameId, teamId, playerId, questId, answer } = input;
   const loaded = await loadGame(repos, gameId);
   if (!loaded) return refuse("gameNotFound");
@@ -42,16 +36,25 @@ export async function submitAnswerUseCase(
   if (!isRunning(hunt, game, now)) return refuse("gameNotRunning");
 
   const { openQuests } = calculateTeamProgress(hunt, game, team, events, now);
-  const open = openQuests.find(({ quest }) => quest.id === questId);
+  const open = openQuests.find(({ id }) => id === questId);
   if (!open) return refuse("questNotOpen");
   if (answer.type !== open.answerType) return refuse("wrongAnswerType");
   if (isEmpty(answer)) return refuse("emptyAnswer");
 
-  const event: SubmittedEvent = { type: "submitted", id: eventId, gameId, teamId, playerId, questId, answer, at: now };
+  const event: SubmittedEvent = {
+    type: "submitted",
+    id: eventId,
+    gameId,
+    teamId,
+    playerId,
+    questId,
+    answer: fromAnswerDto(answer),
+    at: now,
+  };
   await repos.events.add(event);
   return succeed({ status: getSubmissionStatus(hunt, event, statusChanges) });
 }
 
-function isEmpty(answer: SubmittedAnswer): boolean {
+function isEmpty(answer: AnswerDto): boolean {
   return answer.type === "media" ? answer.media.length === 0 : answer.text.trim() === "";
 }

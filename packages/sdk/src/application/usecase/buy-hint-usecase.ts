@@ -1,25 +1,17 @@
 import { isRunning } from "../../domain/entity/game";
-import type { Hint } from "../../domain/entity/hunt";
+import { toHintDto } from "../dto/hint-dto";
+import type { HintDto } from "../dto/hint-dto";
+import type { BuyHintRefusalDto } from "../dto/refusal-dto";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
 import { refuse, succeed } from "./util/result";
 import type { Result } from "./util/result";
 import { calculateTeamProgress } from "./util/team-progress";
 
-export type BuyHintRefusal =
-  | "gameNotFound"
-  | "teamNotFound"
-  | "playerNotFound"
-  | "gameNotRunning"
-  | "questNotOpen"
-  | "questAlreadyPassed"
-  | "hintNotNext"
-  | "hintNotForSale";
-
 export async function buyHintUseCase(
   repos: GameRepos,
   input: { eventId: string; gameId: string; teamId: string; playerId: string; questId: string; hintId: string },
-): Promise<Result<Hint, BuyHintRefusal>> {
+): Promise<Result<HintDto, BuyHintRefusalDto>> {
   const { eventId, gameId, teamId, playerId, questId, hintId } = input;
   const loaded = await loadGame(repos, gameId);
   if (!loaded) return refuse("gameNotFound");
@@ -30,7 +22,7 @@ export async function buyHintUseCase(
   if (!team.players.some(({ id }) => id === playerId)) return refuse("playerNotFound");
 
   const { openQuests, submissions } = calculateTeamProgress(hunt, game, team, events, now);
-  const open = openQuests.find(({ quest }) => quest.id === questId);
+  const open = openQuests.find(({ id }) => id === questId);
   const alreadyOpen = open?.openHints.find(({ id }) => id === hintId);
   if (alreadyOpen) return succeed(alreadyOpen);
 
@@ -45,5 +37,5 @@ export async function buyHintUseCase(
   if (open.nextHint.type !== "forPoints") return refuse("hintNotForSale");
 
   await repos.events.add({ type: "hintBought", id: eventId, gameId, teamId, playerId, questId, hintId, at: now });
-  return succeed(hint);
+  return succeed(toHintDto(hint));
 }

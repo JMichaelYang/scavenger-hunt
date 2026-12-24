@@ -1,45 +1,21 @@
 import { getEndsAt, isRunning, questUnlockFor } from "../../../domain/entity/game";
 import type { Game, Team, EpochMs } from "../../../domain/entity/game";
 import { matchesText } from "../../../domain/entity/hunt";
-import type { Hint, Hunt, Quest, QuestAnswer } from "../../../domain/entity/hunt";
+import type { Hint, Hunt, Quest } from "../../../domain/entity/hunt";
 import type {
   HintBoughtEvent,
-  HostStatus,
   PlayEvent,
   QuestOpenedEvent,
   StatusChangedEvent,
-  SubmittedAnswer,
   SubmittedEvent,
 } from "../../../domain/entity/play-event";
-
-export interface TeamProgress {
-  openQuests: OpenQuest[];
-  submissions: Submission[];
-  score: number;
-}
-
-export interface OpenQuest {
-  quest: Omit<Quest, "hints" | "answer">;
-  answerType: QuestAnswer["type"];
-  openedAt: EpochMs;
-  openHints: Hint[];
-  nextHint?: NextHint;
-}
-
-export type NextHint =
-  | { id: string; type: "forPoints"; cost: number }
-  | { id: string; type: "timed"; opensAt: EpochMs };
-
-export interface Submission {
-  id: string;
-  playerId: string;
-  questId: string;
-  answer: SubmittedAnswer;
-  submittedAt: EpochMs;
-  status: SubmissionStatus;
-}
-
-export type SubmissionStatus = HostStatus | "incorrect";
+import { toHintDto } from "../../dto/hint-dto";
+import type { HintDto } from "../../dto/hint-dto";
+import { toOpenQuestDto } from "../../dto/open-quest-dto";
+import type { OpenQuestDto } from "../../dto/open-quest-dto";
+import { toSubmissionDto } from "../../dto/submission-dto";
+import type { SubmissionDto, SubmissionStatusDto } from "../../dto/submission-dto";
+import type { TeamProgressDto } from "../../dto/team-progress-dto";
 
 export function calculateTeamProgress(
   hunt: Hunt,
@@ -47,7 +23,7 @@ export function calculateTeamProgress(
   team: Team,
   events: PlayEvent[],
   now: EpochMs,
-): TeamProgress {
+): TeamProgressDto {
   const { startsAt } = game;
   if (startsAt === undefined) return { openQuests: [], submissions: [], score: 0 };
 
@@ -74,20 +50,13 @@ export function getSubmissionStatus(
   hunt: Hunt,
   submission: SubmittedEvent,
   statusChanges: StatusChangedEvent[],
-): SubmissionStatus {
+): SubmissionStatusDto {
   const latest = statusChanges.findLast((change) => change.submissionId === submission.id);
   return latest?.status ?? (passesOnItsOwn(hunt, submission) ? "accepted" : "incorrect");
 }
 
-function getSubmissions(hunt: Hunt, submitted: SubmittedEvent[], statusChanges: StatusChangedEvent[]): Submission[] {
-  return submitted.map((event) => ({
-    id: event.id,
-    playerId: event.playerId,
-    questId: event.questId,
-    answer: event.answer,
-    submittedAt: event.at,
-    status: getSubmissionStatus(hunt, event, statusChanges),
-  }));
+function getSubmissions(hunt: Hunt, submitted: SubmittedEvent[], statusChanges: StatusChangedEvent[]): SubmissionDto[] {
+  return submitted.map((event) => toSubmissionDto(event, getSubmissionStatus(hunt, event, statusChanges)));
 }
 
 function passesOnItsOwn(hunt: Hunt, { questId, answer }: SubmittedEvent): boolean {
@@ -113,7 +82,7 @@ function getPassedAt(
   return passedAt;
 }
 
-function getScore(hunt: Hunt, submissions: Submission[], purchases: HintBoughtEvent[]): number {
+function getScore(hunt: Hunt, submissions: SubmissionDto[], purchases: HintBoughtEvent[]): number {
   let score = 0;
   for (const quest of hunt.quests) {
     const isComplete = submissions.some(({ questId, status }) => questId === quest.id && status === "accepted");
@@ -136,20 +105,14 @@ function getOpenQuests(
   manualOpenings: QuestOpenedEvent[],
   purchases: HintBoughtEvent[],
   asOf: EpochMs,
-): OpenQuest[] {
+): OpenQuestDto[] {
   return hunt.quests.flatMap((quest) => {
     const openedAt = Math.min(
       getUnlockedAt(team, quest, startsAt, passedAt) ?? Infinity,
       manualOpenings.find((opening) => opening.questId === quest.id)?.at ?? Infinity,
     );
     if (openedAt > asOf) return [];
-    const { hints: _, answer, ...visibleQuest } = quest;
-    return {
-      quest: visibleQuest,
-      answerType: answer.type,
-      openedAt,
-      ...getHints(quest, openedAt, purchases, asOf),
-    };
+    return toOpenQuestDto(quest, openedAt, getHints(quest, openedAt, purchases, asOf));
   });
 }
 
@@ -181,8 +144,8 @@ function getHints(
   questOpenedAt: EpochMs,
   purchases: HintBoughtEvent[],
   asOf: EpochMs,
-): Pick<OpenQuest, "openHints" | "nextHint"> {
-  const openHints: Hint[] = [];
+): Pick<OpenQuestDto, "openHints" | "nextHint"> {
+  const openHints: HintDto[] = [];
   for (const hint of quest.hints) {
     const { id, unlock } = hint;
     if (unlock.type === "forPoints" && !findPurchase(purchases, quest, hint)) {
@@ -191,7 +154,7 @@ function getHints(
     if (unlock.type === "afterQuestOpens" && questOpenedAt + unlock.durationMs > asOf) {
       return { openHints, nextHint: { id, type: "timed", opensAt: questOpenedAt + unlock.durationMs } };
     }
-    openHints.push(hint);
+    openHints.push(toHintDto(hint));
   }
   return { openHints };
 }
