@@ -2,16 +2,16 @@ import { isRunning } from "../../domain/entity/game";
 import { toHintDto } from "../dto/hint-dto";
 import type { HintDto } from "../dto/hint-dto";
 import type { BuyHintRefusalDto } from "../dto/refusal-dto";
+import type { ResultDto } from "../dto/result-dto";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
 import { refuse, succeed } from "./util/result";
-import type { Result } from "./util/result";
 import { calculateTeamProgress } from "./util/team-progress";
 
 export async function buyHintUseCase(
   repos: GameRepos,
   input: { eventId: string; gameId: string; teamId: string; playerId: string; questId: string; hintId: string },
-): Promise<Result<HintDto, BuyHintRefusalDto>> {
+): Promise<ResultDto<HintDto, BuyHintRefusalDto>> {
   const { eventId, gameId, teamId, playerId, questId, hintId } = input;
   const loaded = await loadGame(repos, gameId);
   if (!loaded) return refuse("gameNotFound");

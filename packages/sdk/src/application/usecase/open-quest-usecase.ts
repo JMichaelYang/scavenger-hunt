@@ -1,15 +1,15 @@
 import { isRunning } from "../../domain/entity/game";
 import type { OpenQuestRefusalDto } from "../dto/refusal-dto";
+import type { ResultDto } from "../dto/result-dto";
 import { loadGame } from "./util/load-game";
 import type { GameRepos } from "./util/load-game";
 import { refuse, succeed } from "./util/result";
-import type { Result } from "./util/result";
 import { calculateTeamProgress } from "./util/team-progress";
 
 export async function openQuestUseCase(
   repos: GameRepos,
   input: { eventId: string; gameId: string; teamId: string; questId: string },
-): Promise<Result<undefined, OpenQuestRefusalDto>> {
+): Promise<ResultDto<undefined, OpenQuestRefusalDto>> {
   const { eventId, gameId, teamId, questId } = input;
   const loaded = await loadGame(repos, gameId);
   if (!loaded) return refuse("gameNotFound");

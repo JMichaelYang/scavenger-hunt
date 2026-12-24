@@ -1,16 +1,16 @@
 import type { GetTeamRefusalDto } from "../dto/refusal-dto";
+import type { ResultDto } from "../dto/result-dto";
 import { toTeamDetailsDto } from "../dto/team-details-dto";
 import type { TeamDetailsDto } from "../dto/team-details-dto";
 import type { GameRepo } from "../repo/game-repo";
 import type { HuntRepo } from "../repo/hunt-repo";
 import { loadHunt } from "./util/load-game";
 import { refuse, succeed } from "./util/result";
-import type { Result } from "./util/result";
 
 export async function getTeamUseCase(
   repos: { hunts: HuntRepo; games: GameRepo },
   input: { gameId: string; teamId: string },
-): Promise<Result<TeamDetailsDto, GetTeamRefusalDto>> {
+): Promise<ResultDto<TeamDetailsDto, GetTeamRefusalDto>> {
   const game = await repos.games.get(input.gameId);
   if (!game) return refuse("gameNotFound");
   const team = game.teams.find(({ id }) => id === input.teamId);
