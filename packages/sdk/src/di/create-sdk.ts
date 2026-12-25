@@ -35,11 +35,12 @@ export function createSdk(options: {
 }): Sdk {
   const { hunts, database, now, random } = options;
 
+  const d1Source = database && new D1Source(database);
+
   const clockRepo: ClockRepo = now ? { now: async () => now() } : new SystemClockRepo();
   const randomRepo: RandomRepo = random ? { next: random } : new SystemRandomRepo();
 
   const huntRepo = new InMemoryHuntRepo(hunts.map(fromHuntSetupDto));
-  const d1Source = database && new D1Source(database);
   const gameRepo: GameRepo = d1Source ? new D1GameRepo(d1Source) : new InMemoryGameRepo();
   const playEventRepo: PlayEventRepo = d1Source ? new D1PlayEventRepo(d1Source) : new InMemoryPlayEventRepo();
 
