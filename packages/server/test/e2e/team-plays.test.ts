@@ -51,6 +51,14 @@ test("a team plays a game from its link", async () => {
   expect(await started.json()).toEqual({ ok: true });
 
   const teamId = teams[0]?.id ?? "";
+  const page = await fetch(`${server.origin}/play/${param.gameId}/${teamId}`);
+  expect(page.status).toBe(200);
+  expect(page.headers.get("Content-Type")).toContain("text/html");
+
+  const unknownRoute = await fetch(`${server.origin}/api/no-such-route`);
+  expect(unknownRoute.status).toBe(404);
+  expect(await unknownRoute.json()).toEqual({ error: "Not found" });
+
   const team = await server.client.api.games[":gameId"].teams[":teamId"].$get({ param: { ...param, teamId } });
   expect(await team.json()).toMatchObject({
     ok: true,

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scavenger hunt</title>
+    <style>
+      :root { color-scheme: light dark; font: 17px/1.45 system-ui, sans-serif; }
+      body { max-width: 34rem; margin: 0 auto; padding: 1rem; overflow-wrap: anywhere; }
+      h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5rem; }
+      p { margin: 0 0 0.75rem; }
+      button, input { font: inherit; box-sizing: border-box; width: 100%; min-height: 2.9rem; margin-bottom: 0.6rem; }
+      article, figure { border: 1px solid #8886; border-radius: 0.6rem; padding: 0.9rem; margin: 0 0 1rem; }
+      img, video { display: block; width: 100%; max-height: 75vh; object-fit: contain; }
+      figcaption { margin-top: 0.4rem; }
+      .message:empty { display: none; }
+      .message { font-weight: 600; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <h1 id="title">Scavenger hunt</h1>
+    <p id="notice" class="message" role="status">Loading…</p>
+    <section id="names" hidden>
+      <h2>Who are you?</h2>
+      <div id="name-buttons"></div>
+    </section>
+    <section id="game" hidden>
+      <p id="playing-as"></p>
+      <button id="switch" type="button">Switch player</button>
+      <p id="stage" class="message"></p>
+      <h2 id="score"></h2>
+    </section>
+    <button id="refresh" type="button">Refresh</button>
+    <section id="quests" hidden></section>
+    <section id="sent" hidden>
+      <h2>Your team’s photos and videos</h2>
+      <div id="sent-media"></div>
+    </section>
+
+    <script type="module">
+      const WORDS = {
+        gameNotFound: "We can’t find this game. Check the link with your host.",
+        teamNotFound: "We can’t find this team. Check the link with your host.",
+        playerNotFound: "You’re not on this team’s list. Switch player and pick your name.",
+        gameNotRunning: "The game isn’t running right now.",
+        questNotOpen: "This quest isn’t open right now.",
+        wrongAnswerType: "This quest needs a different kind of answer.",
+        emptyAnswer: "Your answer is empty.",
+        questAlreadyPassed: "Your team has already finished this quest.",
+        hintNotNext: "That hint isn’t next. Refresh and try again.",
+        hintNotForSale: "That hint can’t be bought.",
+        unsupportedFileType: "That file isn’t a photo or video we can take. Choose another one.",
+        mediaNotFound: "We can’t find that photo or video.",
+      };
+      const UNKNOWN = "Something went wrong. Please try again.";
+      const OFFLINE = "We couldn’t connect. Check your signal and try again.";
+
+      const [, page, gameId, teamId] = location.pathname.split("/");
+      const teamPath = `/api/games/${gameId}/teams/${teamId}`;
+      const storageKey = `player:${gameId}/${teamId}`;
+      const byId = (id) => document.getElementById(id);
+
+      const questCards = new Map();
+      const sentItems = new Map();
+      let playerId = localStorage.getItem(storageKey);
+      let clockOffset = 0;
+      let latestRefresh = 0;
+
+      class Problem extends Error {
+        constructor(message, refused = false) {
+          super(message);
+          this.refused = refused;
+        }
+      }
+
+      function make(tag, properties = {}, ...children) {
+        const element = Object.assign(document.createElement(tag), properties);
+        element.append(...children);
+        return element;
+      }
+
+      function describe(error) {
+        if (error instanceof Problem) return error.message;
+        console.error(error);
+        return UNKNOWN;
+      }
+
+      async function connect(url, options) {
+        try {
+          return await fetch(url, options);
+        } catch {
+          throw new Problem(OFFLINE);
+        }
+      }
+
+      async function call(path, body) {
+        const response = await connect(path, body && {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const serverTime = Date.parse(response.headers.get("Date") ?? "");
+        if (serverTime) clockOffset = serverTime - Date.now();
+        const result = await response.json().catch(() => undefined);
+        if (!response.ok || !result) throw new Problem(UNKNOWN);
+        if (!result.ok) throw new Problem(WORDS[result.reason] ?? UNKNOWN, true);
+        return result.value;
+      }
+
+      function playerPath() {
+        return `${teamPath}/players/${encodeURIComponent(playerId)}`;
+      }
+
+      function choosePlayer(id) {
+        playerId = id;
+        if (id) localStorage.setItem(storageKey, id);
+        else localStorage.removeItem(storageKey);
+        return refresh();
+      }
+
+      async function refresh() {
+        const current = ++latestRefresh;
+        byId("refresh").disabled = true;
+        try {
+          const [team, progress] = await Promise.all([
+            call(teamPath),
+            playerId ? call(`${playerPath()}/progress`) : undefined,
+          ]);
+          if (current !== latestRefresh) return;
+          byId("notice").textContent = "";
+          show(team, progress);
+        } catch (error) {
+          if (current === latestRefresh) byId("notice").textContent = describe(error);
+        } finally {
+          if (current === latestRefresh) byId("refresh").disabled = false;
+        }
+      }
+
+      function show(team, progress) {
+        const player = team.players.find(({ id }) => id === playerId);
+        const playing = Boolean(player && progress);
+        document.title = `${team.name} · ${team.huntName}`;
+        byId("title").textContent = team.name;
+        byId("names").hidden = playing;
+        for (const id of ["game", "quests", "sent"]) byId(id).hidden = !playing;
+        if (!playing) return showNames(team.players);
+
+        const now = Date.now() + clockOffset;
+        const notStarted = team.startsAt === undefined || now < team.startsAt;
+        const over = team.endsAt !== undefined && now >= team.endsAt;
+        byId("playing-as").textContent = `You are ${player.name}.`;
+        byId("score").textContent = `Score: ${progress.score}`;
+        byId("score").hidden = notStarted;
+        byId("stage").textContent = notStarted
+          ? "The game hasn’t started yet. Tap Refresh when your host says go."
+          : over
+            ? "The game is over. Thanks for playing!"
+            : "";
+        byId("quests").hidden = notStarted || over;
+        showQuests(progress);
+        showSent(progress, team.players);
+      }
+
+      function showNames(players) {
+        byId("name-buttons").replaceChildren(
+          ...players.map(({ id, name }) =>
+            make("button", { type: "button", textContent: name, onclick: () => choosePlayer(id) }),
+          ),
+        );
+      }
+
+      function showQuests({ openQuests, submissions }) {
+        const cards = openQuests.map((quest) => {
+          if (!questCards.has(quest.id)) questCards.set(quest.id, makeQuestCard(quest));
+          const card = questCards.get(quest.id);
+          const done = submissions.some(({ questId, status }) => questId === quest.id && status === "accepted");
+          card.update(quest, done);
+          return card.root;
+        });
+        placeChildren(byId("quests"), cards);
+      }
+
+      function placeChildren(parent, children) {
+        const same = parent.children.length === children.length && children.every((child, i) => child === parent.children[i]);
+        if (!same) parent.replaceChildren(...children);
+      }
+
+      function makeQuestCard(quest) {
+        const status = make("p", { className: "message" });
+        const hints = make("div");
+        const form = quest.answerType === "media" ? makeMediaForm(quest.id) : makeTextForm(quest.id);
+        const root = make(
+          "article",
+          {},
+          make("h3", { textContent: quest.title }),
+          make("p", { textContent: quest.description }),
+          ...quest.images.map((src) => make("img", { src, alt: "" })),
+          status,
+          hints,
+          form,
+        );
+
+        function update({ points, openHints, nextHint }, done) {
+          status.textContent = done ? `Done! ${points} points` : `${points} points`;
+          form.hidden = done && quest.answerType === "text";
+          hints.replaceChildren(
+            ...openHints.flatMap(({ text, images }) => [
+              make("p", { textContent: `Hint: ${text}` }),
+              ...images.map((src) => make("img", { src, alt: "" })),
+            ]),
+          );
+          if (nextHint && !done) hints.append(makeNextHint(quest.id, nextHint));
+        }
+
+        return { root, update };
+      }
+
+      function makeNextHint(questId, nextHint) {
+        if (nextHint.type === "timed") {
+          const time = new Date(nextHint.opensAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+          return make("p", { textContent: `The next hint opens at ${time}.` });
+        }
+
+        const requestId = crypto.randomUUID();
+        const message = make("p", { className: "message", role: "status" });
+        const button = make("button", { type: "button", textContent: `Buy a hint for ${nextHint.cost} points` });
+        button.onclick = async () => {
+          button.disabled = true;
+          message.textContent = "Buying…";
+          try {
+            await call(`${playerPath()}/hints`, { requestId, questId, hintId: nextHint.id });
+            await refresh();
+            message.textContent = "";
+          } catch (error) {
+            message.textContent = describe(error);
+          }
+          button.disabled = false;
+        };
+        return make("div", {}, button, message);
+      }
+
+      function makeForm(input, sendLabel, startAttempt, send) {
+        const message = make("p", { className: "message", role: "status" });
+        const button = make("button", { textContent: sendLabel });
+        const form = make("form", {}, input, button, message);
+        let attempt;
+
+        input.oninput = () => {
+          attempt = undefined;
+          button.textContent = sendLabel;
+          message.textContent = "";
+        };
+
+        form.onsubmit = async (event) => {
+          event.preventDefault();
+          button.disabled = input.disabled = true;
+          button.textContent = message.textContent = "Sending…";
+          let nextLabel = sendLabel;
+          try {
+            attempt ??= startAttempt();
+            const { status } = await send(attempt);
+            message.textContent = status === "accepted" ? "Sent!" : "That’s not it. Try another answer.";
+            attempt = undefined;
+            input.value = "";
+            await refresh();
+          } catch (error) {
+            message.textContent = describe(error);
+            if (attempt) nextLabel = "Try again";
+            if (error.refused) await refresh();
+          }
+          button.textContent = nextLabel;
+          button.disabled = input.disabled = false;
+        };
+
+        return form;
+      }
+
+      function makeTextForm(questId) {
+        const input = make("input", { type: "text", placeholder: "Your answer", autocomplete: "off", required: true });
+        input.setAttribute("aria-label", "Your answer");
+        return makeForm(
+          input,
+          "Send answer",
+          () => ({ requestId: crypto.randomUUID(), text: input.value }),
+          ({ requestId, text }) =>
+            call(`${playerPath()}/answers`, { requestId, questId, answer: { type: "text", text } }),
+        );
+      }
+
+      function makeMediaForm(questId) {
+        const input = make("input", { type: "file", accept: "image/*,video/*", required: true });
+        input.setAttribute("aria-label", "Photo or video");
+
+        function startAttempt() {
+          const file = input.files[0];
+          if (!file.type) throw new Problem("We can’t tell what kind of file that is. Choose another photo or video.");
+          if (!/^(image|video)\//.test(file.type)) throw new Problem(WORDS.unsupportedFileType);
+          return {
+            file,
+            requestId: crypto.randomUUID(),
+            mediaId: crypto.randomUUID(),
+            kind: file.type.startsWith("video/") ? "video" : "photo",
+            uploaded: false,
+          };
+        }
+
+        async function send(attempt) {
+          const { file, requestId, mediaId, kind } = attempt;
+          const path = playerPath();
+          if (!attempt.uploaded) {
+            const { url } = await call(`${path}/uploads`, { mediaId, contentType: file.type });
+            const stored = await connect(url, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+            if (!stored.ok) throw new Problem("The upload didn’t go through. Please try again.");
+            attempt.uploaded = true;
+          }
+          return call(`${path}/answers`, {
+            requestId,
+            questId,
+            answer: { type: "media", media: [{ id: mediaId, kind }] },
+          });
+        }
+
+        return makeForm(input, "Send photo or video", startAttempt, send);
+      }
+
+      function showSent({ openQuests, submissions }, players) {
+        const items = submissions.flatMap(({ questId, playerId: senderId, answer, status }) => {
+          if (answer.type !== "media") return [];
+          const title = openQuests.find(({ id }) => id === questId)?.title ?? "Quest";
+          const sender = players.find(({ id }) => id === senderId)?.name ?? "your team";
+          const note = status === "disqualified" ? " (not accepted by the host)" : "";
+          return answer.media.map((media) => {
+            if (!sentItems.has(media.id)) sentItems.set(media.id, makeSentItem(media));
+            const item = sentItems.get(media.id);
+            item.caption.textContent = `${title}, from ${sender}${note}`;
+            return item.root;
+          });
+        });
+        placeChildren(byId("sent-media"), items.reverse());
+        if (items.length === 0) byId("sent").hidden = true;
+      }
+
+      function makeSentItem({ id, kind }) {
+        const holder = make("div");
+        const caption = make("figcaption");
+
+        async function load() {
+          holder.replaceChildren("Loading…");
+          try {
+            const { url } = await call(`${playerPath()}/media/${teamId}/${encodeURIComponent(id)}`);
+            const view =
+              kind === "video"
+                ? make("video", { src: url, controls: true, playsInline: true, preload: "metadata" })
+                : make("img", { src: url, alt: "" });
+            view.onerror = () => showFailure("This was sent, but it can’t be shown here.");
+            holder.replaceChildren(view);
+          } catch (error) {
+            showFailure(describe(error));
+          }
+        }
+
+        function showFailure(text) {
+          holder.replaceChildren(
+            make("p", { textContent: text }),
+            make("button", { type: "button", textContent: "Show it again", onclick: load }),
+          );
+        }
+
+        load();
+        return { root: make("figure", {}, holder, caption), caption };
+      }
+
+      byId("refresh").onclick = refresh;
+      byId("switch").onclick = () => choosePlayer(null);
+      if (page === "play" && gameId && teamId) {
+        refresh();
+      } else {
+        byId("notice").textContent = "This link isn’t complete. Ask your host for your team’s link.";
+        byId("refresh").hidden = true;
+      }
+    </script>
+  </body>
+</html>

@@ -12,6 +12,7 @@ src/
   schema/       Zod checks for each request body
   middleware/   error handling, attaching the SDK
   di/           reads Cloudflare settings, loads hunts, calls createSdk
+public/         a bare page for playing from a phone, until the web app replaces it
 test/
   e2e/          one file per story
 ```
