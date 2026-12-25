@@ -25,7 +25,7 @@ export function fromAnswerDto(answer: AnswerDto): SubmittedAnswer {
   }
 }
 
-function toMediaDto(media: Media): MediaDto {
+export function toMediaDto(media: Media): MediaDto {
   return { id: media.id, kind: media.kind };
 }
 

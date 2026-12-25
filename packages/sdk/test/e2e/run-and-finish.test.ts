@@ -170,6 +170,7 @@ test("the game runs over, ends in a tie, and a late disqualification changes the
   expect(await bella.submitAnswer({ requestId: "bella-2", questId: "first-red", answer: photo })).toEqual(accepted);
   expect(await ruby.getStandings()).toEqual({ ok: false, reason: "gameNotOver" });
   expect(await gina.getMediaUrl(redPhoto)).toEqual({ ok: false, reason: "gameNotOver" });
+  expect(await gina.getGallery()).toEqual({ ok: false, reason: "gameNotOver" });
 
   clock.advance(MINUTE_MS);
   expect(await host.changeGameEnd()).toEqual(done);
@@ -184,9 +185,18 @@ test("the game runs over, ends in a tie, and a late disqualification changes the
     expect(standings).toEqual(expect.arrayContaining(tied));
   }
   for (const player of [ruby, bella, gina]) {
+    expect(getValue(await player.getGallery())).toEqual([
+      { teamId: "red", teamName: "Red Team", media: [{ id: "photo", kind: "photo" }] },
+      { teamId: "blue", teamName: "Blue Team", media: [{ id: "photo", kind: "photo" }] },
+      { teamId: "green", teamName: "Green Team", media: [] },
+    ]);
     const { url } = getValue(await player.getMediaUrl(redPhoto));
     expect(await openFile(url)).toEqual(photoFile);
   }
+  expect(await sdk.player({ ...players.gina, teamId: "red" }).getGallery()).toEqual({
+    ok: false,
+    reason: "playerNotFound",
+  });
   expect(await gina.getMediaUrl({ teamId: "purple", mediaId: "photo" })).toEqual({
     ok: false,
     reason: "teamNotFound",

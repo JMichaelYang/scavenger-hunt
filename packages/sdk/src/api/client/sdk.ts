@@ -5,6 +5,7 @@ import type { BuyHintUseCase } from "../../application/usecase/buy-hint-usecase"
 import type { ChangeGameEndUseCase } from "../../application/usecase/change-game-end-usecase";
 import type { CreateGameUseCase } from "../../application/usecase/create-game-usecase";
 import type { DrawTeamsUseCase } from "../../application/usecase/draw-teams-usecase";
+import type { GetGalleryUseCase } from "../../application/usecase/get-gallery-usecase";
 import type { GetGameOverviewUseCase } from "../../application/usecase/get-game-overview-usecase";
 import type { GetHostMediaUrlUseCase } from "../../application/usecase/get-host-media-url-usecase";
 import type { GetPlayerMediaUrlUseCase } from "../../application/usecase/get-player-media-url-usecase";
@@ -26,6 +27,7 @@ export class Sdk {
   private readonly buyHintUseCase: BuyHintUseCase;
   private readonly startUploadUseCase: StartUploadUseCase;
   private readonly getPlayerMediaUrlUseCase: GetPlayerMediaUrlUseCase;
+  private readonly getGalleryUseCase: GetGalleryUseCase;
   private readonly getStandingsUseCase: GetStandingsUseCase;
   private readonly drawTeamsUseCase: DrawTeamsUseCase;
   private readonly createGameUseCase: CreateGameUseCase;
@@ -43,6 +45,7 @@ export class Sdk {
     buyHintUseCase: BuyHintUseCase,
     startUploadUseCase: StartUploadUseCase,
     getPlayerMediaUrlUseCase: GetPlayerMediaUrlUseCase,
+    getGalleryUseCase: GetGalleryUseCase,
     getStandingsUseCase: GetStandingsUseCase,
     drawTeamsUseCase: DrawTeamsUseCase,
     createGameUseCase: CreateGameUseCase,
@@ -59,6 +62,7 @@ export class Sdk {
     this.buyHintUseCase = buyHintUseCase;
     this.startUploadUseCase = startUploadUseCase;
     this.getPlayerMediaUrlUseCase = getPlayerMediaUrlUseCase;
+    this.getGalleryUseCase = getGalleryUseCase;
     this.getStandingsUseCase = getStandingsUseCase;
     this.drawTeamsUseCase = drawTeamsUseCase;
     this.createGameUseCase = createGameUseCase;
@@ -82,6 +86,7 @@ export class Sdk {
       this.buyHintUseCase,
       this.startUploadUseCase,
       this.getPlayerMediaUrlUseCase,
+      this.getGalleryUseCase,
       this.getStandingsUseCase,
       { gameId, teamId, playerId },
     );

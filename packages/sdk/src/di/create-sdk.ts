@@ -10,6 +10,7 @@ import { BuyHintUseCase } from "../application/usecase/buy-hint-usecase";
 import { ChangeGameEndUseCase } from "../application/usecase/change-game-end-usecase";
 import { CreateGameUseCase } from "../application/usecase/create-game-usecase";
 import { DrawTeamsUseCase } from "../application/usecase/draw-teams-usecase";
+import { GetGalleryUseCase } from "../application/usecase/get-gallery-usecase";
 import { GetGameOverviewUseCase } from "../application/usecase/get-game-overview-usecase";
 import { GetHostMediaUrlUseCase } from "../application/usecase/get-host-media-url-usecase";
 import { GetPlayerMediaUrlUseCase } from "../application/usecase/get-player-media-url-usecase";
@@ -66,6 +67,7 @@ export function createSdk(options: {
     clockRepo,
     mediaRepo,
   );
+  const getGalleryUseCase = new GetGalleryUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
   const getStandingsUseCase = new GetStandingsUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
   const drawTeamsUseCase = new DrawTeamsUseCase(randomRepo);
   const createGameUseCase = new CreateGameUseCase(huntRepo, gameRepo);
@@ -89,6 +91,7 @@ export function createSdk(options: {
     buyHintUseCase,
     startUploadUseCase,
     getPlayerMediaUrlUseCase,
+    getGalleryUseCase,
     getStandingsUseCase,
     drawTeamsUseCase,
     createGameUseCase,

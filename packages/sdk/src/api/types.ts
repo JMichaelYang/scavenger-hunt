@@ -16,6 +16,7 @@ export type {
   ChangeGameEndRefusalDto,
   CreateGameRefusalDto,
   DrawTeamsRefusalDto,
+  GetGalleryRefusalDto,
   GetGameOverviewRefusalDto,
   GetHostMediaUrlRefusalDto,
   GetPlayerMediaUrlRefusalDto,
@@ -32,6 +33,7 @@ export type { ResultDto } from "../application/dto/result-dto";
 export type { StandingDto } from "../application/dto/standing-dto";
 export type { HostStatusDto, SubmissionDto, SubmissionStatusDto } from "../application/dto/submission-dto";
 export type { TeamDetailsDto } from "../application/dto/team-details-dto";
+export type { TeamGalleryDto } from "../application/dto/team-gallery-dto";
 export type { TeamProgressDto } from "../application/dto/team-progress-dto";
 export type { TeamSetupDto } from "../application/dto/team-setup-dto";
 export type { HostClient } from "./client/host-client";
