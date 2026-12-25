@@ -1,8 +1,8 @@
-import { createSdk } from "../../../src/index";
 import type { HostClient, Sdk, TeamSetupDto } from "../../../src/index";
 import { createClock } from "./clock";
 import type { TestClock } from "./clock";
 import { sampleHunt } from "./sample-hunt";
+import { createTestSdk } from "./storage";
 
 export const gameId = "sample-game";
 
@@ -50,7 +50,7 @@ export async function setUpGame(
 ): Promise<{ sdk: Sdk; host: HostClient; clock: TestClock }> {
   const { teams = [redTeam, blueTeam], started = false } = options;
   const clock = createClock();
-  const sdk = createSdk({ hunts: [sampleHunt], now: clock.now });
+  const sdk = createTestSdk({ hunts: [sampleHunt], now: clock.now });
   const host = sdk.host({ gameId });
 
   const created = await host.createGame({ huntId: sampleHunt.id, teams });

@@ -80,6 +80,7 @@ Rules:
 
 - Call the SDK only through its public entry point, and assert only on what a user could observe.
 - Run the real client, use cases and repos together. Replace only what is outside the SDK, such as a remote service or the clock, by passing a fake source when creating the client.
+- Every story runs on both kinds of storage, in memory and on a local D1 built from `migrations/`. Create the SDK with `setUpGame` or `createTestSdk`, never with `createSdk`.
 - Don't write a test that makes one call and checks one refusal. Make it a step in a story.
 - Don't write unit tests for individual use cases, repos, mappers or helpers. If a small piece matters, a user path exercises it.
 - When fixing a bug, add or extend the story that hits it.

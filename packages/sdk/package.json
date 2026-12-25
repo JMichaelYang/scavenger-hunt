@@ -5,11 +5,13 @@
   "type": "module",
   "exports": "./src/index.ts",
   "scripts": {
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p test",
     "test": "vitest run",
     "generate-migration": "atlas migrate diff --dir file://src/data/migrations --to file://src/data/schema.sql --dev-url 'sqlite://dev?mode=memory'"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
+    "miniflare": "^5.20261217.1",
     "vitest": "^5.1.2"
   },
   "dependencies": {
