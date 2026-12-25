@@ -42,6 +42,7 @@ export function createSdk(options: {
   const { hunts, database, fileStorage, now, random } = options;
 
   const d1Source = database && new D1Source(database);
+  const r2Source = fileStorage && new R2Source(fileStorage);
 
   const clockRepo: ClockRepo = now ? { now: async () => now() } : new SystemClockRepo();
   const randomRepo: RandomRepo = random ? { next: random } : new SystemRandomRepo();
@@ -49,7 +50,7 @@ export function createSdk(options: {
   const huntRepo = new InMemoryHuntRepo(hunts.map(fromHuntSetupDto));
   const gameRepo: GameRepo = d1Source ? new D1GameRepo(d1Source) : new InMemoryGameRepo();
   const playEventRepo: PlayEventRepo = d1Source ? new D1PlayEventRepo(d1Source) : new InMemoryPlayEventRepo();
-  const mediaRepo: MediaRepo = fileStorage ? new R2MediaRepo(new R2Source(fileStorage)) : new UnconfiguredMediaRepo();
+  const mediaRepo: MediaRepo = r2Source ? new R2MediaRepo(r2Source) : new UnconfiguredMediaRepo();
 
   const getTeamUseCase = new GetTeamUseCase(huntRepo, gameRepo);
   const getTeamProgressUseCase = new GetTeamProgressUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
