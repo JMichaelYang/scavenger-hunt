@@ -6,13 +6,18 @@
   "exports": "./src/index.ts",
   "scripts": {
     "dev": "wrangler d1 migrations apply DATABASE --local && wrangler dev",
-    "typecheck": "tsc"
+    "typecheck": "tsc && tsc -p test",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@scavenger-hunt/hunts": "workspace:*",
+    "@scavenger-hunt/sdk": "workspace:*",
     "hono": "^5.0.5"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/node": "^24.19.5",
+    "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
   }
 }
