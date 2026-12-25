@@ -1,16 +1,16 @@
 import { expect, test } from "vitest";
-import { createSdk } from "../../src/index";
 import { createClock } from "./support/clock";
 import { getOpenQuestIds, getValue } from "./support/results";
 import { blueTeam, gameId, greenTeam, players, redTeam, setUpGame } from "./support/sample-game";
 import { MINUTE_MS, sampleHunt } from "./support/sample-hunt";
+import { createTestSdk } from "./support/storage";
 
 const done = { ok: true, value: undefined };
 
 test("the host draws teams, creates the game and starts it, and each team sees only its own first quest", async () => {
   const clock = createClock();
   let roll = 0;
-  const sdk = createSdk({ hunts: [sampleHunt], now: clock.now, random: () => roll });
+  const sdk = createTestSdk({ hunts: [sampleHunt], now: clock.now, random: () => roll });
   const host = sdk.host({ gameId });
   const guests = ["Ana", "Ben", "Cleo", "Dev", "Eli", "Fay", "Gil"].map((name) => ({ id: name.toLowerCase(), name }));
 
@@ -62,7 +62,7 @@ test("the host schedules the game for later and nothing opens until then", async
 test("the host makes mistakes while setting up and starting, and still ends up with a working game", async () => {
   const clock = createClock();
   const brokenHunt = { ...sampleHunt, id: "broken-hunt", durationMs: 0 };
-  const sdk = createSdk({ hunts: [sampleHunt, brokenHunt], now: clock.now });
+  const sdk = createTestSdk({ hunts: [sampleHunt, brokenHunt], now: clock.now });
   const host = sdk.host({ gameId });
   const teams = [redTeam, blueTeam];
 

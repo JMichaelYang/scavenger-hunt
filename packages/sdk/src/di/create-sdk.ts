@@ -2,6 +2,8 @@ import { Sdk } from "../api/client/sdk";
 import { fromHuntSetupDto } from "../application/dto/hunt-setup-dto";
 import type { HuntSetupDto } from "../application/dto/hunt-setup-dto";
 import type { ClockRepo } from "../application/repo/clock-repo";
+import type { GameRepo } from "../application/repo/game-repo";
+import type { PlayEventRepo } from "../application/repo/play-event-repo";
 import type { RandomRepo } from "../application/repo/random-repo";
 import { BuyHintUseCase } from "../application/usecase/buy-hint-usecase";
 import { ChangeGameEndUseCase } from "../application/usecase/change-game-end-usecase";
@@ -15,21 +17,31 @@ import { OpenQuestUseCase } from "../application/usecase/open-quest-usecase";
 import { SetSubmissionStatusUseCase } from "../application/usecase/set-submission-status-usecase";
 import { StartGameUseCase } from "../application/usecase/start-game-usecase";
 import { SubmitAnswerUseCase } from "../application/usecase/submit-answer-usecase";
+import { D1GameRepo } from "../data/repo/d1-game-repo";
+import { D1PlayEventRepo } from "../data/repo/d1-play-event-repo";
 import { InMemoryGameRepo } from "../data/repo/in-memory-game-repo";
 import { InMemoryHuntRepo } from "../data/repo/in-memory-hunt-repo";
 import { InMemoryPlayEventRepo } from "../data/repo/in-memory-play-event-repo";
 import { SystemClockRepo } from "../data/repo/system-clock-repo";
 import { SystemRandomRepo } from "../data/repo/system-random-repo";
+import { D1Source } from "../data/source/d1-source";
+import type { Database } from "../data/source/d1-source";
 
-export function createSdk(options: { hunts: HuntSetupDto[]; now?: () => number; random?: () => number }): Sdk {
-  const { hunts, now, random } = options;
+export function createSdk(options: {
+  hunts: HuntSetupDto[];
+  database?: Database;
+  now?: () => number;
+  random?: () => number;
+}): Sdk {
+  const { hunts, database, now, random } = options;
 
   const clockRepo: ClockRepo = now ? { now: async () => now() } : new SystemClockRepo();
   const randomRepo: RandomRepo = random ? { next: random } : new SystemRandomRepo();
 
   const huntRepo = new InMemoryHuntRepo(hunts.map(fromHuntSetupDto));
-  const gameRepo = new InMemoryGameRepo();
-  const playEventRepo = new InMemoryPlayEventRepo();
+  const d1Source = database && new D1Source(database);
+  const gameRepo: GameRepo = d1Source ? new D1GameRepo(d1Source) : new InMemoryGameRepo();
+  const playEventRepo: PlayEventRepo = d1Source ? new D1PlayEventRepo(d1Source) : new InMemoryPlayEventRepo();
 
   const getTeamUseCase = new GetTeamUseCase(huntRepo, gameRepo);
   const getTeamProgressUseCase = new GetTeamProgressUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
