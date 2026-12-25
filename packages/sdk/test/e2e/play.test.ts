@@ -1,10 +1,12 @@
 import { expect, test } from "vitest";
 import type { AnswerDto } from "../../src/index";
+import { photoFile, sendFile, uploadFile, videoFile } from "./support/files";
 import { getOpenQuestIds, getValue } from "./support/results";
 import { gameId, players, setUpGame } from "./support/sample-game";
 import { MINUTE_MS, sampleHunt, secrets } from "./support/sample-hunt";
 
 const photo: AnswerDto = { type: "media", media: [{ id: "photo-1", kind: "photo" }] };
+const finalePhoto: AnswerDto = { type: "media", media: [{ id: "finale.jpg", kind: "photo" }] };
 const video: AnswerDto = { type: "media", media: [{ id: "video-1", kind: "video" }] };
 const write = (text: string): AnswerDto => ({ type: "text", text });
 
@@ -56,6 +58,11 @@ test("a team plays through to the finale, recovering from its mistakes, while th
   ).toEqual({ ok: false, reason: "emptyAnswer" });
   expect(red.check(getValue(await ruby.getProgress()))).toMatchObject({ submissions: [], score: 0 });
 
+  expect(await ruby.startUpload({ mediaId: "photo-1", contentType: "application/pdf" })).toEqual({
+    ok: false,
+    reason: "unsupportedFileType",
+  });
+  expect(await uploadFile(ruby, "photo-1", photoFile)).toBe(200);
   expect(red.check(await ruby.submitAnswer({ requestId: "red-4", questId: "first-red", answer: photo }))).toEqual(
     accepted,
   );
@@ -80,6 +87,9 @@ test("a team plays through to the finale, recovering from its mistakes, while th
   expect(red.check(getValue(await ruby.getProgress())).score).toBe(90);
   expect(await getOpenQuestIds(ruby)).toEqual(["first-red", "first-blue", "first-green", "text", "media"]);
 
+  const { url: videoUrl } = getValue(await ruby.startUpload({ mediaId: "video-1", contentType: "video/mp4" }));
+  expect(await sendFile(videoUrl, photoFile)).toBe(403);
+  expect(await sendFile(videoUrl, videoFile)).toBe(200);
   expect(red.check(await ruby.submitAnswer({ requestId: "red-8", questId: "media", answer: video }))).toEqual(accepted);
   expect(red.check(getValue(await ruby.getProgress())).score).toBe(250);
   expect(await getOpenQuestIds(ruby)).not.toContain("finale");
@@ -102,9 +112,10 @@ test("a team plays through to the finale, recovering from its mistakes, while th
   expect(red.check(getValue(await rory.getProgress())).score).toBe(570);
   expect(await getOpenQuestIds(rory)).toContain("finale");
 
-  expect(red.check(await rory.submitAnswer({ requestId: "red-10", questId: "finale", answer: photo }))).toEqual(
-    accepted,
-  );
+  expect(await uploadFile(rory, "finale.jpg", photoFile)).toBe(200);
+  expect(
+    red.check(await rory.submitAnswer({ requestId: "red-10", questId: "finale", answer: finalePhoto })),
+  ).toEqual(accepted);
   const finished = red.check(getValue(await ruby.getProgress()));
   expect(finished.score).toBe(1210);
   expect(finished.submissions.map(({ playerId, questId, status }) => [playerId, questId, status])).toEqual([
@@ -196,6 +207,7 @@ test("a player on bad signal sends each answer again, even after time runs out, 
     accepted,
     accepted,
   ]);
+  getValue(await ruby.startUpload({ mediaId: "photo-1", contentType: "image/jpeg" }));
   expect(await ruby.submitAnswer(wrongGuess)).toEqual(incorrect);
   expect(await ruby.submitAnswer(wrongGuess)).toEqual(incorrect);
   expect(getValue(await ruby.getProgress())).toMatchObject({
@@ -208,6 +220,8 @@ test("a player on bad signal sends each answer again, even after time runs out, 
   expect(await ruby.submitAnswer(lastAnswer)).toEqual(accepted);
   clock.advance(5 * MINUTE_MS);
   expect(await ruby.submitAnswer(lastAnswer)).toEqual(accepted);
+
+  expect(await uploadFile(ruby, "photo-1", photoFile)).toBe(200);
 
   const { submissions, score } = getValue(await ruby.getProgress());
   expect(submissions.map(({ id }) => id)).toEqual(["photo", "guess", "last-answer"]);
@@ -229,6 +243,7 @@ test("a player opens the other team's link, can't act for that team, and plays o
   expect(await bellaOnRed.buyHint({ requestId: "wrong-team-hint", questId: "text", hintId: "text-hint-1" })).toEqual(
     refused,
   );
+  expect(await bellaOnRed.startUpload({ mediaId: "photo-1", contentType: "image/jpeg" })).toEqual(refused);
   const { openQuests, submissions, score } = getValue(await ruby.getProgress());
   expect(submissions).toMatchObject([{ id: "red-photo", playerId: "ruby" }]);
   expect(openQuests.find(({ id }) => id === "text")?.openHints).toEqual([]);

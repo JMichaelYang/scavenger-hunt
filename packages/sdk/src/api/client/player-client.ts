@@ -4,6 +4,7 @@ import type {
   BuyHintRefusalDto,
   GetStandingsRefusalDto,
   GetTeamProgressRefusalDto,
+  StartUploadRefusalDto,
   SubmitAnswerRefusalDto,
 } from "../../application/dto/refusal-dto";
 import type { ResultDto } from "../../application/dto/result-dto";
@@ -13,12 +14,14 @@ import type { TeamProgressDto } from "../../application/dto/team-progress-dto";
 import type { BuyHintUseCase } from "../../application/usecase/buy-hint-usecase";
 import type { GetStandingsUseCase } from "../../application/usecase/get-standings-usecase";
 import type { GetTeamProgressUseCase } from "../../application/usecase/get-team-progress-usecase";
+import type { StartUploadUseCase } from "../../application/usecase/start-upload-usecase";
 import type { SubmitAnswerUseCase } from "../../application/usecase/submit-answer-usecase";
 
 export class PlayerClient {
   private readonly getTeamProgressUseCase: GetTeamProgressUseCase;
   private readonly submitAnswerUseCase: SubmitAnswerUseCase;
   private readonly buyHintUseCase: BuyHintUseCase;
+  private readonly startUploadUseCase: StartUploadUseCase;
   private readonly getStandingsUseCase: GetStandingsUseCase;
   private readonly ids: { gameId: string; teamId: string; playerId: string };
 
@@ -26,12 +29,14 @@ export class PlayerClient {
     getTeamProgressUseCase: GetTeamProgressUseCase,
     submitAnswerUseCase: SubmitAnswerUseCase,
     buyHintUseCase: BuyHintUseCase,
+    startUploadUseCase: StartUploadUseCase,
     getStandingsUseCase: GetStandingsUseCase,
     ids: { gameId: string; teamId: string; playerId: string },
   ) {
     this.getTeamProgressUseCase = getTeamProgressUseCase;
     this.submitAnswerUseCase = submitAnswerUseCase;
     this.buyHintUseCase = buyHintUseCase;
+    this.startUploadUseCase = startUploadUseCase;
     this.getStandingsUseCase = getStandingsUseCase;
     this.ids = ids;
   }
@@ -57,6 +62,14 @@ export class PlayerClient {
   }): Promise<ResultDto<HintDto, BuyHintRefusalDto>> {
     const { requestId, questId, hintId } = input;
     return this.buyHintUseCase.execute({ ...this.ids, eventId: requestId, questId, hintId });
+  }
+
+  startUpload(input: {
+    mediaId: string;
+    contentType: string;
+  }): Promise<ResultDto<{ url: string }, StartUploadRefusalDto>> {
+    const { mediaId, contentType } = input;
+    return this.startUploadUseCase.execute({ ...this.ids, mediaId, contentType });
   }
 
   getStandings(): Promise<ResultDto<StandingDto[], GetStandingsRefusalDto>> {

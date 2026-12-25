@@ -62,7 +62,7 @@ test("the host schedules the game for later and nothing opens until then", async
 test("the host makes mistakes while setting up and starting, and still ends up with a working game", async () => {
   const clock = createClock();
   const brokenHunt = { ...sampleHunt, id: "broken-hunt", durationMs: 0 };
-  const sdk = createTestSdk({ hunts: [sampleHunt, brokenHunt], now: clock.now });
+  const sdk = createTestSdk({ hunts: [sampleHunt, brokenHunt], now: clock.now, fileStorage: undefined });
   const host = sdk.host({ gameId });
   const teams = [redTeam, blueTeam];
 
@@ -94,6 +94,9 @@ test("the host makes mistakes while setting up and starting, and still ends up w
   expect(await host.startGame()).toEqual({ ok: false, reason: "alreadyStarted" });
   expect(getValue(await sdk.getTeam({ gameId, teamId: "red" }))).toMatchObject({ startsAt });
   expect(await getOpenQuestIds(sdk.player(players.ruby))).toEqual(["first-red"]);
+  await expect(sdk.player(players.ruby).startUpload({ mediaId: "photo-1", contentType: "image/jpeg" })).rejects.toThrow(
+    "fileStorage",
+  );
 });
 
 test("a player follows broken team links, then opens the right one", async () => {

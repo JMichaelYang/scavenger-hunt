@@ -21,6 +21,8 @@ export type BuyHintRefusalDto =
   | "hintNotNext"
   | "hintNotForSale";
 
+export type StartUploadRefusalDto = "gameNotFound" | "teamNotFound" | "playerNotFound" | "unsupportedFileType";
+
 export type GetStandingsRefusalDto = "gameNotFound" | "gameNotOver";
 
 export type DrawTeamsRefusalDto = "invalidTeamCount";
