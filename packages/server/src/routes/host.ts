@@ -1,6 +1,13 @@
 import type { Sdk } from "@scavenger-hunt/sdk";
 import { Hono } from "hono";
-import { createGameBody, drawTeamsBody, startGameBody } from "../schema/host";
+import {
+  changeGameEndBody,
+  createGameBody,
+  drawTeamsBody,
+  openQuestBody,
+  setSubmissionStatusBody,
+  startGameBody,
+} from "../schema/host";
 import { jsonBody } from "./json-body";
 
 export const hostRoutes = new Hono<{ Variables: { sdk: Sdk } }>()
@@ -20,4 +27,17 @@ export const hostRoutes = new Hono<{ Variables: { sdk: Sdk } }>()
   )
   .post("/games/:gameId/start", jsonBody(startGameBody), async (context) =>
     context.json(await context.var.sdk.host(context.req.param()).startGame(context.req.valid("json"))),
-  );
+  )
+  .post("/games/:gameId/end", jsonBody(changeGameEndBody), async (context) =>
+    context.json(await context.var.sdk.host(context.req.param()).changeGameEnd(context.req.valid("json"))),
+  )
+  .post("/games/:gameId/quests", jsonBody(openQuestBody), async (context) =>
+    context.json(await context.var.sdk.host(context.req.param()).openQuest(context.req.valid("json"))),
+  )
+  .post("/games/:gameId/submission-statuses", jsonBody(setSubmissionStatusBody), async (context) =>
+    context.json(await context.var.sdk.host(context.req.param()).setSubmissionStatus(context.req.valid("json"))),
+  )
+  .get("/games/:gameId/media/:teamId/:mediaId", async (context) => {
+    const { gameId, ...media } = context.req.param();
+    return context.json(await context.var.sdk.host({ gameId }).getMediaUrl(media));
+  });
