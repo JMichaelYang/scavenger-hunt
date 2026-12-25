@@ -6,6 +6,7 @@ import { createTestHarness } from "wrangler";
 import type { Api } from "../../../src";
 
 export interface LocalServer {
+  origin: string;
   client: ReturnType<typeof hc<Api>>;
   hostClient: ReturnType<typeof hc<Api>>;
   stop: () => Promise<void>;
@@ -22,6 +23,7 @@ export async function startLocalServer(): Promise<LocalServer> {
   await harness.getWorker().applyD1Migrations("DATABASE");
 
   return {
+    origin: url.origin,
     client: hc<Api>(url.origin),
     hostClient: hc<Api>(url.origin, { headers: { Authorization: `Bearer ${secrets.HOST_KEY}` } }),
     stop: () => harness.close(),
