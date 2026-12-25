@@ -33,4 +33,4 @@ test/
 
 ## Testing
 
-E2E stories only, sent over HTTP to a local server from `startLocalServer`. Add steps to the existing stories instead of testing one refusal on its own.
+E2E stories only, sent over HTTP to a local server. Add steps to the existing stories instead of testing one refusal on its own.
