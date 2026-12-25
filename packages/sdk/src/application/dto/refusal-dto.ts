@@ -30,6 +30,8 @@ export type GetPlayerMediaUrlRefusalDto =
   | "gameNotOver"
   | "mediaNotFound";
 
+export type GetGalleryRefusalDto = "gameNotFound" | "teamNotFound" | "playerNotFound" | "gameNotOver";
+
 export type GetStandingsRefusalDto = "gameNotFound" | "gameNotOver";
 
 export type DrawTeamsRefusalDto = "invalidTeamCount";
