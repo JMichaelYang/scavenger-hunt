@@ -28,3 +28,19 @@ export const createGameBody = z.strictObject({
 export const startGameBody = z.strictObject({
   startsAt: z.number().optional(),
 }) satisfies z.ZodType<Parameters<HostClient["startGame"]>[0]>;
+
+export const changeGameEndBody = z.strictObject({
+  endsAt: z.number().optional(),
+}) satisfies z.ZodType<Parameters<HostClient["changeGameEnd"]>[0]>;
+
+export const openQuestBody = z.strictObject({
+  requestId: z.string(),
+  teamId: z.string(),
+  questId: z.string(),
+}) satisfies z.ZodType<Parameters<HostClient["openQuest"]>[0]>;
+
+export const setSubmissionStatusBody = z.strictObject({
+  requestId: z.string(),
+  submissionId: z.string(),
+  status: z.enum(["accepted", "disqualified"]),
+}) satisfies z.ZodType<Parameters<HostClient["setSubmissionStatus"]>[0]>;
