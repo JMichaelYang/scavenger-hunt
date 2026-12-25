@@ -21,10 +21,3 @@ pnpm typecheck
 pnpm lint
 pnpm test
 ```
-
-To run the server at http://localhost:8787, with a local database and file storage and no Cloudflare account:
-
-```sh
-cp packages/server/.dev.vars.example packages/server/.dev.vars
-pnpm --filter @scavenger-hunt/server dev
-```
