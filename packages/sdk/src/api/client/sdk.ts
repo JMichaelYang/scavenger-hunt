@@ -12,6 +12,7 @@ import type { GetTeamProgressUseCase } from "../../application/usecase/get-team-
 import type { OpenQuestUseCase } from "../../application/usecase/open-quest-usecase";
 import type { SetSubmissionStatusUseCase } from "../../application/usecase/set-submission-status-usecase";
 import type { StartGameUseCase } from "../../application/usecase/start-game-usecase";
+import type { StartUploadUseCase } from "../../application/usecase/start-upload-usecase";
 import type { SubmitAnswerUseCase } from "../../application/usecase/submit-answer-usecase";
 import { HostClient } from "./host-client";
 import { PlayerClient } from "./player-client";
@@ -21,6 +22,7 @@ export class Sdk {
   private readonly getTeamProgressUseCase: GetTeamProgressUseCase;
   private readonly submitAnswerUseCase: SubmitAnswerUseCase;
   private readonly buyHintUseCase: BuyHintUseCase;
+  private readonly startUploadUseCase: StartUploadUseCase;
   private readonly getStandingsUseCase: GetStandingsUseCase;
   private readonly drawTeamsUseCase: DrawTeamsUseCase;
   private readonly createGameUseCase: CreateGameUseCase;
@@ -35,6 +37,7 @@ export class Sdk {
     getTeamProgressUseCase: GetTeamProgressUseCase,
     submitAnswerUseCase: SubmitAnswerUseCase,
     buyHintUseCase: BuyHintUseCase,
+    startUploadUseCase: StartUploadUseCase,
     getStandingsUseCase: GetStandingsUseCase,
     drawTeamsUseCase: DrawTeamsUseCase,
     createGameUseCase: CreateGameUseCase,
@@ -48,6 +51,7 @@ export class Sdk {
     this.getTeamProgressUseCase = getTeamProgressUseCase;
     this.submitAnswerUseCase = submitAnswerUseCase;
     this.buyHintUseCase = buyHintUseCase;
+    this.startUploadUseCase = startUploadUseCase;
     this.getStandingsUseCase = getStandingsUseCase;
     this.drawTeamsUseCase = drawTeamsUseCase;
     this.createGameUseCase = createGameUseCase;
@@ -68,6 +72,7 @@ export class Sdk {
       this.getTeamProgressUseCase,
       this.submitAnswerUseCase,
       this.buyHintUseCase,
+      this.startUploadUseCase,
       this.getStandingsUseCase,
       { gameId, teamId, playerId },
     );

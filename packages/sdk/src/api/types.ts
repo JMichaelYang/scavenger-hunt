@@ -23,6 +23,7 @@ export type {
   OpenQuestRefusalDto,
   SetSubmissionStatusRefusalDto,
   StartGameRefusalDto,
+  StartUploadRefusalDto,
   SubmitAnswerRefusalDto,
 } from "../application/dto/refusal-dto";
 export type { ResultDto } from "../application/dto/result-dto";
