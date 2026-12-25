@@ -1,0 +1,4 @@
+HOST_KEY=local-host-key
+R2_BUCKET_URL=http://localhost:8787/cdn-cgi/local/r2/s3/scavenger-hunt
+R2_ACCESS_KEY_ID=local-key
+R2_SECRET_ACCESS_KEY=local-secret

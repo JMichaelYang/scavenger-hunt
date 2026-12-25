@@ -1,8 +1,8 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
   "overrides": [
     {
-      "files": ["packages/sdk/src/domain/**"],
+      "files": ["src/domain/**"],
       "rules": {
         "no-restricted-imports": ["error", {
           "patterns": [
@@ -22,7 +22,7 @@
       }
     },
     {
-      "files": ["packages/sdk/src/application/**"],
+      "files": ["src/application/**"],
       "rules": {
         "no-restricted-imports": ["error", {
           "patterns": [
@@ -39,7 +39,7 @@
       }
     },
     {
-      "files": ["packages/sdk/src/data/**"],
+      "files": ["src/data/**"],
       "rules": {
         "no-restricted-imports": ["error", {
           "patterns": [
@@ -61,7 +61,7 @@
       }
     },
     {
-      "files": ["packages/sdk/src/api/**"],
+      "files": ["src/api/**"],
       "rules": {
         "no-restricted-imports": ["error", {
           "patterns": [
@@ -78,7 +78,7 @@
       }
     },
     {
-      "files": ["packages/sdk/src/index.ts"],
+      "files": ["src/index.ts"],
       "rules": {
         "no-restricted-imports": ["error", {
           "patterns": [
@@ -91,7 +91,7 @@
       }
     },
     {
-      "files": ["packages/sdk/test/**"],
+      "files": ["test/**"],
       "rules": {
         "no-restricted-imports": ["error", {
           "patterns": [
