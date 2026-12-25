@@ -2,6 +2,7 @@ import type { AnswerDto } from "../../application/dto/answer-dto";
 import type { HintDto } from "../../application/dto/hint-dto";
 import type {
   BuyHintRefusalDto,
+  GetPlayerMediaUrlRefusalDto,
   GetStandingsRefusalDto,
   GetTeamProgressRefusalDto,
   StartUploadRefusalDto,
@@ -12,6 +13,7 @@ import type { StandingDto } from "../../application/dto/standing-dto";
 import type { SubmissionStatusDto } from "../../application/dto/submission-dto";
 import type { TeamProgressDto } from "../../application/dto/team-progress-dto";
 import type { BuyHintUseCase } from "../../application/usecase/buy-hint-usecase";
+import type { GetPlayerMediaUrlUseCase } from "../../application/usecase/get-player-media-url-usecase";
 import type { GetStandingsUseCase } from "../../application/usecase/get-standings-usecase";
 import type { GetTeamProgressUseCase } from "../../application/usecase/get-team-progress-usecase";
 import type { StartUploadUseCase } from "../../application/usecase/start-upload-usecase";
@@ -22,6 +24,7 @@ export class PlayerClient {
   private readonly submitAnswerUseCase: SubmitAnswerUseCase;
   private readonly buyHintUseCase: BuyHintUseCase;
   private readonly startUploadUseCase: StartUploadUseCase;
+  private readonly getPlayerMediaUrlUseCase: GetPlayerMediaUrlUseCase;
   private readonly getStandingsUseCase: GetStandingsUseCase;
   private readonly ids: { gameId: string; teamId: string; playerId: string };
 
@@ -30,6 +33,7 @@ export class PlayerClient {
     submitAnswerUseCase: SubmitAnswerUseCase,
     buyHintUseCase: BuyHintUseCase,
     startUploadUseCase: StartUploadUseCase,
+    getPlayerMediaUrlUseCase: GetPlayerMediaUrlUseCase,
     getStandingsUseCase: GetStandingsUseCase,
     ids: { gameId: string; teamId: string; playerId: string },
   ) {
@@ -37,6 +41,7 @@ export class PlayerClient {
     this.submitAnswerUseCase = submitAnswerUseCase;
     this.buyHintUseCase = buyHintUseCase;
     this.startUploadUseCase = startUploadUseCase;
+    this.getPlayerMediaUrlUseCase = getPlayerMediaUrlUseCase;
     this.getStandingsUseCase = getStandingsUseCase;
     this.ids = ids;
   }
@@ -70,6 +75,15 @@ export class PlayerClient {
   }): Promise<ResultDto<{ url: string }, StartUploadRefusalDto>> {
     const { mediaId, contentType } = input;
     return this.startUploadUseCase.execute({ ...this.ids, mediaId, contentType });
+  }
+
+  getMediaUrl(input: {
+    teamId: string;
+    mediaId: string;
+  }): Promise<ResultDto<{ url: string }, GetPlayerMediaUrlRefusalDto>> {
+    const { gameId, teamId: viewerTeamId, playerId } = this.ids;
+    const { teamId: ownerTeamId, mediaId } = input;
+    return this.getPlayerMediaUrlUseCase.execute({ gameId, viewerTeamId, playerId, ownerTeamId, mediaId });
   }
 
   getStandings(): Promise<ResultDto<StandingDto[], GetStandingsRefusalDto>> {

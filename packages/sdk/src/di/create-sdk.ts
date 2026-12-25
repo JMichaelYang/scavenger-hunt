@@ -11,6 +11,8 @@ import { ChangeGameEndUseCase } from "../application/usecase/change-game-end-use
 import { CreateGameUseCase } from "../application/usecase/create-game-usecase";
 import { DrawTeamsUseCase } from "../application/usecase/draw-teams-usecase";
 import { GetGameOverviewUseCase } from "../application/usecase/get-game-overview-usecase";
+import { GetHostMediaUrlUseCase } from "../application/usecase/get-host-media-url-usecase";
+import { GetPlayerMediaUrlUseCase } from "../application/usecase/get-player-media-url-usecase";
 import { GetStandingsUseCase } from "../application/usecase/get-standings-usecase";
 import { GetTeamUseCase } from "../application/usecase/get-team-usecase";
 import { GetTeamProgressUseCase } from "../application/usecase/get-team-progress-usecase";
@@ -57,6 +59,13 @@ export function createSdk(options: {
   const submitAnswerUseCase = new SubmitAnswerUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
   const buyHintUseCase = new BuyHintUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
   const startUploadUseCase = new StartUploadUseCase(gameRepo, mediaRepo);
+  const getPlayerMediaUrlUseCase = new GetPlayerMediaUrlUseCase(
+    huntRepo,
+    gameRepo,
+    playEventRepo,
+    clockRepo,
+    mediaRepo,
+  );
   const getStandingsUseCase = new GetStandingsUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
   const drawTeamsUseCase = new DrawTeamsUseCase(randomRepo);
   const createGameUseCase = new CreateGameUseCase(huntRepo, gameRepo);
@@ -65,6 +74,13 @@ export function createSdk(options: {
   const openQuestUseCase = new OpenQuestUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
   const setSubmissionStatusUseCase = new SetSubmissionStatusUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
   const getGameOverviewUseCase = new GetGameOverviewUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
+  const getHostMediaUrlUseCase = new GetHostMediaUrlUseCase(
+    huntRepo,
+    gameRepo,
+    playEventRepo,
+    clockRepo,
+    mediaRepo,
+  );
 
   return new Sdk(
     getTeamUseCase,
@@ -72,6 +88,7 @@ export function createSdk(options: {
     submitAnswerUseCase,
     buyHintUseCase,
     startUploadUseCase,
+    getPlayerMediaUrlUseCase,
     getStandingsUseCase,
     drawTeamsUseCase,
     createGameUseCase,
@@ -80,5 +97,6 @@ export function createSdk(options: {
     openQuestUseCase,
     setSubmissionStatusUseCase,
     getGameOverviewUseCase,
+    getHostMediaUrlUseCase,
   );
 }

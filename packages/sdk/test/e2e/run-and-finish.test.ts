@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { AnswerDto, HostClient, TeamOverviewDto } from "../../src/index";
+import { openFile, photoFile, uploadFile } from "./support/files";
 import { getOpenQuestIds, getValue } from "./support/results";
 import { blueTeam, greenTeam, players, redTeam, setUpGame } from "./support/sample-game";
 import { MINUTE_MS, sampleHunt } from "./support/sample-hunt";
@@ -34,6 +35,19 @@ test("the host watches both teams and corrects submissions without closing the q
       progress: { score: 20, submissions: [{ playerId: "bella", questId: "first-blue", status: "accepted" }] },
     },
   ]);
+
+  expect(await uploadFile(ruby, "photo", photoFile)).toBe(200);
+  expect(await uploadFile(ruby, "never-submitted", photoFile)).toBe(200);
+  expect(await host.getMediaUrl({ teamId: "red", mediaId: "never-submitted" })).toEqual({
+    ok: false,
+    reason: "mediaNotFound",
+  });
+  expect(await host.getMediaUrl({ teamId: "purple", mediaId: "photo" })).toEqual({
+    ok: false,
+    reason: "teamNotFound",
+  });
+  const { url } = getValue(await host.getMediaUrl({ teamId: "red", mediaId: "photo" }));
+  expect(await openFile(url)).toEqual(photoFile);
 
   const openAfterPassing = ["first-red", "first-blue", "first-green", "text"];
   expect(await getOpenQuestIds(ruby)).toEqual(openAfterPassing);
@@ -136,8 +150,11 @@ test("the game runs over, ends in a tie, and a late disqualification changes the
   const { sdk, host, clock } = await setUpGame({ teams: [redTeam, blueTeam, greenTeam], started: true });
   const ruby = sdk.player(players.ruby);
   const bella = sdk.player(players.bella);
+  const gina = sdk.player(players.gina);
+  const redPhoto = { teamId: "red", mediaId: "photo" };
   const originalEnd = clock.now() + sampleHunt.durationMs;
 
+  expect(await uploadFile(ruby, "photo", photoFile)).toBe(200);
   expect(await ruby.submitAnswer({ requestId: "ruby-1", questId: "first-red", answer: photo })).toEqual(accepted);
   expect(await ruby.submitAnswer({ requestId: "ruby-2", questId: "first-blue", answer: photo })).toEqual(accepted);
   expect(await bella.submitAnswer({ requestId: "bella-1", questId: "first-blue", answer: photo })).toEqual(accepted);
@@ -152,6 +169,7 @@ test("the game runs over, ends in a tie, and a late disqualification changes the
   clock.advance(15 * MINUTE_MS);
   expect(await bella.submitAnswer({ requestId: "bella-2", questId: "first-red", answer: photo })).toEqual(accepted);
   expect(await ruby.getStandings()).toEqual({ ok: false, reason: "gameNotOver" });
+  expect(await gina.getMediaUrl(redPhoto)).toEqual({ ok: false, reason: "gameNotOver" });
 
   clock.advance(MINUTE_MS);
   expect(await host.changeGameEnd()).toEqual(done);
@@ -165,6 +183,14 @@ test("the game runs over, ends in a tie, and a late disqualification changes the
     expect(standings).toHaveLength(tied.length);
     expect(standings).toEqual(expect.arrayContaining(tied));
   }
+  for (const player of [ruby, bella, gina]) {
+    const { url } = getValue(await player.getMediaUrl(redPhoto));
+    expect(await openFile(url)).toEqual(photoFile);
+  }
+  expect(await gina.getMediaUrl({ teamId: "purple", mediaId: "photo" })).toEqual({
+    ok: false,
+    reason: "teamNotFound",
+  });
 
   clock.advance(5 * MINUTE_MS);
   const submissionId =
