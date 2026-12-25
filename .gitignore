@@ -11,11 +11,13 @@ coverage/
 # Caches
 .cache/
 .vite/
+.wrangler/
 
 # Environment and secrets
 .env
 .env.*
 !.env.example
+.dev.vars
 
 # Logs
 *.log
