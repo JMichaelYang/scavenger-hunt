@@ -7,6 +7,7 @@ import type { Api } from "../../../src";
 
 export interface LocalServer {
   client: ReturnType<typeof hc<Api>>;
+  hostClient: ReturnType<typeof hc<Api>>;
   stop: () => Promise<void>;
 }
 
@@ -20,7 +21,11 @@ export async function startLocalServer(): Promise<LocalServer> {
   await harness.update(toOptions({ ...secrets, R2_BUCKET_URL: new URL(bucketPath, url).href }));
   await harness.getWorker().applyD1Migrations("DATABASE");
 
-  return { client: hc<Api>(url.origin), stop: () => harness.close() };
+  return {
+    client: hc<Api>(url.origin),
+    hostClient: hc<Api>(url.origin, { headers: { Authorization: `Bearer ${secrets.HOST_KEY}` } }),
+    stop: () => harness.close(),
+  };
 }
 
 function toOptions(workerSecrets: Record<string, string>) {

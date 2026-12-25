@@ -28,7 +28,7 @@ test/
 | `di/` | the SDK, `packages/hunts`, Cloudflare types |
 
 - Chain route definitions, so Hono's `hc` client can infer their types.
-- SDK results, refusals included, return 200 unchanged. A thrown error returns 500 without its details.
+- SDK results, refusals included, return 200 unchanged. A thrown `HTTPException` returns its own status and message; any other error returns 500 without its details.
 - Import Cloudflare types by name instead of using globals, so the web app can import `Api`.
 
 ## Testing
