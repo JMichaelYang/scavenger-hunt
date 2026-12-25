@@ -17,6 +17,8 @@ export type {
   CreateGameRefusalDto,
   DrawTeamsRefusalDto,
   GetGameOverviewRefusalDto,
+  GetHostMediaUrlRefusalDto,
+  GetPlayerMediaUrlRefusalDto,
   GetStandingsRefusalDto,
   GetTeamProgressRefusalDto,
   GetTeamRefusalDto,

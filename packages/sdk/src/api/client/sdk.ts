@@ -6,6 +6,8 @@ import type { ChangeGameEndUseCase } from "../../application/usecase/change-game
 import type { CreateGameUseCase } from "../../application/usecase/create-game-usecase";
 import type { DrawTeamsUseCase } from "../../application/usecase/draw-teams-usecase";
 import type { GetGameOverviewUseCase } from "../../application/usecase/get-game-overview-usecase";
+import type { GetHostMediaUrlUseCase } from "../../application/usecase/get-host-media-url-usecase";
+import type { GetPlayerMediaUrlUseCase } from "../../application/usecase/get-player-media-url-usecase";
 import type { GetStandingsUseCase } from "../../application/usecase/get-standings-usecase";
 import type { GetTeamUseCase } from "../../application/usecase/get-team-usecase";
 import type { GetTeamProgressUseCase } from "../../application/usecase/get-team-progress-usecase";
@@ -23,6 +25,7 @@ export class Sdk {
   private readonly submitAnswerUseCase: SubmitAnswerUseCase;
   private readonly buyHintUseCase: BuyHintUseCase;
   private readonly startUploadUseCase: StartUploadUseCase;
+  private readonly getPlayerMediaUrlUseCase: GetPlayerMediaUrlUseCase;
   private readonly getStandingsUseCase: GetStandingsUseCase;
   private readonly drawTeamsUseCase: DrawTeamsUseCase;
   private readonly createGameUseCase: CreateGameUseCase;
@@ -31,6 +34,7 @@ export class Sdk {
   private readonly openQuestUseCase: OpenQuestUseCase;
   private readonly setSubmissionStatusUseCase: SetSubmissionStatusUseCase;
   private readonly getGameOverviewUseCase: GetGameOverviewUseCase;
+  private readonly getHostMediaUrlUseCase: GetHostMediaUrlUseCase;
 
   constructor(
     getTeamUseCase: GetTeamUseCase,
@@ -38,6 +42,7 @@ export class Sdk {
     submitAnswerUseCase: SubmitAnswerUseCase,
     buyHintUseCase: BuyHintUseCase,
     startUploadUseCase: StartUploadUseCase,
+    getPlayerMediaUrlUseCase: GetPlayerMediaUrlUseCase,
     getStandingsUseCase: GetStandingsUseCase,
     drawTeamsUseCase: DrawTeamsUseCase,
     createGameUseCase: CreateGameUseCase,
@@ -46,12 +51,14 @@ export class Sdk {
     openQuestUseCase: OpenQuestUseCase,
     setSubmissionStatusUseCase: SetSubmissionStatusUseCase,
     getGameOverviewUseCase: GetGameOverviewUseCase,
+    getHostMediaUrlUseCase: GetHostMediaUrlUseCase,
   ) {
     this.getTeamUseCase = getTeamUseCase;
     this.getTeamProgressUseCase = getTeamProgressUseCase;
     this.submitAnswerUseCase = submitAnswerUseCase;
     this.buyHintUseCase = buyHintUseCase;
     this.startUploadUseCase = startUploadUseCase;
+    this.getPlayerMediaUrlUseCase = getPlayerMediaUrlUseCase;
     this.getStandingsUseCase = getStandingsUseCase;
     this.drawTeamsUseCase = drawTeamsUseCase;
     this.createGameUseCase = createGameUseCase;
@@ -60,6 +67,7 @@ export class Sdk {
     this.openQuestUseCase = openQuestUseCase;
     this.setSubmissionStatusUseCase = setSubmissionStatusUseCase;
     this.getGameOverviewUseCase = getGameOverviewUseCase;
+    this.getHostMediaUrlUseCase = getHostMediaUrlUseCase;
   }
 
   getTeam(input: { gameId: string; teamId: string }): Promise<ResultDto<TeamDetailsDto, GetTeamRefusalDto>> {
@@ -73,6 +81,7 @@ export class Sdk {
       this.submitAnswerUseCase,
       this.buyHintUseCase,
       this.startUploadUseCase,
+      this.getPlayerMediaUrlUseCase,
       this.getStandingsUseCase,
       { gameId, teamId, playerId },
     );
@@ -88,6 +97,7 @@ export class Sdk {
       this.openQuestUseCase,
       this.setSubmissionStatusUseCase,
       this.getGameOverviewUseCase,
+      this.getHostMediaUrlUseCase,
       { gameId },
     );
   }

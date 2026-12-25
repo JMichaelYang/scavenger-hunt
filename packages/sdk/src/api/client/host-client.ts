@@ -5,6 +5,7 @@ import type {
   CreateGameRefusalDto,
   DrawTeamsRefusalDto,
   GetGameOverviewRefusalDto,
+  GetHostMediaUrlRefusalDto,
   OpenQuestRefusalDto,
   SetSubmissionStatusRefusalDto,
   StartGameRefusalDto,
@@ -16,6 +17,7 @@ import type { ChangeGameEndUseCase } from "../../application/usecase/change-game
 import type { CreateGameUseCase } from "../../application/usecase/create-game-usecase";
 import type { DrawTeamsUseCase } from "../../application/usecase/draw-teams-usecase";
 import type { GetGameOverviewUseCase } from "../../application/usecase/get-game-overview-usecase";
+import type { GetHostMediaUrlUseCase } from "../../application/usecase/get-host-media-url-usecase";
 import type { OpenQuestUseCase } from "../../application/usecase/open-quest-usecase";
 import type { SetSubmissionStatusUseCase } from "../../application/usecase/set-submission-status-usecase";
 import type { StartGameUseCase } from "../../application/usecase/start-game-usecase";
@@ -28,6 +30,7 @@ export class HostClient {
   private readonly openQuestUseCase: OpenQuestUseCase;
   private readonly setSubmissionStatusUseCase: SetSubmissionStatusUseCase;
   private readonly getGameOverviewUseCase: GetGameOverviewUseCase;
+  private readonly getHostMediaUrlUseCase: GetHostMediaUrlUseCase;
   private readonly ids: { gameId: string };
 
   constructor(
@@ -38,6 +41,7 @@ export class HostClient {
     openQuestUseCase: OpenQuestUseCase,
     setSubmissionStatusUseCase: SetSubmissionStatusUseCase,
     getGameOverviewUseCase: GetGameOverviewUseCase,
+    getHostMediaUrlUseCase: GetHostMediaUrlUseCase,
     ids: { gameId: string },
   ) {
     this.drawTeamsUseCase = drawTeamsUseCase;
@@ -47,6 +51,7 @@ export class HostClient {
     this.openQuestUseCase = openQuestUseCase;
     this.setSubmissionStatusUseCase = setSubmissionStatusUseCase;
     this.getGameOverviewUseCase = getGameOverviewUseCase;
+    this.getHostMediaUrlUseCase = getHostMediaUrlUseCase;
     this.ids = ids;
   }
 
@@ -86,5 +91,13 @@ export class HostClient {
 
   getGameOverview(): Promise<ResultDto<GameOverviewDto, GetGameOverviewRefusalDto>> {
     return this.getGameOverviewUseCase.execute(this.ids);
+  }
+
+  getMediaUrl(input: {
+    teamId: string;
+    mediaId: string;
+  }): Promise<ResultDto<{ url: string }, GetHostMediaUrlRefusalDto>> {
+    const { teamId, mediaId } = input;
+    return this.getHostMediaUrlUseCase.execute({ ...this.ids, teamId, mediaId });
   }
 }

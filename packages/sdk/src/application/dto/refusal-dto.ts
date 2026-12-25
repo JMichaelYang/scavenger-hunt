@@ -23,6 +23,13 @@ export type BuyHintRefusalDto =
 
 export type StartUploadRefusalDto = "gameNotFound" | "teamNotFound" | "playerNotFound" | "unsupportedFileType";
 
+export type GetPlayerMediaUrlRefusalDto =
+  | "gameNotFound"
+  | "teamNotFound"
+  | "playerNotFound"
+  | "gameNotOver"
+  | "mediaNotFound";
+
 export type GetStandingsRefusalDto = "gameNotFound" | "gameNotOver";
 
 export type DrawTeamsRefusalDto = "invalidTeamCount";
@@ -43,3 +50,5 @@ export type OpenQuestRefusalDto =
 export type SetSubmissionStatusRefusalDto = "gameNotFound" | "submissionNotFound";
 
 export type GetGameOverviewRefusalDto = "gameNotFound";
+
+export type GetHostMediaUrlRefusalDto = "gameNotFound" | "teamNotFound" | "mediaNotFound";
