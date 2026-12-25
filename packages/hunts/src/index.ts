@@ -1,1 +1,4 @@
-export {};
+import type { HuntSetupDto } from "@scavenger-hunt/sdk";
+import { practiceHunt } from "./practice/practice-hunt";
+
+export const hunts: HuntSetupDto[] = [practiceHunt];
