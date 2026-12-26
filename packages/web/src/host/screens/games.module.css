@@ -1,0 +1,63 @@
+.title {
+  composes: title from "../../components/shared.module.css";
+  font-size: 32px;
+}
+
+.rows {
+  padding-top: 12px;
+}
+
+.row {
+  composes: strip from "../../components/shared.module.css";
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px;
+  gap: 12px;
+  align-items: center;
+  min-height: 92px;
+  padding: 20px var(--gutter);
+}
+
+.row > svg {
+  width: 22px;
+}
+
+.running {
+  composes: row;
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+.before {
+  composes: row;
+  background: var(--waiting);
+  color: var(--ink);
+}
+
+.over {
+  composes: row;
+  background: var(--done);
+  color: var(--paper);
+}
+
+.name {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.note {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.actions {
+  display: grid;
+  gap: 14px;
+  padding: 30px var(--gutter) 28px;
+}
+
+.empty {
+  margin: 0;
+}

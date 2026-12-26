@@ -1,13 +1,12 @@
 import type { TeamDetailsDto, TeamProgressDto } from "@scavenger-hunt/sdk";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { getTeam } from "../api/get-team";
 import * as api from "../api/player";
 import type { AnswerInput, HintInput, MediaIds, PlayerIds, UploadInput } from "../api/player";
 import { describeFailure, REFUSALS } from "./messages";
 import { useStage } from "./use-clock";
 import { usePlayerId } from "./use-player-id";
-
-const REFRESH_EVERY_MS = 15_000;
+import { useRefresh } from "./use-refresh";
 
 export interface Problem {
   message: string;
@@ -49,19 +48,7 @@ export function useGame(gameId: string, teamId: string) {
     }
   }, [gameId, teamId, playerId, choosePlayer]);
 
-  useEffect(() => {
-    function refreshIfVisible() {
-      if (document.visibilityState === "visible") void refresh();
-    }
-
-    refreshIfVisible();
-    const timer = setInterval(refreshIfVisible, REFRESH_EVERY_MS);
-    document.addEventListener("visibilitychange", refreshIfVisible);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refreshIfVisible);
-    };
-  }, [refresh]);
+  useRefresh(refresh);
 
   const calls = useMemo(() => {
     async function asPlayer<T>(call: (ids: PlayerIds) => Promise<T>) {

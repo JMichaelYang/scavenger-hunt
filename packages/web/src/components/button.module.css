@@ -24,6 +24,13 @@
   font: 700 20px/1.05 var(--font-title);
 }
 
+.primaryOnDark {
+  composes: primary;
+  border-color: var(--highlight);
+  background: var(--highlight);
+  color: var(--ink);
+}
+
 .danger {
   composes: outlined;
   border-color: var(--wrong);
@@ -39,6 +46,10 @@
 .outlined:focus-visible {
   outline: 4px solid var(--ink);
   outline-offset: 3px;
+}
+
+.primaryOnDark:focus-visible {
+  outline-color: var(--paper);
 }
 
 .outlined:disabled {

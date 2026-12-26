@@ -1,0 +1,93 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+
+export type HostPage =
+  | { name: "games" }
+  | { name: "newGame" }
+  | { name: "game"; gameId: string }
+  | { name: "team"; gameId: string; teamId: string };
+
+type HistoryEntry = { opened?: boolean; scroll?: number };
+
+export function useHostPage() {
+  const [page, setPage] = useState(readPage);
+  const goingBack = useRef(false);
+
+  const show = useCallback((next: HostPage, scroll = 0) => {
+    flushSync(() => setPage(next));
+    window.scrollTo(0, scroll);
+  }, []);
+
+  useEffect(() => {
+    function showEntry() {
+      goingBack.current = false;
+      show(readPage(), readEntry().scroll);
+    }
+
+    history.scrollRestoration = "manual";
+    window.addEventListener("popstate", showEntry);
+    return () => window.removeEventListener("popstate", showEntry);
+  }, [show]);
+
+  const open = useCallback(
+    (next: HostPage) => {
+      history.replaceState({ ...readEntry(), scroll: window.scrollY } satisfies HistoryEntry, "");
+      history.pushState({ opened: true } satisfies HistoryEntry, "", toPath(next));
+      show(next);
+    },
+    [show],
+  );
+
+  const goBack = useCallback(() => {
+    if (goingBack.current) return;
+    if (readEntry().opened) {
+      goingBack.current = true;
+      history.back();
+      return;
+    }
+    const above = getPageAbove(readPage());
+    history.replaceState(null, "", toPath(above));
+    show(above);
+  }, [show]);
+
+  return { page, open, goBack };
+}
+
+function readPage(): HostPage {
+  const [, , section, ...ids] = location.pathname.split("/");
+  if (section === "new") return { name: "newGame" };
+  if (section !== "games") return { name: "games" };
+
+  const [gameId, teamId] = ids.map(decodeId);
+  if (!gameId) return { name: "games" };
+  return teamId ? { name: "team", gameId, teamId } : { name: "game", gameId };
+}
+
+function toPath(page: HostPage): string {
+  switch (page.name) {
+    case "games":
+      return "/host";
+    case "newGame":
+      return "/host/new";
+    case "game":
+      return `/host/games/${encodeURIComponent(page.gameId)}`;
+    case "team":
+      return `/host/games/${encodeURIComponent(page.gameId)}/${encodeURIComponent(page.teamId)}`;
+  }
+}
+
+function getPageAbove(page: HostPage): HostPage {
+  return page.name === "team" ? { name: "game", gameId: page.gameId } : { name: "games" };
+}
+
+function decodeId(id: string): string | undefined {
+  try {
+    return decodeURIComponent(id);
+  } catch {
+    return undefined;
+  }
+}
+
+function readEntry(): HistoryEntry {
+  return (history.state as HistoryEntry | null) ?? {};
+}
