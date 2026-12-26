@@ -18,6 +18,24 @@ test("a host runs a game from drawing teams to the final standings", async () =>
   const player = server.client.api.games[":gameId"].teams[":teamId"].players[":playerId"];
   const param = { gameId: "birthday" };
 
+  const hunts = await (await host.hunts.$get()).json();
+  if (!hunts.ok) throw new Error("The hunts could not be listed");
+  expect(hunts.value).toContainEqual({
+    id: "practice",
+    name: "Practice Hunt",
+    durationMs: 60 * 60_000,
+    quests: [
+      { id: "photo", title: "Say Cheese", type: "main", unlock: { type: "atStart" } },
+      { id: "riddle", title: "Good Beginnings", type: "main", unlock: { type: "atStart" } },
+      {
+        id: "finale",
+        title: "Victory Pose",
+        type: "main",
+        unlock: { type: "afterQuests", questIds: ["photo", "riddle"] },
+      },
+    ],
+  });
+
   const players = ["Ana", "Ben", "Cleo", "Dev"].map((name) => ({ id: name.toLowerCase(), name }));
   const drawn = await (await host["team-draws"].$post({ json: { players, teamCount: 2 } })).json();
   if (!drawn.ok) throw new Error(drawn.reason);
@@ -38,6 +56,8 @@ test("a host runs a game from drawing teams to the final standings", async () =>
 
   const listedForPlayer = await server.client.api.host.games.$get();
   expect(listedForPlayer.status).toBe(401);
+  const huntsForPlayer = await server.client.api.host.hunts.$get();
+  expect(huntsForPlayer.status).toBe(401);
   const listed = await host.games.$get();
   const times = { startsAt: expect.any(Number), endsAt: expect.any(Number) };
   expect(await listed.json()).toEqual({
