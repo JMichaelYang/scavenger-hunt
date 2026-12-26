@@ -5,10 +5,19 @@ type ButtonProps = Omit<ComponentProps<"button">, "className"> & {
   primary?: boolean;
   danger?: boolean;
   onDark?: boolean;
+  quiet?: boolean;
 };
 
-export function Button({ primary = false, danger = false, onDark = false, type = "button", ...props }: ButtonProps) {
+export function Button({
+  primary = false,
+  danger = false,
+  onDark = false,
+  quiet = false,
+  type = "button",
+  ...props
+}: ButtonProps) {
   const primaryStyle = onDark ? styles.primaryOnDark : styles.primary;
-  const style = danger ? styles.danger : primary ? primaryStyle : styles.outlined;
+  const plainStyle = quiet ? styles.quiet : onDark ? styles.outlinedOnDark : styles.outlined;
+  const style = danger ? styles.danger : primary ? primaryStyle : plainStyle;
   return <button {...props} type={type} className={style} />;
 }

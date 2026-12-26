@@ -1,4 +1,5 @@
 import { ComingSoon } from "./screens/coming-soon";
+import { Game } from "./screens/game";
 import { Games } from "./screens/games";
 import { HostsOnly } from "./screens/hosts-only";
 import { useGames } from "./state/use-games";
@@ -22,7 +23,19 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
     case "newGame":
       return <ComingSoon title="New game" backLabel="Games" onBack={goBack} />;
     case "game":
-      return <ComingSoon title={page.gameId} backLabel="Games" onBack={goBack} />;
+      return (
+        <Game
+          key={page.gameId}
+          hostKey={hostKey}
+          forgetKey={forgetKey}
+          gameId={page.gameId}
+          onBack={goBack}
+          onDeleted={() => {
+            list.forgetGame(page.gameId);
+            goBack();
+          }}
+        />
+      );
     case "team":
       return <ComingSoon title="Team" backLabel="All teams" onBack={goBack} />;
   }

@@ -30,5 +30,14 @@ export function useGames(hostKey: string, forgetKey: () => void) {
 
   useRefresh(refresh);
 
-  return { games, problem, refresh };
+  const forgetGame = useCallback(
+    (gameId: string) => {
+      lastLoaded.current = ++lastStarted.current;
+      setGames((current) => current?.filter(({ id }) => id !== gameId));
+      void refresh();
+    },
+    [refresh],
+  );
+
+  return { games, problem, refresh, forgetGame };
 }
