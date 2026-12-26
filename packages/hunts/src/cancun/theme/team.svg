@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 582 260 220" preserveAspectRatio="xMinYMin slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 582 260 220" preserveAspectRatio="xMinYMax meet">
   <path transform="translate(-6 694) rotate(-20)" d="M-11 12L-7-34L15 8Z" fill="#ff6b2e" stroke="#17101f" stroke-width="3" stroke-linejoin="round"/>
   <path transform="translate(12 668) rotate(-14)" d="M-11 12L-7-34L15 8Z" fill="#ff6b2e" stroke="#17101f" stroke-width="3" stroke-linejoin="round"/>
   <path transform="translate(31 646) rotate(-10)" d="M-11 12L-7-34L15 8Z" fill="#ff6b2e" stroke="#17101f" stroke-width="3" stroke-linejoin="round"/>
