@@ -11,7 +11,7 @@ coverage/
 # Caches
 .cache/
 .vite/
-.wrangler/
+.cloudflare/
 
 # Environment and secrets
 .env
