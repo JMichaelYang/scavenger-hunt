@@ -46,6 +46,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - id: playwright
+        run: echo "version=$(pnpm --filter @scavenger-hunt/web exec playwright --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ steps.playwright.outputs.version }}-webkit
+      - run: pnpm --filter @scavenger-hunt/web exec playwright install --with-deps webkit
       - run: pnpm test
 
   deploy:
