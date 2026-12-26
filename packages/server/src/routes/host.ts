@@ -15,6 +15,7 @@ export const hostRoutes = new Hono<{ Variables: { sdk: Sdk } }>()
   .post("/team-draws", jsonBody(drawTeamsBody), (context) =>
     context.json(context.var.sdk.host({ gameId: "team-draw" }).drawTeams(context.req.valid("json"))),
   )
+  .get("/games", async (context) => context.json(await context.var.sdk.listGames()))
   .post("/games/:gameId", jsonBody(createGameBody), async (context) => {
     const { huntId, teams: newTeams } = context.req.valid("json");
     const teams = newTeams.map((team) => ({ ...team, id: crypto.randomUUID() }));
