@@ -1,0 +1,4 @@
+.select {
+  composes: control from "./field.module.css";
+  cursor: pointer;
+}
