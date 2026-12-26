@@ -1,0 +1,16 @@
+.team {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  background: var(--done);
+}
+
+.players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.empty {
+  margin: 0;
+}

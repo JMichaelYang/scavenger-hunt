@@ -1,8 +1,21 @@
-import type { DeleteGameRefusalDto, GetGameOverviewRefusalDto, StartGameRefusalDto } from "@scavenger-hunt/sdk";
+import type {
+  CreateGameRefusalDto,
+  DeleteGameRefusalDto,
+  GetGameOverviewRefusalDto,
+  StartGameRefusalDto,
+} from "@scavenger-hunt/sdk";
 
-export type HostRefusal = GetGameOverviewRefusalDto | StartGameRefusalDto | DeleteGameRefusalDto;
+export type HostRefusal =
+  | CreateGameRefusalDto
+  | GetGameOverviewRefusalDto
+  | StartGameRefusalDto
+  | DeleteGameRefusalDto;
 
 export const HOST_REFUSALS: Record<HostRefusal, string> = {
+  huntNotFound: "We can’t find this hunt. Go back and pick another one.",
+  gameAlreadyExists: "That name is taken. Go back and pick another one.",
+  invalidHunt: "Something is wrong with this hunt, so it can’t be played. Go back and pick another one.",
+  invalidTeams: "A team could never open some of its tasks. Change the teams and try again.",
   gameNotFound: "We can’t find this game. It may have been deleted.",
   alreadyStarted: "This game has already started.",
   startInPast: "That time has already passed. Pick a later one.",

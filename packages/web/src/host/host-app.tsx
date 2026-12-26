@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Loading } from "../components/loading";
 import { ComingSoon } from "./screens/coming-soon";
+import { DraftTeams } from "./screens/draft-teams";
 import { Game } from "./screens/game";
 import { Games } from "./screens/games";
 import { HostsOnly } from "./screens/hosts-only";
@@ -19,7 +20,7 @@ export function HostApp() {
 }
 
 function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () => void }) {
-  const { page, open, goBack } = useHostPage();
+  const { page, open, goBack, replaceAll } = useHostPage();
   const list = useGames(hostKey, forgetKey);
   const huntList = useHunts(hostKey, forgetKey);
   const draftGame = useDraftGame();
@@ -41,7 +42,19 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
       );
     case "newTeams":
       if (!hasDrawnTeams(draftGame.draft)) return <Leave goBack={goBack} />;
-      return <ComingSoon title="The teams" backLabel="New game" onBack={goBack} />;
+      return (
+        <DraftTeams
+          hostKey={hostKey}
+          forgetKey={forgetKey}
+          draftGame={draftGame}
+          refreshGames={list.refresh}
+          onCreated={(gameId) => {
+            replaceAll({ name: "game", gameId });
+            draftGame.clear();
+          }}
+          onBack={goBack}
+        />
+      );
     case "game":
       return (
         <Game
@@ -49,6 +62,7 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
           hostKey={hostKey}
           forgetKey={forgetKey}
           gameId={page.gameId}
+          hunts={huntList.hunts}
           onBack={goBack}
           onDeleted={() => {
             list.forgetGame(page.gameId);

@@ -1,3 +1,4 @@
+import type { HuntSummaryDto } from "@scavenger-hunt/sdk";
 import { BackButton } from "../../components/back-button";
 import { Band } from "../../components/band";
 import { Loading } from "../../components/loading";
@@ -13,11 +14,12 @@ type GameProps = {
   hostKey: string;
   forgetKey: () => void;
   gameId: string;
+  hunts?: HuntSummaryDto[];
   onBack: () => void;
   onDeleted: () => void;
 };
 
-export function Game({ hostKey, forgetKey, gameId, onBack, onDeleted }: GameProps) {
+export function Game({ hostKey, forgetKey, gameId, hunts, onBack, onDeleted }: GameProps) {
   const game = useHostGame(hostKey, forgetKey, gameId);
   const { overview, stage, problem, refresh } = game;
 
@@ -36,7 +38,7 @@ export function Game({ hostKey, forgetKey, gameId, onBack, onDeleted }: GameProp
   const screen = { game, overview, onBack, onDeleted };
   return (
     <>
-      {stage === "before" ? <Ready {...screen} hostKey={hostKey} /> : <LiveGame {...screen} />}
+      {stage === "before" ? <Ready {...screen} hunts={hunts} /> : <LiveGame {...screen} />}
       {problem && (
         <Strip>
           <ProblemMessage problem={problem} tryAgain={refresh} />
