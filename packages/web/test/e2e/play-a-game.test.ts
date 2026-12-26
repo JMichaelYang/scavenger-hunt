@@ -133,14 +133,18 @@ test("a team plays a game on a phone", async () => {
   await goodBeginnings.click();
   await taskTitle.waitFor();
   await page.reload();
-  await landing.click();
   await taskTitle.waitFor();
+  expect(await landing.count()).toBe(0);
   await page.getByText("“smile” is right.").waitFor();
   await hint.waitFor();
   expect(await answer.count()).toBe(0);
   expect(await whoAreYou.count()).toBe(0);
 
   await page.getByRole("button", { name: "All tasks" }).click();
+  await page.getByRole("button", { name: "Not you?" }).click();
+  await whoAreYou.waitFor();
+  expect(await landing.count()).toBe(0);
+  await page.getByRole("button", { name: "Ana" }).click();
   const letters = page.getByRole("button", { name: "Find the big letters" });
   await letters.click();
   const reconnect = await dropFirstUpload(page);
