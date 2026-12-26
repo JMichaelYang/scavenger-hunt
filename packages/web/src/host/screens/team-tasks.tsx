@@ -1,4 +1,5 @@
 import type { GameOverviewDto, QuestOverviewDto, SubmissionDto, TeamOverviewDto } from "@scavenger-hunt/sdk";
+import type { ReactNode } from "react";
 import { Button } from "../../components/button";
 import { GroupHeading } from "../../components/group-heading";
 import { useQuestType } from "../../theme/use-theme";
@@ -8,6 +9,7 @@ import { findFinish } from "../state/find-finish";
 import { toTeamLink } from "../state/to-team-link";
 import { useAction } from "../state/use-action";
 import type { HostGame } from "../state/use-host-game";
+import { useOpenAnswer } from "../state/use-open-answer";
 import styles from "./team-tasks.module.css";
 
 type TeamTasksProps = { game: HostGame; overview: GameOverviewDto; team: TeamOverviewDto };
@@ -55,10 +57,10 @@ function Task({ quest, color, team, game }: TaskProps) {
   const finish = findFinish(team, questId);
   if (finish) {
     return (
-      <div className={styles.row}>
+      <SentRow sent={finish}>
         <Words title={title} note={describeFinish(finish)} />
         <p className={styles.points}>+{points}</p>
-      </div>
+      </SentRow>
     );
   }
 
@@ -66,9 +68,9 @@ function Task({ quest, color, team, game }: TaskProps) {
   if (isOpen) {
     const latest = team.progress.submissions.findLast((sent) => sent.questId === questId);
     return (
-      <div className={styles.open} style={{ background: color }}>
+      <SentRow sent={latest} color={color}>
         <Words title={title} note={describeOpen(latest)} />
-      </div>
+      </SentRow>
     );
   }
 
@@ -79,6 +81,20 @@ function Task({ quest, color, team, game }: TaskProps) {
         <OpenNow title={title} openQuest={() => game.openQuest({ teamId: team.id, questId })} />
       )}
     </div>
+  );
+}
+
+type SentRowProps = { sent?: SubmissionDto; color?: string; children: ReactNode };
+
+function SentRow({ sent, color, children }: SentRowProps) {
+  const openAnswer = useOpenAnswer();
+  const look = { className: color ? styles.open : styles.row, style: { background: color } };
+
+  if (sent?.answer.type !== "media") return <div {...look}>{children}</div>;
+  return (
+    <button type="button" {...look} onClick={() => openAnswer(sent.id)}>
+      {children}
+    </button>
   );
 }
 
@@ -113,7 +129,7 @@ function OpenNow({ title, openQuest }: OpenNowProps) {
 }
 
 function describeFinish({ answer }: SubmissionDto): string {
-  return answer.type === "text" ? `Done. “${answer.text}”` : "Done";
+  return answer.type === "text" ? `Done. “${answer.text}”` : "Done. See what they sent";
 }
 
 function describeOpen(latest: SubmissionDto | undefined): string {
