@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Loading } from "./components/loading";
 import { Notice } from "./components/notice";
-import { ProblemMessage } from "./components/problem-message";
+import { ProblemNotice } from "./components/problem-notice";
 import { describeFailure } from "./state/messages";
 import { TeamScreen } from "./team-screen";
 
@@ -31,10 +31,5 @@ export function App() {
 
 function showLoadFailure(error: unknown) {
   const problem = { message: describeFailure(error), canRetry: true };
-  const LoadFailure = () => (
-    <Notice>
-      <ProblemMessage problem={problem} tryAgain={async () => location.reload()} />
-    </Notice>
-  );
-  return { default: LoadFailure };
+  return { default: () => <ProblemNotice problem={problem} tryAgain={async () => location.reload()} /> };
 }

@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { Button } from "./components/button";
 import { Fade } from "./components/fade";
 import { Loading } from "./components/loading";
-import { Notice } from "./components/notice";
 import { ProblemMessage } from "./components/problem-message";
+import { ProblemNotice } from "./components/problem-notice";
 import { Strip } from "./components/strip";
 import { Landing } from "./screens/landing";
 import { PlayerSelect } from "./screens/player-select";
@@ -44,10 +44,8 @@ export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string 
     setAfterFade(undefined);
   }
 
-  const message = problem && <ProblemMessage problem={problem} tryAgain={refresh} />;
-
   if (!team || !themeReady || !(started || pictureReady)) {
-    return message ? <Notice>{message}</Notice> : <Loading />;
+    return problem ? <ProblemNotice problem={problem} tryAgain={refresh} /> : <Loading />;
   }
   return (
     <>
@@ -56,7 +54,11 @@ export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string 
       ) : (
         <Landing huntName={team.huntName} onStart={() => fadeTo(() => setStarted(true))} />
       )}
-      {started && message && <Strip>{message}</Strip>}
+      {started && problem && (
+        <Strip>
+          <ProblemMessage problem={problem} tryAgain={refresh} />
+        </Strip>
+      )}
       <Fade covered={afterFade !== undefined} onCovered={finishFade} />
     </>
   );

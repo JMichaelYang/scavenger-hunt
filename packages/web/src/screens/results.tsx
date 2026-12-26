@@ -1,9 +1,8 @@
 import { GroupHeading } from "../components/group-heading";
 import { LinkButton } from "../components/link-button";
 import { Loading } from "../components/loading";
-import { Notice } from "../components/notice";
 import { PhotoGrid } from "../components/photo-grid";
-import { ProblemMessage } from "../components/problem-message";
+import { ProblemNotice } from "../components/problem-notice";
 import { ScoreRow } from "../components/score-row";
 import { describePlace } from "../state/describe-place";
 import type { Game } from "../state/use-game";
@@ -20,11 +19,7 @@ export function Results({ game, playerName, teamId, onSwitchPlayer }: ResultsPro
 
   if (!results) {
     if (!problem || game.problem) return <Loading />;
-    return (
-      <Notice>
-        <ProblemMessage problem={problem} tryAgain={load} />
-      </Notice>
-    );
+    return <ProblemNotice problem={problem} tryAgain={load} />;
   }
 
   const { standings, gallery } = results;

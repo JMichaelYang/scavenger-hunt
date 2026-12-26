@@ -1,6 +1,5 @@
 import { Loading } from "../components/loading";
-import { Notice } from "../components/notice";
-import { ProblemMessage } from "../components/problem-message";
+import { ProblemNotice } from "../components/problem-notice";
 import styles from "./host-app.module.css";
 import { HostsOnly } from "./screens/hosts-only";
 import { useHostKey } from "./state/use-host-key";
@@ -23,10 +22,5 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
       </main>
     );
   }
-  if (!problem) return <Loading />;
-  return (
-    <Notice>
-      <ProblemMessage problem={problem} tryAgain={check} />
-    </Notice>
-  );
+  return problem ? <ProblemNotice problem={problem} tryAgain={check} /> : <Loading />;
 }
