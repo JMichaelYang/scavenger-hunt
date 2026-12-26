@@ -5,7 +5,9 @@
   "type": "module",
   "exports": "./src/index.ts",
   "scripts": {
-    "dev": "cf d1 migrations apply 4dc82fa7-7689-45a8-a609-fe051c2a7eee --local --dir ../sdk/src/data/migrations && cf dev --port 5173 --strictPort",
+    "dev": "pnpm run migrate --local && cf dev --port 5173 --strictPort",
+    "migrate": "cf d1 migrations apply 4dc82fa7-7689-45a8-a609-fe051c2a7eee --dir ../sdk/src/data/migrations",
+    "deploy": "cf deploy",
     "typecheck": "tsc && tsc -p test",
     "test": "cf build && vitest run"
   },
