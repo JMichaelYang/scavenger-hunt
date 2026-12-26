@@ -3,10 +3,11 @@ import * as api from "../api/game";
 import type { NewTeam } from "../api/game";
 import { toGameId } from "./to-game-id";
 import { useAction } from "./use-action";
-import type { DraftGame } from "./use-draft-game";
+import type { DraftGame, DraftGameState } from "./use-draft-game";
 
 export function useCreateGame(
   hostKey: string,
+  { draft, addAttempt, removeAttempt }: DraftGameState,
   refreshGames: () => Promise<void>,
   onCreated: (gameId: string) => void,
 ) {
@@ -20,14 +21,23 @@ export function useCreateGame(
     };
   }, []);
 
-  async function create({ huntId = "", name, teams }: DraftGame) {
+  async function create() {
+    const { huntId = "", name, teams, attempts } = draft;
     const gameId = toGameId(name);
     const game = { huntId, teams: teams.map(toNewTeam) };
+    const attempt = { gameId, game: JSON.stringify(game) };
+    const earlier = attempts.filter((other) => other.gameId === gameId);
+    const isRetry = earlier.length > 0 && earlier.every((other) => other.game === attempt.game);
+    addAttempt(attempt);
 
     const created = await run(async () => {
       const result = await api.createGame(hostKey, gameId, game);
-      if (result.ok || result.reason !== "gameAlreadyExists") return result;
-      return (await isSaved(hostKey, gameId, game)) ? { ok: true } : result;
+      if (result.ok) return result;
+      if (result.reason === "gameAlreadyExists" && isRetry && (await isSaved(hostKey, gameId, game))) {
+        return { ok: true };
+      }
+      removeAttempt(attempt);
+      return result;
     });
     void refreshGames();
     if (created && onScreen.current) onCreated(gameId);

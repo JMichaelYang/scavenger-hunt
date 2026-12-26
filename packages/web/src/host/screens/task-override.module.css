@@ -1,0 +1,14 @@
+.form {
+  display: grid;
+  gap: 22px;
+  padding: 18px var(--gutter) 28px;
+}
+
+.normal {
+  margin: 8px 0 0;
+}
+
+.actions {
+  display: grid;
+  gap: 14px;
+}
