@@ -1,0 +1,13 @@
+.notice {
+  display: grid;
+  align-content: center;
+  gap: 24px;
+  min-height: 100dvh;
+  padding: max(24px, env(safe-area-inset-top)) var(--gutter) max(24px, env(safe-area-inset-bottom));
+  background: var(--header);
+  font: 700 26px/1.2 var(--font-title);
+}
+
+.notice > :is(h1, p) {
+  margin: 0;
+}

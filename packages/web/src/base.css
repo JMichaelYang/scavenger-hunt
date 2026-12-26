@@ -11,10 +11,9 @@
 
 body {
   margin: 0;
-  padding: max(1rem, env(safe-area-inset-top)) 1rem;
-  background: var(--paper, #fff);
-  color: var(--ink, #000);
-  font: 500 17px/1.45 var(--font-body, system-ui, sans-serif);
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 17px/1.45 var(--font-body);
   font-synthesis: none;
   overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent;
