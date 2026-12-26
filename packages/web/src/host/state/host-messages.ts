@@ -3,6 +3,7 @@ import type {
   CreateGameRefusalDto,
   DeleteGameRefusalDto,
   GetGameOverviewRefusalDto,
+  OpenQuestRefusalDto,
   SetSubmissionStatusRefusalDto,
   StartGameRefusalDto,
 } from "@scavenger-hunt/sdk";
@@ -13,7 +14,8 @@ export type HostRefusal =
   | StartGameRefusalDto
   | ChangeGameEndRefusalDto
   | DeleteGameRefusalDto
-  | SetSubmissionStatusRefusalDto;
+  | SetSubmissionStatusRefusalDto
+  | Exclude<OpenQuestRefusalDto, "questAlreadyOpen">;
 
 export const HOST_REFUSALS: Record<HostRefusal, string> = {
   huntNotFound: "We can’t find this hunt. Go back and pick another one.",
@@ -27,4 +29,7 @@ export const HOST_REFUSALS: Record<HostRefusal, string> = {
   endInPast: "That time has already passed. Try again.",
   gameRunning: "This game is running. End it before you delete it.",
   submissionNotFound: "We can’t find this answer any more.",
+  teamNotFound: "We can’t find this team any more.",
+  questNotFound: "We can’t find this task any more.",
+  gameNotRunning: "The game isn’t running, so tasks can’t be opened.",
 };

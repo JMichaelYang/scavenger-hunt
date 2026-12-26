@@ -4,6 +4,7 @@ import { createHostClient } from "./host-client";
 
 export type NewTeam = Omit<TeamSetupDto, "id">;
 export type StatusInput = Parameters<HostClient["setSubmissionStatus"]>[0];
+export type OpenQuestInput = Parameters<HostClient["openQuest"]>[0];
 
 export async function getOverview(hostKey: string, gameId: string) {
   const response = await openGame(hostKey).$get({ param: toParam(gameId) });
@@ -32,6 +33,11 @@ export async function deleteGame(hostKey: string, gameId: string) {
 
 export async function setSubmissionStatus(hostKey: string, gameId: string, input: StatusInput) {
   const response = await openGame(hostKey)["submission-statuses"].$post({ param: toParam(gameId), json: input });
+  return response.json();
+}
+
+export async function openQuest(hostKey: string, gameId: string, input: OpenQuestInput) {
+  const response = await openGame(hostKey).quests.$post({ param: toParam(gameId), json: input });
   return response.json();
 }
 

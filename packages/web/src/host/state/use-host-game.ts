@@ -12,6 +12,7 @@ import { HOST_REFUSALS } from "./host-messages";
 export type HostGame = ReturnType<typeof useHostGame>;
 
 type StatusChange = { submissionId: string; status: HostStatusDto };
+type Opening = { teamId: string; questId: string };
 
 export function useHostGame(hostKey: string, forgetKey: () => void, gameId: string) {
   const [overview, setOverview] = useState<GameOverviewDto>();
@@ -19,6 +20,7 @@ export function useHostGame(hostKey: string, forgetKey: () => void, gameId: stri
   const lastStarted = useRef(0);
   const lastLoaded = useRef(0);
   const unsettled = useRef(new Map<string, api.StatusInput>());
+  const unsettledOpenings = useRef(new Map<string, api.OpenQuestInput>());
   const stage = useStage(overview);
 
   const refresh = useCallback(async () => {
@@ -61,10 +63,23 @@ export function useHostGame(hostKey: string, forgetKey: () => void, gameId: stri
       });
     }
 
+    async function openQuest({ teamId, questId }: Opening) {
+      const key = `${teamId}/${questId}`;
+      const input = unsettledOpenings.current.get(key) ?? { requestId: crypto.randomUUID(), teamId, questId };
+      unsettledOpenings.current.set(key, input);
+      return act(async () => {
+        const result = await api.openQuest(hostKey, gameId, input);
+        unsettledOpenings.current.delete(key);
+        if (result.ok || result.reason === "questAlreadyOpen") return { ok: true as const };
+        return { ok: false as const, reason: result.reason };
+      });
+    }
+
     const getMediaUrl: GetMediaUrl = (media) => api.getMediaUrl(hostKey, gameId, media);
 
     return {
       setSubmissionStatus,
+      openQuest,
       getMediaUrl,
       startGame: (startsAt?: number) => act(() => api.startGame(hostKey, gameId, startsAt)),
       changeEnd: (endsAt?: number) => act(() => api.changeEnd(hostKey, gameId, endsAt)),
