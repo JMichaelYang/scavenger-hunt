@@ -1,4 +1,5 @@
 import type {
+  ChangeGameEndRefusalDto,
   CreateGameRefusalDto,
   DeleteGameRefusalDto,
   GetGameOverviewRefusalDto,
@@ -9,6 +10,7 @@ export type HostRefusal =
   | CreateGameRefusalDto
   | GetGameOverviewRefusalDto
   | StartGameRefusalDto
+  | ChangeGameEndRefusalDto
   | DeleteGameRefusalDto;
 
 export const HOST_REFUSALS: Record<HostRefusal, string> = {
@@ -19,5 +21,7 @@ export const HOST_REFUSALS: Record<HostRefusal, string> = {
   gameNotFound: "We can’t find this game. It may have been deleted.",
   alreadyStarted: "This game has already started.",
   startInPast: "That time has already passed. Pick a later one.",
+  notStarted: "This game hasn’t started yet.",
+  endInPast: "That time has already passed. Try again.",
   gameRunning: "This game is running. End it before you delete it.",
 };

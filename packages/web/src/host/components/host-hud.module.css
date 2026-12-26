@@ -7,5 +7,6 @@
 .end {
   composes: number from "../../components/shared.module.css";
   display: block;
+  color: var(--highlight);
   font-size: 26px;
 }

@@ -18,6 +18,11 @@ export async function startGame(hostKey: string, gameId: string, startsAt?: numb
   return response.json();
 }
 
+export async function changeEnd(hostKey: string, gameId: string, endsAt?: number) {
+  const response = await openGame(hostKey).end.$post({ param: toParam(gameId), json: { endsAt } });
+  return response.json();
+}
+
 export async function deleteGame(hostKey: string, gameId: string) {
   const response = await openGame(hostKey).$delete({ param: toParam(gameId) });
   return response.json();

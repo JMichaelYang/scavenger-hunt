@@ -17,9 +17,10 @@ type GameProps = {
   hunts?: HuntSummaryDto[];
   onBack: () => void;
   onDeleted: () => void;
+  onOpenTeam: (teamId: string) => void;
 };
 
-export function Game({ hostKey, forgetKey, gameId, hunts, onBack, onDeleted }: GameProps) {
+export function Game({ hostKey, forgetKey, gameId, hunts, onBack, onDeleted, onOpenTeam }: GameProps) {
   const game = useHostGame(hostKey, forgetKey, gameId);
   const { overview, stage, problem, refresh } = game;
 
@@ -38,7 +39,7 @@ export function Game({ hostKey, forgetKey, gameId, hunts, onBack, onDeleted }: G
   const screen = { game, overview, onBack, onDeleted };
   return (
     <>
-      {stage === "before" ? <Ready {...screen} hunts={hunts} /> : <LiveGame {...screen} />}
+      {stage === "before" ? <Ready {...screen} hunts={hunts} /> : <LiveGame {...screen} onOpenTeam={onOpenTeam} />}
       {problem && (
         <Strip>
           <ProblemMessage problem={problem} tryAgain={refresh} />
