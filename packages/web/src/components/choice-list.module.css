@@ -1,0 +1,53 @@
+.list {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  composes: outlined from "./button.module.css";
+}
+
+.list .choice {
+  justify-content: space-between;
+  border-color: var(--paper);
+  text-align: left;
+}
+
+.list .choice:has(:checked) {
+  border-color: var(--highlight);
+  background: var(--highlight);
+}
+
+.list .choice:has(:focus-visible) {
+  outline-color: var(--waiting);
+  outline-offset: 2px;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.detail {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.check {
+  display: flex;
+  flex: none;
+  margin-block: -2px;
+}
+
+.choice:not(:has(:checked)) .check {
+  visibility: hidden;
+}

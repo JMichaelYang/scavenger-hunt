@@ -1,6 +1,7 @@
 import { useId } from "react";
 import styles from "./answer-field.module.css";
 import { Button } from "./button";
+import { TextField } from "./text-field";
 
 type AnswerFieldProps = {
   value: string;
@@ -12,7 +13,6 @@ type AnswerFieldProps = {
 };
 
 export function AnswerField({ value, wrong, problem, sending, onChange, onSubmit }: AnswerFieldProps) {
-  const inputId = useId();
   const messageId = useId();
 
   return (
@@ -22,21 +22,20 @@ export function AnswerField({ value, wrong, problem, sending, onChange, onSubmit
         if (!sending) onSubmit();
       }}
     >
-      <label htmlFor={inputId} className={styles.label}>
-        Your answer
-      </label>
-      <input
-        id={inputId}
-        className={wrong ? styles.wrong : styles.input}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        required
-        autoComplete="off"
-        autoCapitalize="off"
-        enterKeyHint="send"
-        aria-invalid={wrong}
-        aria-describedby={wrong ? messageId : undefined}
-      />
+      <div className={styles.field}>
+        <TextField
+          label="Your answer"
+          value={value}
+          onChange={onChange}
+          large
+          onPaper
+          required
+          autoCapitalize="off"
+          enterKeyHint="send"
+          aria-invalid={wrong}
+          aria-describedby={wrong ? messageId : undefined}
+        />
+      </div>
       {wrong && (
         <p id={messageId} role="alert" className={styles.message}>
           Not quite. Have another go.
