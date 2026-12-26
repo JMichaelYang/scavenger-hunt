@@ -3,11 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./themes": "./src/themes/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc"
   },
   "dependencies": {
     "@scavenger-hunt/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
   }
 }
