@@ -50,3 +50,11 @@ export function NextIcon() {
     </Icon>
   );
 }
+
+export function BackIcon() {
+  return (
+    <Icon>
+      <path d="M15 4l-8 8l8 8" />
+    </Icon>
+  );
+}

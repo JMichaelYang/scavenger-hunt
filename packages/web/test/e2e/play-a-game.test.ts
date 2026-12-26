@@ -60,14 +60,60 @@ test("a team plays a game on a phone", async () => {
 
   await game.start();
   await refresh(page);
-  await holdTight.waitFor({ state: "detached" });
-  await teamName.waitFor();
+  const mainTasks = page.getByRole("heading", { name: "Main tasks" });
+  await mainTasks.waitFor();
+  await page.getByText("0 of 4 done").waitFor();
+  await page.getByRole("heading", { name: "Side quests" }).waitFor();
+  await page.getByText("0 of 2 done").waitFor();
+  await page.getByText("Ana, Foxes").waitFor();
 
+  const goodBeginnings = page.getByRole("button", { name: "Good beginnings" });
+  const taskTitle = page.getByRole("heading", { name: "Good beginnings" });
+  await goodBeginnings.getByText("20 points").waitFor();
+  await goodBeginnings.click();
+  await taskTitle.waitFor();
+  await page.getByText("Every word begins with a clue").waitFor();
+  await page.goBack();
+  await mainTasks.waitFor();
+
+  await page.getByRole("button", { name: "Make a new friend" }).scrollIntoViewIfNeeded();
+  const listScroll = await getScroll(page);
+  expect(listScroll).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Make a new friend" }).click();
+  await page.getByRole("heading", { name: "Make a new friend" }).waitFor();
+  expect(await getScroll(page)).toBe(0);
+  await page.getByRole("button", { name: "All tasks" }).click();
+  await mainTasks.waitFor();
+  expect(await getScroll(page)).toBe(listScroll);
+
+  await game.answerAsBen("good-beginnings", "smile");
+  await refresh(page);
+  await page.getByText("1 of 4 done").waitFor();
+  await goodBeginnings.getByText("Done").waitFor();
+  expect(await page.getByRole("button", { name: "points" }).allInnerTexts()).toEqual([
+    expect.stringContaining("Find the big letters"),
+    expect.stringContaining("Catch of the day"),
+    expect.stringContaining("Look closer"),
+    expect.stringContaining("Good beginnings"),
+    expect.stringContaining("Spot an iguana"),
+    expect.stringContaining("Make a new friend"),
+  ]);
+
+  await goodBeginnings.click();
+  await taskTitle.waitFor();
   await page.reload();
   await landing.click();
-  await teamName.waitFor();
+  await taskTitle.waitFor();
   expect(await whoAreYou.count()).toBe(0);
+
+  await game.end();
+  await refresh(page);
+  await page.getByRole("heading", { name: "Time’s up!" }).waitFor();
 });
+
+function getScroll(page: Page) {
+  return page.evaluate(() => window.scrollY);
+}
 
 async function refresh(page: Page) {
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
