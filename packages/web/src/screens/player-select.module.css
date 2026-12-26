@@ -1,0 +1,40 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--header);
+}
+
+.header {
+  padding: calc(44px + env(safe-area-inset-top)) calc(var(--gutter) + 4px) 20px;
+}
+
+.label {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.team {
+  composes: title from "../components/shared.module.css";
+  font-size: 46px;
+}
+
+.question {
+  margin: 0 calc(var(--gutter) + 4px) 14px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.players {
+  position: relative;
+  display: grid;
+}
+
+.picture {
+  display: block;
+  flex: 1 0 180px;
+  width: 100%;
+  min-height: 0;
+  margin-top: calc(var(--slant) * -1.4px);
+}

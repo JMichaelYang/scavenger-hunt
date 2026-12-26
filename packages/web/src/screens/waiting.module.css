@@ -1,0 +1,39 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--waiting);
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top)) calc(var(--gutter) + 4px) 30px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.header {
+  padding: 0 calc(var(--gutter) + 4px) 24px;
+}
+
+.title {
+  composes: title from "../components/shared.module.css";
+  margin-bottom: 12px;
+  font-size: 42px;
+}
+
+.help {
+  margin: 0;
+  font-size: 19px;
+}
+
+.picture {
+  display: block;
+  flex: 1 0 220px;
+  width: 100%;
+  min-height: 0;
+  clip-path: polygon(0 0, 100% calc(var(--slant) * 3.4px), 100% 100%, 0 100%);
+}
