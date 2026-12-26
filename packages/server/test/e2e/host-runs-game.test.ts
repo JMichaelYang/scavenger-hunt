@@ -36,6 +36,15 @@ test("a host runs a game from drawing teams to the final standings", async () =>
   const started = await game.start.$post({ param, json: {} });
   expect(await started.json()).toEqual({ ok: true });
 
+  const listedForPlayer = await server.client.api.host.games.$get();
+  expect(listedForPlayer.status).toBe(401);
+  const listed = await host.games.$get();
+  const times = { startsAt: expect.any(Number), endsAt: expect.any(Number) };
+  expect(await listed.json()).toEqual({
+    ok: true,
+    value: [{ id: param.gameId, huntId: "practice", huntName: "Practice Hunt", ...times }],
+  });
+
   const [foxesId = "", owlsId = ""] = teams.map(({ id }) => id);
   const fox = { ...param, teamId: foxesId, playerId: foxPlayers[0]?.id ?? "" };
   const owl = { ...param, teamId: owlsId, playerId: owlPlayers[0]?.id ?? "" };
