@@ -8,6 +8,7 @@ export interface TeamDetailsDto {
   id: string;
   name: string;
   players: PlayerDto[];
+  huntId: string;
   huntName: string;
   startsAt?: number;
   endsAt?: number;
@@ -18,6 +19,7 @@ export function toTeamDetailsDto(hunt: Hunt, game: Game, team: Team): TeamDetail
     id: team.id,
     name: team.name,
     players: team.players.map(toPlayerDto),
+    huntId: hunt.id,
     huntName: hunt.name,
     startsAt: game.startsAt,
     endsAt: getEndsAt(hunt, game),
