@@ -43,7 +43,7 @@ test/
 - `domain/` and `application/` do no I/O and import no packages. Anything external, including the current time and randomness, comes in as an argument or through an interface in `application/repo`.
 - Use cases receive repo interfaces through their constructor and never construct them.
 - Repos accept and return entities. Data models never leave `data/`.
-- Use cases return `application/dto` types, never entities, unlock rules, locked hints or accepted answers.
+- Use cases return `application/dto` types, never entities, locked hints or accepted answers. Only `listHunts`, which is for the host, returns unlock rules.
 - Clients stay thin: call a use case and return its result. Rules belong in `domain/`.
 - Entities never leave the SDK. They can hold things a player must not see, such as answers to unsolved clues.
 - Failures a user can cause, such as a wrong answer, have public types in `application/dto`, so apps can handle each one.
