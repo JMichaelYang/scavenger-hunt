@@ -1,17 +1,49 @@
+import type { ReactNode } from "react";
 import buttonStyles from "./button.module.css";
 import styles from "./file-button.module.css";
-import { CameraIcon } from "./icons";
+import { CameraIcon, PictureIcon, VideoIcon } from "./icons";
 
-export function FileButton({ label, onFiles }: { label: string; onFiles: (files: File[]) => void }) {
+type FileButtonProps = { onFiles: (files: File[]) => void };
+
+export function TakePhotoButton({ onFiles }: FileButtonProps) {
   return (
-    <label className={buttonStyles.outlined}>
+    <FileButton accept="image/*" fromCamera onFiles={onFiles}>
       <CameraIcon />
-      {label}
+      Take photo
+    </FileButton>
+  );
+}
+
+export function TakeVideoButton({ onFiles }: FileButtonProps) {
+  return (
+    <FileButton accept="video/*" fromCamera onFiles={onFiles}>
+      <VideoIcon />
+      Take video
+    </FileButton>
+  );
+}
+
+export function ChooseFilesButton({ onFiles }: FileButtonProps) {
+  return (
+    <FileButton accept="image/*,video/*" onFiles={onFiles}>
+      <PictureIcon />
+      Choose from your phone
+    </FileButton>
+  );
+}
+
+type BaseProps = FileButtonProps & { accept: string; fromCamera?: boolean; children: ReactNode };
+
+function FileButton({ accept, fromCamera = false, onFiles, children }: BaseProps) {
+  return (
+    <label className={`${buttonStyles.outlined} ${styles.button}`}>
+      {children}
       <input
         type="file"
         className={styles.input}
-        accept="image/*,video/*"
-        multiple
+        accept={accept}
+        capture={fromCamera ? "environment" : undefined}
+        multiple={!fromCamera}
         onChange={(event) => {
           const files = Array.from(event.target.files ?? []);
           event.target.value = "";

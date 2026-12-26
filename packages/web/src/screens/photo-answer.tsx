@@ -1,7 +1,7 @@
 import type { SubmissionDto } from "@scavenger-hunt/sdk";
 import { useState } from "react";
 import { Button } from "../components/button";
-import { FileButton } from "../components/file-button";
+import { ChooseFilesButton, TakePhotoButton, TakeVideoButton } from "../components/file-button";
 import { PhotoGrid } from "../components/photo-grid";
 import { PhotoTile } from "../components/photo-tile";
 import type { PhotoStatus } from "../components/photo-tile";
@@ -92,7 +92,11 @@ export function PhotoAnswer({ taskId, teamId, submissions, uploads, getMediaUrl 
           {problem}
         </p>
       ))}
-      <FileButton label={hasPhotos ? "Add another" : "Take or choose a photo or video"} onFiles={choose} />
+      <div className={styles.buttons}>
+        <TakePhotoButton onFiles={choose} />
+        <TakeVideoButton onFiles={choose} />
+        <ChooseFilesButton onFiles={choose} />
+      </div>
     </TaskSection>
   );
 }

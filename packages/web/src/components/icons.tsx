@@ -26,6 +26,24 @@ export function CameraIcon() {
   );
 }
 
+export function VideoIcon() {
+  return (
+    <Icon>
+      <path d="M2 6h13v12H2Z" />
+      <path d="M15 11l7-4v10l-7-4" />
+    </Icon>
+  );
+}
+
+export function PictureIcon() {
+  return (
+    <Icon>
+      <path d="M3 4h18v16H3Z" />
+      <path d="M4 17l5-6l4 4l3-3l4 4" />
+    </Icon>
+  );
+}
+
 export function PencilIcon() {
   return (
     <Icon>
