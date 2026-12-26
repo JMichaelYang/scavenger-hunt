@@ -122,4 +122,16 @@ test("a team plays a game from its link", async () => {
   expect(afterPhoto.value.openQuests.map(({ id }) => id)).toContain("finale");
   expect(afterPhoto.value.submissions.map(({ id }) => id)).toEqual(["riddle-1", "riddle-2", "photo-1"]);
   expect(afterPhoto.value.score).toBe(28);
+
+  const trip = { gameId: "trip" };
+  const [travellers] = await createGame(server, trip.gameId, { ...newGame, huntId: "cancun" });
+  await server.hostClient.api.host.games[":gameId"].start.$post({ param: trip, json: {} });
+  const tripProgress = await player.progress.$get({
+    param: { ...trip, teamId: travellers?.id ?? "", playerId: "ana" },
+  });
+  const onTrip = await tripProgress.json();
+  if (!onTrip.ok) throw new Error(onTrip.reason);
+  const [picture] = onTrip.value.openQuests.flatMap(({ images }) => images);
+  const shown = await fetch(new URL(picture ?? "", server.origin));
+  expect(shown.headers.get("Content-Type")).toContain("image/svg+xml");
 });
