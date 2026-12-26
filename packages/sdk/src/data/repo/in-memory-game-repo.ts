@@ -9,6 +9,10 @@ export class InMemoryGameRepo implements GameRepo {
     return stored === undefined ? undefined : (JSON.parse(stored) as Game);
   }
 
+  async list(): Promise<Game[]> {
+    return [...this.storedGames.values()].reverse().map((stored) => JSON.parse(stored) as Game);
+  }
+
   async save(game: Game): Promise<void> {
     this.storedGames.set(game.id, JSON.stringify(game));
   }

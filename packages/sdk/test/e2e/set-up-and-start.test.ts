@@ -24,15 +24,26 @@ test("the host draws teams, creates the game and starts it, and each team sees o
     expect(draw.flat()).toEqual(expect.arrayContaining(guests));
   }
 
+  expect(getValue(await sdk.listGames())).toEqual([]);
   const teams = [redTeam, blueTeam, greenTeam].map((team, index) => ({ ...team, players: drawn[index] ?? [] }));
   expect(await host.createGame({ huntId: sampleHunt.id, teams })).toEqual(done);
+  const newGame = { id: gameId, huntId: sampleHunt.id, huntName: "Sample Hunt" };
+  expect(getValue(await sdk.listGames())).toEqual([newGame]);
   for (const { id, name, players: teammates } of teams) {
     const link = getValue(await sdk.getTeam({ gameId, teamId: id }));
     expect(link).toEqual({ id, name, players: teammates, huntName: "Sample Hunt" });
     expect(await getOpenQuestIds(sdk.player({ gameId, teamId: id, playerId: teammates[0]?.id ?? "" }))).toEqual([]);
   }
 
+  const secondGame = { ...newGame, id: "a-second-game" };
+  expect(await sdk.host({ gameId: secondGame.id }).createGame({ huntId: sampleHunt.id, teams })).toEqual(done);
+  expect(getValue(await sdk.listGames())).toEqual([secondGame, newGame]);
+
   expect(await host.startGame()).toEqual(done);
+  expect(getValue(await sdk.listGames())).toEqual([
+    secondGame,
+    { ...newGame, startsAt: clock.now(), endsAt: clock.now() + sampleHunt.durationMs },
+  ]);
   for (const { id, players: teammates } of teams) {
     const player = sdk.player({ gameId, teamId: id, playerId: teammates[0]?.id ?? "" });
     expect(await getOpenQuestIds(player)).toEqual([`first-${id}`]);

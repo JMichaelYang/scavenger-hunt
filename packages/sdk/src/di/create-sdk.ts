@@ -17,6 +17,7 @@ import { GetPlayerMediaUrlUseCase } from "../application/usecase/get-player-medi
 import { GetStandingsUseCase } from "../application/usecase/get-standings-usecase";
 import { GetTeamUseCase } from "../application/usecase/get-team-usecase";
 import { GetTeamProgressUseCase } from "../application/usecase/get-team-progress-usecase";
+import { ListGamesUseCase } from "../application/usecase/list-games-usecase";
 import { OpenQuestUseCase } from "../application/usecase/open-quest-usecase";
 import { SetSubmissionStatusUseCase } from "../application/usecase/set-submission-status-usecase";
 import { StartGameUseCase } from "../application/usecase/start-game-usecase";
@@ -55,6 +56,7 @@ export function createSdk(options: {
   const playEventRepo: PlayEventRepo = d1Source ? new D1PlayEventRepo(d1Source) : new InMemoryPlayEventRepo();
   const mediaRepo: MediaRepo = r2Source ? new R2MediaRepo(r2Source) : new UnconfiguredMediaRepo();
 
+  const listGamesUseCase = new ListGamesUseCase(huntRepo, gameRepo);
   const getTeamUseCase = new GetTeamUseCase(huntRepo, gameRepo);
   const getTeamProgressUseCase = new GetTeamProgressUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
   const submitAnswerUseCase = new SubmitAnswerUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
@@ -85,6 +87,7 @@ export function createSdk(options: {
   );
 
   return new Sdk(
+    listGamesUseCase,
     getTeamUseCase,
     getTeamProgressUseCase,
     submitAnswerUseCase,
