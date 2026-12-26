@@ -11,6 +11,8 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/bowlby-one": "^5.3.1",
     "@scavenger-hunt/sdk": "workspace:*"
   },
   "devDependencies": {
