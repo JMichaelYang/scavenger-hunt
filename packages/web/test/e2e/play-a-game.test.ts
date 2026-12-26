@@ -106,10 +106,27 @@ test("a team plays a game on a phone", async () => {
   await taskTitle.waitFor();
   expect(await whoAreYou.count()).toBe(0);
 
+  await game.sendPhotoAsBen("spot-an-iguana");
+  await game.answerAsRival("good-beginnings", "smile");
   await game.end();
   await refresh(page);
   await page.getByRole("heading", { name: "Time’s up!" }).waitFor();
+  await page.getByText("Foxes finished first.").waitFor();
+  await page.getByText("1Foxes25", { exact: true }).waitFor();
+  await page.getByText("2Iguanas20", { exact: true }).waitFor();
+
+  const photo = page.getByRole("button", { name: "Open photo full screen" });
+  await photo.click();
+  const fullScreen = page.getByRole("dialog", { name: "Picture" });
+  await expect.poll(() => fullScreen.locator("img").evaluate(isShown)).toBe(true);
+  await fullScreen.getByRole("button", { name: "Tap to close" }).click();
+  await fullScreen.waitFor({ state: "detached" });
+  expect(await photo.locator("img").evaluate(isShown)).toBe(true);
 });
+
+function isShown(image: Element) {
+  return image instanceof HTMLImageElement && image.naturalWidth > 0;
+}
 
 function getScroll(page: Page) {
   return page.evaluate(() => window.scrollY);

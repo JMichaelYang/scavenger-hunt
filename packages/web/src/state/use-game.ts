@@ -2,7 +2,7 @@ import type { TeamDetailsDto, TeamProgressDto } from "@scavenger-hunt/sdk";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getTeam } from "../api/get-team";
 import * as api from "../api/player";
-import type { AnswerInput, HintInput, PlayerIds } from "../api/player";
+import type { AnswerInput, HintInput, MediaIds, PlayerIds } from "../api/player";
 import { describeFailure, REFUSALS } from "./messages";
 import { useStage } from "./use-clock";
 import { usePlayerId } from "./use-player-id";
@@ -13,6 +13,8 @@ export interface Problem {
   message: string;
   canRetry: boolean;
 }
+
+export type Game = ReturnType<typeof useGame>;
 
 export function useGame(gameId: string, teamId: string) {
   const [playerId, choosePlayer] = usePlayerId(gameId, teamId);
@@ -80,6 +82,7 @@ export function useGame(gameId: string, teamId: string) {
       buyHint: (input: HintInput) => act((ids) => api.buyHint(ids, input)),
       getStandings: () => asPlayer(api.getStandings),
       getGallery: () => asPlayer(api.getGallery),
+      getMediaUrl: (media: MediaIds) => asPlayer((ids) => api.getMediaUrl({ ...ids, ...media })),
     };
   }, [gameId, teamId, playerId, refresh]);
 

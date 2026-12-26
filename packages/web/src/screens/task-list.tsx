@@ -30,7 +30,9 @@ export function TaskList({ progress, endsAt, playerName, teamName, onSwitchPlaye
       {groups.length === 0 && <p className={styles.empty}>Your first tasks are on their way.</p>}
       {groups.map(({ label, tasks, doneCount }) => (
         <section key={label}>
-          <GroupHeading label={label} done={doneCount} total={tasks.length} />
+          <GroupHeading label={label}>
+            {doneCount} of {tasks.length} done
+          </GroupHeading>
           {tasks.map(({ id, title, type, answerType, points, done }) => (
             <TaskRow
               key={id}
