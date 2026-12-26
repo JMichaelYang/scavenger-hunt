@@ -9,6 +9,7 @@ import type { RandomRepo } from "../application/repo/random-repo";
 import { BuyHintUseCase } from "../application/usecase/buy-hint-usecase";
 import { ChangeGameEndUseCase } from "../application/usecase/change-game-end-usecase";
 import { CreateGameUseCase } from "../application/usecase/create-game-usecase";
+import { DeleteGameUseCase } from "../application/usecase/delete-game-usecase";
 import { DrawTeamsUseCase } from "../application/usecase/draw-teams-usecase";
 import { GetGalleryUseCase } from "../application/usecase/get-gallery-usecase";
 import { GetGameOverviewUseCase } from "../application/usecase/get-game-overview-usecase";
@@ -75,6 +76,7 @@ export function createSdk(options: {
   const createGameUseCase = new CreateGameUseCase(huntRepo, gameRepo);
   const startGameUseCase = new StartGameUseCase(gameRepo, clockRepo);
   const changeGameEndUseCase = new ChangeGameEndUseCase(gameRepo, clockRepo);
+  const deleteGameUseCase = new DeleteGameUseCase(huntRepo, gameRepo, playEventRepo, mediaRepo, clockRepo);
   const openQuestUseCase = new OpenQuestUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
   const setSubmissionStatusUseCase = new SetSubmissionStatusUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
   const getGameOverviewUseCase = new GetGameOverviewUseCase(huntRepo, gameRepo, playEventRepo, clockRepo);
@@ -100,6 +102,7 @@ export function createSdk(options: {
     createGameUseCase,
     startGameUseCase,
     changeGameEndUseCase,
+    deleteGameUseCase,
     openQuestUseCase,
     setSubmissionStatusUseCase,
     getGameOverviewUseCase,

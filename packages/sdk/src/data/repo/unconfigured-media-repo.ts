@@ -8,6 +8,8 @@ export class UnconfiguredMediaRepo implements MediaRepo {
   async createViewUrl(): Promise<string> {
     throw createSetupError();
   }
+
+  async deleteAll(): Promise<void> {}
 }
 
 function createSetupError(): Error {

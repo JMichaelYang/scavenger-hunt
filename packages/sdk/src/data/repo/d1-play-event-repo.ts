@@ -25,6 +25,17 @@ export class D1PlayEventRepo implements PlayEventRepo {
     ]);
     return toPlayEvents(eventRows, mediaRows);
   }
+
+  async deleteAll(gameId: string): Promise<void> {
+    const values = [gameId];
+    await this.source.writeBatch([
+      {
+        sql: "DELETE FROM event_media WHERE event_id IN (SELECT id FROM play_events WHERE game_id = ?)",
+        values,
+      },
+      { sql: "DELETE FROM play_events WHERE game_id = ?", values },
+    ]);
+  }
 }
 
 function insertMediaOfNewEvent(row: EventMediaRow): SqlStatement {

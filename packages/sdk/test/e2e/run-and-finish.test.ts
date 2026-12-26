@@ -2,8 +2,9 @@ import { expect, test } from "vitest";
 import type { AnswerDto, HostClient, TeamOverviewDto } from "../../src/index";
 import { openFile, photoFile, uploadFile } from "./support/files";
 import { getOpenQuestIds, getValue } from "./support/results";
-import { blueTeam, greenTeam, players, redTeam, setUpGame } from "./support/sample-game";
+import { blueTeam, gameId, greenTeam, players, redTeam, setUpGame } from "./support/sample-game";
 import { MINUTE_MS, sampleHunt } from "./support/sample-hunt";
+import { failNextFileDeletion } from "./support/storage";
 
 const done = { ok: true, value: undefined };
 const accepted = { ok: true, value: { status: "accepted" } };
@@ -152,9 +153,22 @@ test("the game runs over, ends in a tie, and a late disqualification changes the
   const bella = sdk.player(players.bella);
   const gina = sdk.player(players.gina);
   const redPhoto = { teamId: "red", mediaId: "photo" };
+  const unsent = "ruby's unsent photo (1).jpg";
   const originalEnd = clock.now() + sampleHunt.durationMs;
 
+  const nextGame = { gameId: `${gameId}-2` };
+  const nextHost = sdk.host(nextGame);
+  const nextRuby = sdk.player({ ...players.ruby, ...nextGame });
+  expect(await nextHost.createGame({ huntId: sampleHunt.id, teams: [redTeam] })).toEqual(done);
+  expect(await nextHost.startGame()).toEqual(done);
+  expect(await uploadFile(nextRuby, "photo", photoFile)).toBe(200);
+  expect(await nextRuby.submitAnswer({ requestId: "next-ruby", questId: "first-red", answer: photo })).toEqual(
+    accepted,
+  );
+
   expect(await uploadFile(ruby, "photo", photoFile)).toBe(200);
+  expect(await uploadFile(ruby, unsent, photoFile)).toBe(200);
+  expect(await uploadFile(bella, "photo", photoFile)).toBe(200);
   expect(await ruby.submitAnswer({ requestId: "ruby-1", questId: "first-red", answer: photo })).toEqual(accepted);
   expect(await ruby.submitAnswer({ requestId: "ruby-2", questId: "first-blue", answer: photo })).toEqual(accepted);
   expect(await bella.submitAnswer({ requestId: "bella-1", questId: "first-blue", answer: photo })).toEqual(accepted);
@@ -173,6 +187,7 @@ test("the game runs over, ends in a tie, and a late disqualification changes the
   expect(await gina.getGallery()).toEqual({ ok: false, reason: "gameNotOver" });
 
   clock.advance(MINUTE_MS);
+  expect(await host.deleteGame()).toEqual({ ok: false, reason: "gameRunning" });
   expect(await host.changeGameEnd()).toEqual(done);
   const tied = [
     { place: 1, teamId: "red", teamName: "Red Team", score: 30 },
@@ -216,4 +231,33 @@ test("the game runs over, ends in a tie, and a late disqualification changes the
       { place: 3, teamId: "green", teamName: "Green Team", score: 0 },
     ]);
   }
+
+  const { url: oldPhotoUrl } = getValue(await host.getMediaUrl(redPhoto));
+  failNextFileDeletion();
+  await expect(host.deleteGame()).rejects.toThrow("File storage");
+  expect((await getTeamOverview(host, "blue")).progress.score).toBe(30);
+  expect(await host.deleteGame()).toEqual(done);
+  const gameNotFound = { ok: false, reason: "gameNotFound" };
+  expect(await sdk.getTeam({ gameId, teamId: "red" })).toEqual(gameNotFound);
+  expect(await host.getGameOverview()).toEqual(gameNotFound);
+  expect(await host.deleteGame()).toEqual(gameNotFound);
+  await expect(openFile(oldPhotoUrl)).rejects.toThrow("404");
+
+  expect(await host.createGame({ huntId: sampleHunt.id, teams: [blueTeam] })).toEqual(done);
+  expect(await host.deleteGame()).toEqual(done);
+  expect(await host.createGame({ huntId: sampleHunt.id, teams: [redTeam] })).toEqual(done);
+  expect(await host.startGame()).toEqual(done);
+  expect(getValue(await host.getGameOverview()).teams).toMatchObject([
+    { name: "Red Team", progress: { score: 0, submissions: [] } },
+  ]);
+  const unsentPhoto: AnswerDto = { type: "media", media: [{ id: unsent, kind: "photo" }] };
+  expect(await ruby.submitAnswer({ requestId: "ruby-1", questId: "first-red", answer: unsentPhoto })).toEqual(
+    accepted,
+  );
+  const { url: unsentUrl } = getValue(await host.getMediaUrl({ teamId: "red", mediaId: unsent }));
+  await expect(openFile(unsentUrl)).rejects.toThrow("404");
+
+  expect((await getTeamOverview(nextHost, "red")).progress.score).toBe(10);
+  const { url: nextPhotoUrl } = getValue(await nextHost.getMediaUrl(redPhoto));
+  expect(await openFile(nextPhotoUrl)).toEqual(photoFile);
 });

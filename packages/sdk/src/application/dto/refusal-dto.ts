@@ -42,6 +42,8 @@ export type StartGameRefusalDto = "gameNotFound" | "alreadyStarted" | "startInPa
 
 export type ChangeGameEndRefusalDto = "gameNotFound" | "notStarted" | "endInPast";
 
+export type DeleteGameRefusalDto = "gameNotFound" | "gameRunning";
+
 export type OpenQuestRefusalDto =
   | "gameNotFound"
   | "teamNotFound"

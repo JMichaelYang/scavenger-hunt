@@ -2,7 +2,7 @@ import type { Game } from "../../domain/entity/game";
 import type { GameRepo } from "../../application/repo/game-repo";
 import { fromGameRows, toGameRows } from "../model/game-model";
 import type { GameRow, PlayerRow, TeamRow, TeamUnlockQuestRow, TeamUnlockRow } from "../model/game-model";
-import type { D1Source } from "../source/d1-source";
+import type { D1Source, SqlStatement } from "../source/d1-source";
 
 export class D1GameRepo implements GameRepo {
   private readonly source: D1Source;
@@ -63,10 +63,7 @@ export class D1GameRepo implements GameRepo {
             hunt_id = excluded.hunt_id, starts_at = excluded.starts_at, ends_at = excluded.ends_at`,
         values: [rows.game.id, rows.game.hunt_id, rows.game.starts_at, rows.game.ends_at],
       },
-      { sql: "DELETE FROM teams WHERE game_id = ?", values: [game.id] },
-      { sql: "DELETE FROM players WHERE game_id = ?", values: [game.id] },
-      { sql: "DELETE FROM team_unlocks WHERE game_id = ?", values: [game.id] },
-      { sql: "DELETE FROM team_unlock_quests WHERE game_id = ?", values: [game.id] },
+      ...deleteTeams(game.id),
       ...rows.teams.map((team) => ({
         sql: "INSERT INTO teams (game_id, id, position, name) VALUES (?, ?, ?, ?)",
         values: [team.game_id, team.id, team.position, team.name],
@@ -87,4 +84,18 @@ export class D1GameRepo implements GameRepo {
       })),
     ]);
   }
+
+  async delete(gameId: string): Promise<void> {
+    await this.source.writeBatch([
+      ...deleteTeams(gameId),
+      { sql: "DELETE FROM games WHERE id = ?", values: [gameId] },
+    ]);
+  }
+}
+
+function deleteTeams(gameId: string): SqlStatement[] {
+  return ["teams", "players", "team_unlocks", "team_unlock_quests"].map((table) => ({
+    sql: `DELETE FROM ${table} WHERE game_id = ?`,
+    values: [gameId],
+  }));
 }

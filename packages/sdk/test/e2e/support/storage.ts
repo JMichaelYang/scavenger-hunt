@@ -38,3 +38,7 @@ if (inject("storage") === "d1") {
 export function createTestSdk(options: Omit<SdkOptions, "database">): Sdk {
   return createSdk({ ...storage, ...options });
 }
+
+export function failNextFileDeletion(): void {
+  localFiles?.failNextDelete();
+}
