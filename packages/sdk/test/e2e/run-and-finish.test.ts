@@ -22,6 +22,20 @@ test("the host watches both teams and corrects submissions without closing the q
   const rory = sdk.player(players.rory);
   const bella = sdk.player(players.bella);
 
+  const { huntName, quests } = getValue(await host.getGameOverview());
+  expect(huntName).toBe(sampleHunt.name);
+  expect(quests).toEqual(
+    sampleHunt.quests.map(({ id, type, title, description, images, points, answer }) => ({
+      id,
+      type,
+      title,
+      description,
+      images,
+      points,
+      answerType: answer.type,
+    })),
+  );
+
   expect(await ruby.submitAnswer({ requestId: "ruby-photo", questId: "first-red", answer: photo })).toEqual(accepted);
   expect(await bella.submitAnswer({ requestId: "bella-photo", questId: "first-blue", answer: photo })).toEqual(
     accepted,

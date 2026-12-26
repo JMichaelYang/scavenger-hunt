@@ -1,5 +1,5 @@
 export type { AnswerDto, MediaDto } from "../application/dto/answer-dto";
-export type { GameOverviewDto, TeamOverviewDto } from "../application/dto/game-overview-dto";
+export type { GameOverviewDto, QuestOverviewDto, TeamOverviewDto } from "../application/dto/game-overview-dto";
 export type { GameSummaryDto } from "../application/dto/game-summary-dto";
 export type { HintDto } from "../application/dto/hint-dto";
 export type {
