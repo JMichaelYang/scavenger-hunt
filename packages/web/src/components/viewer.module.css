@@ -1,0 +1,34 @@
+.viewer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  overscroll-behavior: contain;
+}
+
+.viewer[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 72px;
+}
+
+.media {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.close {
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+
+.close:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: -8px;
+}

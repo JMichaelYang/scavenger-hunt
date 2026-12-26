@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getTeam } from "./api/get-team";
+import { ThemeProvider } from "./theme/theme-provider";
 
 type TeamResult = Awaited<ReturnType<typeof getTeam>>;
 
@@ -45,7 +46,11 @@ export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string 
   }
   if (!result) return <p role="status">Loading…</p>;
   if (!result.ok) return <p role="alert">{REFUSALS[result.reason]}</p>;
-  return <h1>{result.value.name}</h1>;
+  return (
+    <ThemeProvider huntId={result.value.huntId}>
+      <h1>{result.value.name}</h1>
+    </ThemeProvider>
+  );
 }
 
 function describe(error: unknown) {
