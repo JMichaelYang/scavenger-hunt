@@ -17,6 +17,13 @@ import { toSubmissionDto } from "../../dto/submission-dto";
 import type { SubmissionDto, SubmissionStatusDto } from "../../dto/submission-dto";
 import type { TeamProgressDto } from "../../dto/team-progress-dto";
 
+interface CountedEvents {
+  submitted: SubmittedEvent[];
+  purchases: HintBoughtEvent[];
+  manualOpenings: QuestOpenedEvent[];
+  statusChanges: StatusChangedEvent[];
+}
+
 export function calculateTeamProgress(
   hunt: Hunt,
   game: Game,
@@ -27,15 +34,7 @@ export function calculateTeamProgress(
   const { startsAt } = game;
   if (startsAt === undefined) return { openQuests: [], submissions: [], score: 0 };
 
-  const teamEvents = events
-    .filter((event) => event.gameId === game.id && event.teamId === team.id)
-    .sort((a, b) => a.at - b.at);
-  const inPlay = teamEvents.filter((event) => isRunning(hunt, game, event.at));
-  const submitted = inPlay.filter((event) => event.type === "submitted");
-  const purchases = inPlay.filter((event) => event.type === "hintBought");
-  const manualOpenings = inPlay.filter((event) => event.type === "questOpened");
-  const statusChanges = teamEvents.filter((event) => event.type === "statusChanged");
-
+  const { submitted, purchases, manualOpenings, statusChanges } = getCountedEvents(hunt, game, team, events);
   const submissions = getSubmissions(hunt, submitted, statusChanges);
   const passedAt = getPassedAt(hunt, submitted, statusChanges);
   const asOf = Math.min(now, getEndsAt(hunt, game) ?? now);
@@ -43,6 +42,19 @@ export function calculateTeamProgress(
     openQuests: getOpenQuests(hunt, team, startsAt, passedAt, manualOpenings, purchases, asOf),
     submissions,
     score: getScore(hunt, submissions, purchases),
+  };
+}
+
+export function getCountedEvents(hunt: Hunt, game: Game, team: Team, events: PlayEvent[]): CountedEvents {
+  const teamEvents = events
+    .filter((event) => event.gameId === game.id && event.teamId === team.id)
+    .sort((a, b) => a.at - b.at);
+  const inPlay = teamEvents.filter((event) => isRunning(hunt, game, event.at));
+  return {
+    submitted: inPlay.filter((event) => event.type === "submitted"),
+    purchases: inPlay.filter((event) => event.type === "hintBought"),
+    manualOpenings: inPlay.filter((event) => event.type === "questOpened"),
+    statusChanges: teamEvents.filter((event) => event.type === "statusChanged"),
   };
 }
 
@@ -159,6 +171,6 @@ function getHints(
   return { openHints };
 }
 
-function findPurchase(purchases: HintBoughtEvent[], quest: Quest, hint: Hint): HintBoughtEvent | undefined {
+export function findPurchase(purchases: HintBoughtEvent[], quest: Quest, hint: Hint): HintBoughtEvent | undefined {
   return purchases.find((event) => event.questId === quest.id && event.hintId === hint.id);
 }

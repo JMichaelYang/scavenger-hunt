@@ -4,6 +4,7 @@ import type { Hunt, Quest } from "../../domain/entity/hunt";
 import type { AnswerDto } from "./answer-dto";
 import { toPlayerDto } from "./player-dto";
 import type { PlayerDto } from "./player-dto";
+import type { TeamEventDto } from "./team-event-dto";
 import type { TeamProgressDto } from "./team-progress-dto";
 
 export interface GameOverviewDto {
@@ -31,6 +32,7 @@ export interface TeamOverviewDto {
   name: string;
   players: PlayerDto[];
   progress: TeamProgressDto;
+  feed: TeamEventDto[];
 }
 
 export function toGameOverviewDto(hunt: Hunt, game: Game, teams: TeamOverviewDto[]): GameOverviewDto {
@@ -57,6 +59,6 @@ function toQuestOverviewDto(quest: Quest): QuestOverviewDto {
   };
 }
 
-export function toTeamOverviewDto(team: Team, progress: TeamProgressDto): TeamOverviewDto {
-  return { id: team.id, name: team.name, players: team.players.map(toPlayerDto), progress };
+export function toTeamOverviewDto(team: Team, progress: TeamProgressDto, feed: TeamEventDto[]): TeamOverviewDto {
+  return { id: team.id, name: team.name, players: team.players.map(toPlayerDto), progress, feed };
 }
