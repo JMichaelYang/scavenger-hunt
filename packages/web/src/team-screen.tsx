@@ -25,12 +25,14 @@ import { useHuntTheme, useTheme } from "./theme/use-theme";
 export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string }) {
   const game = useGame(gameId, teamId);
   const uploads = useUploads(game);
-  const { team, problem, refresh } = game;
+  const { team, player, problem, refresh } = game;
   const themeReady = useHuntTheme(team?.huntId);
   const { pictures } = useTheme();
-  const pictureReady = usePictureReady(themeReady ? pictures.landing : undefined);
   const [started, setStarted] = useState(false);
+  const pictureReady = usePictureReady(themeReady && !started ? pictures.landing : undefined);
   const [afterFade, setAfterFade] = useState<() => void>();
+
+  if (player && !started) setStarted(true);
 
   function fadeTo(change: () => void) {
     setAfterFade(() => change);
@@ -44,7 +46,7 @@ export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string 
 
   const message = problem && <ProblemMessage problem={problem} tryAgain={refresh} />;
 
-  if (!team || !pictureReady) {
+  if (!team || !themeReady || !(started || pictureReady)) {
     return message ? <Notice>{message}</Notice> : <Loading />;
   }
   return (
