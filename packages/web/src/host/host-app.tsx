@@ -68,6 +68,7 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
             list.forgetGame(page.gameId);
             goBack();
           }}
+          onOpenTeam={(teamId) => open({ name: "team", gameId: page.gameId, teamId })}
         />
       );
     case "team":

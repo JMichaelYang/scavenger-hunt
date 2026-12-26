@@ -48,6 +48,7 @@ export function useHostGame(hostKey: string, forgetKey: () => void, gameId: stri
 
     return {
       startGame: (startsAt?: number) => act(() => api.startGame(hostKey, gameId, startsAt)),
+      changeEnd: (endsAt?: number) => act(() => api.changeEnd(hostKey, gameId, endsAt)),
       deleteGame: () => act(() => api.deleteGame(hostKey, gameId), true),
     };
   }, [hostKey, gameId, refresh]);

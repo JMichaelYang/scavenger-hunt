@@ -1,0 +1,68 @@
+.row {
+  composes: strip from "../../components/shared.module.css";
+  display: block;
+  padding: 20px var(--gutter) 22px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.name {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.score {
+  composes: number from "../../components/shared.module.css";
+  font-size: 30px;
+}
+
+.summary {
+  composes: hidden from "../../components/shared.module.css";
+}
+
+.blocks {
+  display: flex;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.block {
+  flex: 1;
+  height: 14px;
+  border: 2px solid var(--ink);
+}
+
+.done {
+  composes: block;
+}
+
+.open {
+  composes: block;
+  background: var(--paper);
+}
+
+.closed {
+  composes: block;
+  border-color: color-mix(in srgb, var(--ink) 25%, var(--paper));
+  background: color-mix(in srgb, var(--ink) 10%, var(--paper));
+}
+
+.note {
+  display: block;
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.warning {
+  composes: note;
+  color: var(--wrong);
+}
