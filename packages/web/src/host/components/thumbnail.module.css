@@ -1,0 +1,8 @@
+.thumbnail {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+}

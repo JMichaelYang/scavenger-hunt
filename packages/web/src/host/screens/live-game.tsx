@@ -7,17 +7,19 @@ import { HostHud } from "../components/host-hud";
 import { HostScreen } from "../components/host-screen";
 import { TeamRow } from "../components/team-row";
 import type { HostGame } from "../state/use-host-game";
+import type { SeenEvents } from "../state/use-seen-events";
 import styles from "./live-game.module.css";
 
 type LiveGameProps = {
   game: HostGame;
   overview: GameOverviewDto;
+  seenEvents: SeenEvents;
   onBack: () => void;
   onDeleted: () => void;
   onOpenTeam: (teamId: string) => void;
 };
 
-export function LiveGame({ game, overview, onBack, onDeleted, onOpenTeam }: LiveGameProps) {
+export function LiveGame({ game, overview, seenEvents, onBack, onDeleted, onOpenTeam }: LiveGameProps) {
   const now = useNow();
   const { endsAt = now } = overview;
   const { stage, changeEnd, deleteGame } = game;
@@ -27,7 +29,14 @@ export function LiveGame({ game, overview, onBack, onDeleted, onOpenTeam }: Live
     <HostScreen>
       <HostHud gameId={overview.id} endsAt={endsAt} now={now} onBack={onBack} />
       {teams.map((team) => (
-        <TeamRow key={team.id} team={team} overview={overview} now={now} onClick={() => onOpenTeam(team.id)} />
+        <TeamRow
+          key={team.id}
+          team={team}
+          overview={overview}
+          newCount={seenEvents.split(team).fresh.length}
+          now={now}
+          onClick={() => onOpenTeam(team.id)}
+        />
       ))}
       {stage === "over" ? (
         <div key="over" className={styles.actions}>

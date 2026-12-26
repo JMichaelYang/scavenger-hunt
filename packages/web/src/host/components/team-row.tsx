@@ -10,9 +10,15 @@ const QUIET_MINUTES = 25;
 
 type BlockState = "done" | "open" | "closed";
 
-type TeamRowProps = { team: TeamOverviewDto; overview: GameOverviewDto; now: number; onClick: () => void };
+type TeamRowProps = {
+  team: TeamOverviewDto;
+  overview: GameOverviewDto;
+  newCount: number;
+  now: number;
+  onClick: () => void;
+};
 
-export function TeamRow({ team, overview, now, onClick }: TeamRowProps) {
+export function TeamRow({ team, overview, newCount, now, onClick }: TeamRowProps) {
   const latest = team.feed[0];
   const warning = getStage(overview, now) === "running" ? describeQuiet(team, overview, now) : undefined;
   const blocks = overview.quests.map((quest) => ({ quest, state: getBlockState(team, quest.id) }));
@@ -21,7 +27,9 @@ export function TeamRow({ team, overview, now, onClick }: TeamRowProps) {
   return (
     <button type="button" className={styles.row} onClick={onClick}>
       <span className={styles.top}>
-        <span className={styles.name}>{team.name}</span>
+        <span className={styles.name}>
+          {team.name} {newCount > 0 && <span className={styles.badge}>{newCount} new</span>}
+        </span>
         <span className={styles.score}>{team.progress.score}</span>
       </span>
       <span className={styles.summary}>

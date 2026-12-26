@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LinkButton } from "./link-button";
+import { MediaPreview } from "./media-preview";
 import styles from "./photo-tile.module.css";
 import { Viewer } from "./viewer";
 import type { MediaKind } from "./viewer";
@@ -19,41 +20,10 @@ export type PhotoStatus =
 
 export function PhotoTile({ kind, src, broken = false, status, onError }: PhotoTileProps) {
   const [open, setOpen] = useState(false);
-  const [shownSrc, setShownSrc] = useState<string>();
-  const loading = !broken && (src === undefined || (kind === "photo" && shownSrc !== src));
 
   return (
     <div className={styles.tile}>
-      {loading && <div className={styles.loading} />}
-      {broken && <p className={styles.broken}>This {kind} can’t be shown</p>}
-      {src !== undefined && !broken && (
-        <button
-          type="button"
-          className={styles.open}
-          aria-label={`Open ${kind} full screen`}
-          onClick={() => setOpen(true)}
-        >
-          {kind === "video" ? (
-            <video
-              className={styles.media}
-              src={`${src}#t=0.001`}
-              preload="metadata"
-              muted
-              playsInline
-              onError={onError}
-            />
-          ) : (
-            <img
-              className={styles.media}
-              src={src}
-              alt=""
-              decoding="async"
-              onLoad={() => setShownSrc(src)}
-              onError={onError}
-            />
-          )}
-        </button>
-      )}
+      <MediaPreview kind={kind} src={src} broken={broken} onOpen={() => setOpen(true)} onError={onError} />
       {status && (
         <div className={styles.caption}>
           <Caption status={status} />

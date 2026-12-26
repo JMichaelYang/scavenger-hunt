@@ -1,8 +1,9 @@
-import type { GameOverviewDto } from "@scavenger-hunt/sdk";
+import type { GameOverviewDto, HostStatusDto } from "@scavenger-hunt/sdk";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { describeFailure } from "../../state/messages";
 import { useStage } from "../../state/use-clock";
 import type { Problem } from "../../state/use-game";
+import type { GetMediaUrl } from "../../state/use-media-url";
 import { useRefresh } from "../../state/use-refresh";
 import * as api from "../api/game";
 import { isKeyRefused } from "../api/host-client";
@@ -10,11 +11,14 @@ import { HOST_REFUSALS } from "./host-messages";
 
 export type HostGame = ReturnType<typeof useHostGame>;
 
+type StatusChange = { submissionId: string; status: HostStatusDto };
+
 export function useHostGame(hostKey: string, forgetKey: () => void, gameId: string) {
   const [overview, setOverview] = useState<GameOverviewDto>();
   const [problem, setProblem] = useState<Problem>();
   const lastStarted = useRef(0);
   const lastLoaded = useRef(0);
+  const unsettled = useRef(new Map<string, api.StatusInput>());
   const stage = useStage(overview);
 
   const refresh = useCallback(async () => {
@@ -46,7 +50,22 @@ export function useHostGame(hostKey: string, forgetKey: () => void, gameId: stri
       }
     }
 
+    async function setSubmissionStatus({ submissionId, status }: StatusChange) {
+      const last = unsettled.current.get(submissionId);
+      const input = last?.status === status ? last : { requestId: crypto.randomUUID(), submissionId, status };
+      unsettled.current.set(submissionId, input);
+      return act(async () => {
+        const result = await api.setSubmissionStatus(hostKey, gameId, input);
+        unsettled.current.delete(submissionId);
+        return result;
+      });
+    }
+
+    const getMediaUrl: GetMediaUrl = (media) => api.getMediaUrl(hostKey, gameId, media);
+
     return {
+      setSubmissionStatus,
+      getMediaUrl,
       startGame: (startsAt?: number) => act(() => api.startGame(hostKey, gameId, startsAt)),
       changeEnd: (endsAt?: number) => act(() => api.changeEnd(hostKey, gameId, endsAt)),
       deleteGame: () => act(() => api.deleteGame(hostKey, gameId), true),

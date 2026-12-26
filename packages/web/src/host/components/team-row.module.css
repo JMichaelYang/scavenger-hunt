@@ -19,6 +19,16 @@
   line-height: 1.15;
 }
 
+.badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 6px 8px;
+  background: var(--header);
+  font-size: 15px;
+  line-height: 1;
+  vertical-align: 2px;
+}
+
 .score {
   composes: number from "../../components/shared.module.css";
   font-size: 30px;
