@@ -148,7 +148,7 @@ test("a team plays a game on a phone", async () => {
   const letters = page.getByRole("button", { name: "Find the big letters" });
   await letters.click();
   const reconnect = await dropFirstUpload(page);
-  await page.getByLabel("Take or choose a photo or video").setInputFiles([
+  await page.getByLabel("Choose from your phone").setInputFiles([
     { name: "whole-team.png", mimeType: "image/png", buffer: PIXEL },
     { name: "sign.png", mimeType: "image/png", buffer: PIXEL },
     { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("Bring water") },
@@ -168,7 +168,8 @@ test("a team plays a game on a phone", async () => {
 
   const photos = page.getByRole("button", { name: "Open photo full screen" });
   await letters.click();
-  await page.getByText("Add another").waitFor();
+  expect(await page.getByLabel("Take photo").getAttribute("capture")).toBe("environment");
+  expect(await page.getByLabel("Take video").getAttribute("capture")).toBe("environment");
   await expect.poll(() => countShown(photos)).toBe(2);
 
   await game.sendPhotoAsBen("spot-an-iguana");
