@@ -3,11 +3,19 @@
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
+  width: 100%;
   min-height: 72px;
   margin-top: 5px;
   padding: 14px var(--gutter);
+  border: 0;
   background: var(--done);
   color: var(--paper);
+  text-align: left;
+}
+
+button.row:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: -7px;
 }
 
 .open {
