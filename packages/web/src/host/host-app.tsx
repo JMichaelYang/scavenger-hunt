@@ -1,9 +1,14 @@
+import { useEffect } from "react";
+import { Loading } from "../components/loading";
 import { ComingSoon } from "./screens/coming-soon";
 import { Games } from "./screens/games";
 import { HostsOnly } from "./screens/hosts-only";
+import { NewGame } from "./screens/new-game";
+import { hasDrawnTeams, useDraftGame } from "./state/use-draft-game";
 import { useGames } from "./state/use-games";
 import { useHostKey } from "./state/use-host-key";
 import { useHostPage } from "./state/use-host-page";
+import { useHunts } from "./state/use-hunts";
 
 export function HostApp() {
   const [hostKey, forgetKey] = useHostKey();
@@ -15,15 +20,39 @@ export function HostApp() {
 function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () => void }) {
   const { page, open, goBack } = useHostPage();
   const list = useGames(hostKey, forgetKey);
+  const huntList = useHunts(hostKey, forgetKey);
+  const draftGame = useDraftGame();
 
   switch (page.name) {
     case "games":
       return <Games list={list} onOpen={open} />;
     case "newGame":
-      return <ComingSoon title="New game" backLabel="Games" onBack={goBack} />;
+      return (
+        <NewGame
+          hostKey={hostKey}
+          forgetKey={forgetKey}
+          huntList={huntList}
+          games={list.games}
+          draftGame={draftGame}
+          onDrawn={() => open({ name: "newTeams" })}
+          onBack={goBack}
+        />
+      );
+    case "newTeams":
+      if (!hasDrawnTeams(draftGame.draft)) return <Leave goBack={goBack} />;
+      return <ComingSoon title="The teams" backLabel="New game" onBack={goBack} />;
     case "game":
       return <ComingSoon title={page.gameId} backLabel="Games" onBack={goBack} />;
     case "team":
       return <ComingSoon title="Team" backLabel="All teams" onBack={goBack} />;
   }
+}
+
+function Leave({ goBack }: { goBack: () => void }) {
+  useEffect(() => {
+    const timer = setTimeout(goBack);
+    return () => clearTimeout(timer);
+  }, [goBack]);
+
+  return <Loading />;
 }

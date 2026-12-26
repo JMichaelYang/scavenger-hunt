@@ -1,0 +1,38 @@
+.form {
+  display: grid;
+  gap: 24px;
+  padding: 18px var(--gutter) 28px;
+}
+
+.add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.add > button {
+  min-height: 56px;
+  border-color: var(--paper);
+}
+
+.add > button:focus-visible {
+  outline-color: var(--waiting);
+  outline-offset: 2px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.draw {
+  display: grid;
+  gap: 14px;
+}
+
+.draw > p {
+  margin: 0;
+}

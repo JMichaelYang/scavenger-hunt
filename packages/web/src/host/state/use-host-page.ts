@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 export type HostPage =
   | { name: "games" }
   | { name: "newGame" }
+  | { name: "newTeams" }
   | { name: "game"; gameId: string }
   | { name: "team"; gameId: string; teamId: string };
 
@@ -55,7 +56,7 @@ export function useHostPage() {
 
 function readPage(): HostPage {
   const [, , section, ...ids] = location.pathname.split("/");
-  if (section === "new") return { name: "newGame" };
+  if (section === "new") return { name: ids[0] === "teams" ? "newTeams" : "newGame" };
   if (section !== "games") return { name: "games" };
 
   const [gameId, teamId] = ids.map(decodeId);
@@ -69,6 +70,8 @@ function toPath(page: HostPage): string {
       return "/host";
     case "newGame":
       return "/host/new";
+    case "newTeams":
+      return "/host/new/teams";
     case "game":
       return `/host/games/${encodeURIComponent(page.gameId)}`;
     case "team":
@@ -77,6 +80,7 @@ function toPath(page: HostPage): string {
 }
 
 function getPageAbove(page: HostPage): HostPage {
+  if (page.name === "newTeams") return { name: "newGame" };
   return page.name === "team" ? { name: "game", gameId: page.gameId } : { name: "games" };
 }
 
