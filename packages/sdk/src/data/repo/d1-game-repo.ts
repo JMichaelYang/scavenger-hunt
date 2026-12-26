@@ -29,6 +29,31 @@ export class D1GameRepo implements GameRepo {
     return game && fromGameRows({ game, teams, players, unlocks, unlockQuests });
   }
 
+  async list(): Promise<Game[]> {
+    const [games, teams, players, unlocks, unlockQuests] = await this.source.readBatch<
+      [GameRow, TeamRow, PlayerRow, TeamUnlockRow, TeamUnlockQuestRow]
+    >([
+      { sql: "SELECT id, hunt_id, starts_at, ends_at FROM games ORDER BY rowid DESC", values: [] },
+      { sql: "SELECT game_id, id, position, name FROM teams ORDER BY position", values: [] },
+      { sql: "SELECT game_id, team_id, id, position, name FROM players ORDER BY position", values: [] },
+      { sql: "SELECT game_id, team_id, quest_id, type, duration_ms, count FROM team_unlocks", values: [] },
+      {
+        sql: "SELECT game_id, team_id, quest_id, position, required_quest_id FROM team_unlock_quests ORDER BY position",
+        values: [],
+      },
+    ]);
+    return games.map((game) => {
+      const isInGame = (row: { game_id: string }) => row.game_id === game.id;
+      return fromGameRows({
+        game,
+        teams: teams.filter(isInGame),
+        players: players.filter(isInGame),
+        unlocks: unlocks.filter(isInGame),
+        unlockQuests: unlockQuests.filter(isInGame),
+      });
+    });
+  }
+
   async save(game: Game): Promise<void> {
     const rows = toGameRows(game);
     await this.source.writeBatch([

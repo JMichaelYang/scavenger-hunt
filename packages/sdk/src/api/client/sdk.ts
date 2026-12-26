@@ -1,3 +1,4 @@
+import type { GameSummaryDto } from "../../application/dto/game-summary-dto";
 import type { GetTeamRefusalDto } from "../../application/dto/refusal-dto";
 import type { ResultDto } from "../../application/dto/result-dto";
 import type { TeamDetailsDto } from "../../application/dto/team-details-dto";
@@ -12,6 +13,7 @@ import type { GetPlayerMediaUrlUseCase } from "../../application/usecase/get-pla
 import type { GetStandingsUseCase } from "../../application/usecase/get-standings-usecase";
 import type { GetTeamUseCase } from "../../application/usecase/get-team-usecase";
 import type { GetTeamProgressUseCase } from "../../application/usecase/get-team-progress-usecase";
+import type { ListGamesUseCase } from "../../application/usecase/list-games-usecase";
 import type { OpenQuestUseCase } from "../../application/usecase/open-quest-usecase";
 import type { SetSubmissionStatusUseCase } from "../../application/usecase/set-submission-status-usecase";
 import type { StartGameUseCase } from "../../application/usecase/start-game-usecase";
@@ -21,6 +23,7 @@ import { HostClient } from "./host-client";
 import { PlayerClient } from "./player-client";
 
 export class Sdk {
+  private readonly listGamesUseCase: ListGamesUseCase;
   private readonly getTeamUseCase: GetTeamUseCase;
   private readonly getTeamProgressUseCase: GetTeamProgressUseCase;
   private readonly submitAnswerUseCase: SubmitAnswerUseCase;
@@ -39,6 +42,7 @@ export class Sdk {
   private readonly getHostMediaUrlUseCase: GetHostMediaUrlUseCase;
 
   constructor(
+    listGamesUseCase: ListGamesUseCase,
     getTeamUseCase: GetTeamUseCase,
     getTeamProgressUseCase: GetTeamProgressUseCase,
     submitAnswerUseCase: SubmitAnswerUseCase,
@@ -56,6 +60,7 @@ export class Sdk {
     getGameOverviewUseCase: GetGameOverviewUseCase,
     getHostMediaUrlUseCase: GetHostMediaUrlUseCase,
   ) {
+    this.listGamesUseCase = listGamesUseCase;
     this.getTeamUseCase = getTeamUseCase;
     this.getTeamProgressUseCase = getTeamProgressUseCase;
     this.submitAnswerUseCase = submitAnswerUseCase;
@@ -72,6 +77,10 @@ export class Sdk {
     this.setSubmissionStatusUseCase = setSubmissionStatusUseCase;
     this.getGameOverviewUseCase = getGameOverviewUseCase;
     this.getHostMediaUrlUseCase = getHostMediaUrlUseCase;
+  }
+
+  listGames(): Promise<ResultDto<GameSummaryDto[], never>> {
+    return this.listGamesUseCase.execute();
   }
 
   getTeam(input: { gameId: string; teamId: string }): Promise<ResultDto<TeamDetailsDto, GetTeamRefusalDto>> {
