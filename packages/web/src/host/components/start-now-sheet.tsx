@@ -18,7 +18,7 @@ export function StartNowSheet({ teamCount, durationMs, startGame, onClose }: Sta
   const [started, setStarted] = useState(false);
   const { busy, problem, run } = useAction();
 
-  const teams = teamCount === 1 ? "1 team" : `all ${teamCount} teams`;
+  const teams = teamCount === 1 ? "1 team" : teamCount === 2 ? "both teams" : `all ${teamCount} teams`;
   const ending = durationMs === undefined ? "" : ` It ends ${formatMoment(now + durationMs, now)}.`;
 
   async function start() {
