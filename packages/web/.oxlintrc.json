@@ -1,0 +1,18 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    "no-restricted-imports": ["error", {
+      "patterns": [
+        {
+          "group": ["@scavenger-hunt/hunts", "@scavenger-hunt/hunts/**", "!@scavenger-hunt/hunts/themes", "**/hunts/src", "**/hunts/src/**"],
+          "message": "The web app may only import @scavenger-hunt/hunts/themes from packages/hunts, so answers never reach a phone."
+        },
+        {
+          "group": ["@scavenger-hunt/sdk", "@scavenger-hunt/server"],
+          "allowTypeImports": true,
+          "message": "The web app may only import types from the SDK and the server."
+        }
+      ]
+    }]
+  }
+}
