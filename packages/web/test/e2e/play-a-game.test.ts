@@ -32,4 +32,14 @@ test("a team plays a game on a phone", async () => {
 
   await page.goto(game.link);
   await page.getByRole("heading", { name: "Foxes" }).waitFor();
+
+  await page.context().setOffline(true);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  const noSignal = page.getByRole("alert").getByText("We couldn’t connect");
+  await noSignal.waitFor();
+  await page.getByRole("heading", { name: "Foxes" }).waitFor();
+
+  await page.context().setOffline(false);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await noSignal.waitFor({ state: "detached" });
 });
