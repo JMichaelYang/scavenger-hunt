@@ -1,6 +1,5 @@
 import { Button } from "./button";
-import styles from "./hint-sheet.module.css";
-import { Modal } from "./modal";
+import { Sheet } from "./sheet";
 
 type HintSheetProps = {
   cost: number;
@@ -13,18 +12,17 @@ type HintSheetProps = {
 
 export function HintSheet({ cost, points, buying, problem, onBuy, onClose }: HintSheetProps) {
   return (
-    <Modal label="Get a hint" className={styles.sheet} onClose={onClose}>
-      <h2 className={styles.title}>Spend {cost} points?</h2>
-      <p className={styles.text}>Your whole team will see the hint. You have {points} points.</p>
-      {problem && (
-        <p role="alert" className={styles.problem}>
-          {problem}
-        </p>
-      )}
+    <Sheet
+      title={`Spend ${cost} points?`}
+      label="Get a hint"
+      text={`Your whole team will see the hint. You have ${points} points.`}
+      problem={problem}
+      onClose={onClose}
+    >
       <Button primary disabled={buying} onClick={onBuy}>
         Get the hint
       </Button>
       <Button onClick={onClose}>Not yet</Button>
-    </Modal>
+    </Sheet>
   );
 }

@@ -24,6 +24,13 @@
   font: 700 20px/1.05 var(--font-title);
 }
 
+.danger {
+  composes: outlined;
+  border-color: var(--wrong);
+  background: var(--wrong);
+  color: var(--paper);
+}
+
 .outlined:active {
   transform: translateY(2px);
 }
