@@ -26,6 +26,9 @@ export const hostRoutes = new Hono<{ Variables: { sdk: Sdk } }>()
   .get("/games/:gameId", async (context) =>
     context.json(await context.var.sdk.host(context.req.param()).getGameOverview()),
   )
+  .delete("/games/:gameId", async (context) =>
+    context.json(await context.var.sdk.host(context.req.param()).deleteGame()),
+  )
   .post("/games/:gameId/start", jsonBody(startGameBody), async (context) =>
     context.json(await context.var.sdk.host(context.req.param()).startGame(context.req.valid("json"))),
   )

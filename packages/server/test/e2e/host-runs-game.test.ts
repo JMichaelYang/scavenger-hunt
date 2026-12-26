@@ -102,6 +102,9 @@ test("a host runs a game from drawing teams to the final standings", async () =>
   const tooEarly = await player.standings.$get({ param: fox });
   expect(await tooEarly.json()).toEqual({ ok: false, reason: "gameNotOver" });
 
+  const deletedTooEarly = await game.$delete({ param });
+  expect(await deletedTooEarly.json()).toEqual({ ok: false, reason: "gameRunning" });
+
   const ended = await game.end.$post({ param, json: {} });
   expect(await ended.json()).toEqual({ ok: true });
 
@@ -126,7 +129,17 @@ test("a host runs a game from drawing teams to the final standings", async () =>
   const otherTeamMedia = await player.media[":ownerTeamId"][":mediaId"].$get({
     param: { ...fox, ownerTeamId: owlsId, mediaId: owlPhoto.mediaId },
   });
-  await expectFile(await otherTeamMedia.json(), owlPhoto);
+  const owlFile = await otherTeamMedia.json();
+  await expectFile(owlFile, owlPhoto);
+
+  const deleted = await game.$delete({ param });
+  expect(await deleted.json()).toEqual({ ok: true });
+  const teamLink = await server.client.api.games[":gameId"].teams[":teamId"].$get({ param: fox });
+  expect(await teamLink.json()).toEqual({ ok: false, reason: "gameNotFound" });
+  const listedAfterDelete = await host.games.$get();
+  expect(await listedAfterDelete.json()).toEqual({ ok: true, value: [] });
+  if (!owlFile.ok) throw new Error(owlFile.reason);
+  expect((await fetch(owlFile.value.url)).status).toBe(404);
 });
 
 async function expectFile(
