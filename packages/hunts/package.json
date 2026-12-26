@@ -9,5 +9,8 @@
   },
   "dependencies": {
     "@scavenger-hunt/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
   }
 }
