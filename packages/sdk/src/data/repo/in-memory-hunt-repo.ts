@@ -8,6 +8,10 @@ export class InMemoryHuntRepo implements HuntRepo {
     this.hunts = new Map(hunts.map((hunt) => [hunt.id, hunt]));
   }
 
+  async list(): Promise<Hunt[]> {
+    return [...this.hunts.values()];
+  }
+
   async get(huntId: string): Promise<Hunt | undefined> {
     return this.hunts.get(huntId);
   }

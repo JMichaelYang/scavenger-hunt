@@ -58,6 +58,17 @@ export function fromQuestUnlockDto(unlock: QuestUnlockDto): QuestUnlock {
   }
 }
 
+export function toQuestUnlockDto(unlock: QuestUnlock): QuestUnlockDto {
+  switch (unlock.type) {
+    case "atStart":
+      return { type: "atStart" };
+    case "afterGameStart":
+      return { type: "afterGameStart", durationMs: unlock.durationMs };
+    case "afterQuests":
+      return { type: "afterQuests", questIds: [...unlock.questIds], count: unlock.count };
+  }
+}
+
 function fromQuestSetupDto(quest: QuestSetupDto): Quest {
   return {
     id: quest.id,

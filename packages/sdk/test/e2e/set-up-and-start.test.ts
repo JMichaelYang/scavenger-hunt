@@ -7,12 +7,47 @@ import { createTestSdk } from "./support/storage";
 
 const done = { ok: true, value: undefined };
 
-test("the host draws teams, creates the game and starts it, and each team sees only its own first quest", async () => {
+test("the host looks through the hunts, draws teams, creates the game and starts it, and each team sees only its own first quest", async () => {
   const clock = createClock();
   let roll = 0;
-  const sdk = createTestSdk({ hunts: [sampleHunt], now: clock.now, random: () => roll });
+  const shortHunt = { ...sampleHunt, id: "a-short-hunt", name: "Short Hunt", durationMs: 30 * MINUTE_MS, quests: [] };
+  const sdk = createTestSdk({ hunts: [sampleHunt, shortHunt], now: clock.now, random: () => roll });
   const host = sdk.host({ gameId });
   const guests = ["Ana", "Ben", "Cleo", "Dev", "Eli", "Fay", "Gil"].map((name) => ({ id: name.toLowerCase(), name }));
+
+  const afterAnyFirstQuest = { type: "afterQuests", questIds: ["first-red", "first-blue", "first-green"], count: 1 };
+  expect(getValue(await sdk.listHunts())).toEqual([
+    {
+      id: "sample-hunt",
+      name: "Sample Hunt",
+      durationMs: 120 * MINUTE_MS,
+      quests: [
+        { id: "first-red", title: "Crimson Archway", type: "main", unlock: afterAnyFirstQuest },
+        { id: "first-blue", title: "Cobalt Fountain", type: "main", unlock: afterAnyFirstQuest },
+        { id: "first-green", title: "Emerald Greenhouse", type: "main", unlock: afterAnyFirstQuest },
+        { id: "text", title: "Whispering Plaque", type: "main", unlock: afterAnyFirstQuest },
+        {
+          id: "media",
+          title: "Upside-Down Postcard",
+          type: "main",
+          unlock: { type: "afterQuests", questIds: ["text"] },
+        },
+        {
+          id: "timed",
+          title: "Midnight Lighthouse",
+          type: "bonus",
+          unlock: { type: "afterGameStart", durationMs: 30 * MINUTE_MS },
+        },
+        {
+          id: "finale",
+          title: "Champagne Carousel",
+          type: "main",
+          unlock: { type: "afterQuests", questIds: ["media", "timed"] },
+        },
+      ],
+    },
+    { id: "a-short-hunt", name: "Short Hunt", durationMs: 30 * MINUTE_MS, quests: [] },
+  ]);
 
   const firstDraw = getValue(host.drawTeams({ players: guests, teamCount: 3 }));
   roll = 0.99;

@@ -10,6 +10,7 @@ export type {
   QuestSetupDto,
   QuestUnlockDto,
 } from "../application/dto/hunt-setup-dto";
+export type { HuntSummaryDto, QuestSummaryDto } from "../application/dto/hunt-summary-dto";
 export type { NextHintDto, OpenQuestDto } from "../application/dto/open-quest-dto";
 export type { PlayerDto } from "../application/dto/player-dto";
 export type {
