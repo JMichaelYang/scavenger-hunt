@@ -1,5 +1,4 @@
 import type { AnswerDto } from "@scavenger-hunt/sdk";
-import { createGame } from "../../../../server/test/e2e/support/create-game";
 import type { LocalServer } from "../../../../server/test/e2e/support/local-server";
 import { uploadFile } from "../../../../server/test/e2e/support/upload-file";
 
@@ -8,22 +7,17 @@ export const PIXEL = Buffer.from(
   "base64",
 );
 
-export async function createCancunGame(server: LocalServer) {
-  const gameId = "beach-day";
-  const [foxes, iguanas] = await createGame(server, gameId, {
-    huntId: "cancun",
-    teams: [
-      { name: "Foxes", players: [{ id: "ana", name: "Ana" }, { id: "ben", name: "Ben" }] },
-      { name: "Iguanas", players: [{ id: "cam", name: "Cam" }] },
-    ],
-  });
-  if (!foxes || !iguanas) throw new Error("The game was created without its teams");
-  const ben = { gameId, teamId: foxes.id, playerId: "ben" };
-  const cam = { gameId, teamId: iguanas.id, playerId: "cam" };
+export async function joinCancunGame(server: LocalServer, teamLink: string, playerName: string) {
+  const [gameId = "", teamId = ""] = new URL(teamLink).pathname.split("/").slice(2);
+  const teamRoute = server.client.api.games[":gameId"].teams[":teamId"];
+  const team = await (await teamRoute.$get({ param: { gameId, teamId } })).json();
+  if (!team.ok) throw new Error(team.reason);
+  const player = team.value.players.find(({ name }) => name === playerName);
+  if (!player) throw new Error(`${playerName} isn’t on this team`);
+  const param = { gameId, teamId, playerId: player.id };
 
-  async function answer(param: typeof ben, questId: string, answer: AnswerDto) {
-    const player = server.client.api.games[":gameId"].teams[":teamId"].players[":playerId"];
-    const response = await player.answers.$post({
+  async function answer(questId: string, answer: AnswerDto) {
+    const response = await teamRoute.players[":playerId"].answers.$post({
       param,
       json: { requestId: crypto.randomUUID(), questId, answer },
     });
@@ -32,24 +26,12 @@ export async function createCancunGame(server: LocalServer) {
   }
 
   return {
-    gameId,
-    link: `/play/${gameId}/${foxes.id}`,
-    start: async () => {
-      const response = await server.hostClient.api.host.games[":gameId"].start.$post({ param: { gameId }, json: {} });
-      const started = await response.json();
-      if (!started.ok) throw new Error(started.reason);
-    },
-    answerAsRival: (questId: string, text: string) => answer(cam, questId, { type: "text", text }),
-    sendPhotoAsBen: async (questId: string) => {
+    sendText: (questId: string, text: string) => answer(questId, { type: "text", text }),
+    sendPhoto: async (questId: string) => {
       const mediaId = crypto.randomUUID();
       const bytes = Uint8Array.from(PIXEL);
-      await uploadFile(server, ben, { mediaId, contentType: "image/png", bytes });
-      await answer(ben, questId, { type: "media", media: [{ id: mediaId, kind: "photo" }] });
-    },
-    end: async () => {
-      const response = await server.hostClient.api.host.games[":gameId"].end.$post({ param: { gameId }, json: {} });
-      const ended = await response.json();
-      if (!ended.ok) throw new Error(ended.reason);
+      await uploadFile(server, param, { mediaId, contentType: "image/png", bytes });
+      await answer(questId, { type: "media", media: [{ id: mediaId, kind: "photo" }] });
     },
   };
 }
