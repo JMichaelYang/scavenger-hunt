@@ -8,6 +8,7 @@
     "dev": "pnpm run migrate --local && cf dev --port 5173 --strictPort",
     "migrate": "cf d1 migrations apply 4dc82fa7-7689-45a8-a609-fe051c2a7eee --dir ../sdk/src/data/migrations",
     "deploy": "cf deploy",
+    "host-link": "node --env-file-if-exists=.env.production scripts/copy-host-link.ts",
     "typecheck": "tsc && tsc -p test",
     "build": "cf build",
     "test": "pnpm run build && vitest run"
