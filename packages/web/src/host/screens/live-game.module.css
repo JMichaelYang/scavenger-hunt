@@ -1,0 +1,5 @@
+.actions {
+  display: grid;
+  gap: 14px;
+  padding: 18px var(--gutter) 28px;
+}
