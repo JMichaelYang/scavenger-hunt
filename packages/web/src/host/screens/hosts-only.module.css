@@ -1,0 +1,30 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.picture {
+  display: block;
+  flex: 1 0 240px;
+  width: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.text {
+  display: grid;
+  gap: 14px;
+  padding: 18px var(--gutter) calc(28px + env(safe-area-inset-bottom));
+}
+
+.title {
+  composes: title from "../../components/shared.module.css";
+  font-size: 38px;
+}
+
+.help {
+  margin: 0;
+}
