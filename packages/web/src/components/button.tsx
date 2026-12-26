@@ -1,8 +1,9 @@
 import type { ComponentProps } from "react";
 import styles from "./button.module.css";
 
-type ButtonProps = Omit<ComponentProps<"button">, "className"> & { primary?: boolean };
+type ButtonProps = Omit<ComponentProps<"button">, "className"> & { primary?: boolean; danger?: boolean };
 
-export function Button({ primary = false, type = "button", ...props }: ButtonProps) {
-  return <button {...props} type={type} className={primary ? styles.primary : styles.outlined} />;
+export function Button({ primary = false, danger = false, type = "button", ...props }: ButtonProps) {
+  const style = danger ? styles.danger : primary ? styles.primary : styles.outlined;
+  return <button {...props} type={type} className={style} />;
 }
