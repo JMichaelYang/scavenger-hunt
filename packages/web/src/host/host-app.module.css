@@ -1,0 +1,11 @@
+.screen {
+  min-height: 100dvh;
+  padding: calc(18px + env(safe-area-inset-top)) var(--gutter) max(28px, env(safe-area-inset-bottom));
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.title {
+  composes: title from "../components/shared.module.css";
+  font-size: 32px;
+}
