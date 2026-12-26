@@ -2,6 +2,35 @@
   composes: control from "./field.module.css";
 }
 
+.input.large {
+  height: 60px;
+  padding: 0 16px;
+  font-size: 21px;
+}
+
+.input.onPaper {
+  border-color: var(--ink);
+}
+
+.input.onPaper:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: 0;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--wrong);
+  animation: shake 0.3s;
+}
+
 .note {
   margin: 6px 0 0;
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-7px);
+  }
+  60% {
+    transform: translateX(6px);
+  }
 }

@@ -1,6 +1,8 @@
 .label {
-  composes: label from "./answer-field.module.css";
+  display: block;
+  margin-bottom: 6px;
   padding: 0;
+  font-weight: 600;
 }
 
 .control {
