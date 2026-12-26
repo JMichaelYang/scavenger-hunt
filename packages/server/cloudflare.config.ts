@@ -5,6 +5,8 @@ export default defineConfig({
     name: "scavenger-hunt",
     compatibilityDate: "2026-12-17",
     entrypoint: "src/index.ts",
+    domains: ["lostincancun.org"],
+    workersDev: false,
     assets: {
       notFoundHandling: "single-page-application",
       runWorkerFirst: ["/api/*"],

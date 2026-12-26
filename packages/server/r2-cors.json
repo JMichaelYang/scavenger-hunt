@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "allowed": {
+        "origins": ["https://lostincancun.org"],
+        "methods": ["GET", "PUT"],
+        "headers": ["Content-Type"]
+      }
+    }
+  ]
+}
