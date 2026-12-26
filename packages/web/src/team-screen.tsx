@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { getTeam } from "./api/get-team";
+import { Button } from "./components/button";
+import { Notice } from "./components/notice";
+import { useHuntTheme } from "./theme/use-theme";
 
 type TeamResult = Awaited<ReturnType<typeof getTeam>>;
 
@@ -12,6 +15,7 @@ export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string 
   const [result, setResult] = useState<TeamResult>();
   const [problem, setProblem] = useState<string>();
   const [attempt, setAttempt] = useState(0);
+  const themeReady = useHuntTheme(result?.ok ? result.value.huntId : undefined);
 
   useEffect(() => {
     let current = true;
@@ -35,17 +39,31 @@ export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string 
 
   if (problem) {
     return (
-      <>
+      <Notice>
         <p role="alert">{problem}</p>
-        <button type="button" onClick={tryAgain}>
-          Try again
-        </button>
-      </>
+        <Button onClick={tryAgain}>Try again</Button>
+      </Notice>
     );
   }
-  if (!result) return <p role="status">Loading…</p>;
-  if (!result.ok) return <p role="alert">{REFUSALS[result.reason]}</p>;
-  return <h1>{result.value.name}</h1>;
+  if (result && !result.ok) {
+    return (
+      <Notice>
+        <p role="alert">{REFUSALS[result.reason]}</p>
+      </Notice>
+    );
+  }
+  if (!result || !themeReady) {
+    return (
+      <Notice>
+        <p role="status">Loading…</p>
+      </Notice>
+    );
+  }
+  return (
+    <Notice>
+      <h1>{result.value.name}</h1>
+    </Notice>
+  );
 }
 
 function describe(error: unknown) {

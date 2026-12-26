@@ -1,0 +1,43 @@
+.outlined {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 18px/1.1 var(--font-body);
+  text-align: center;
+  cursor: pointer;
+}
+
+.primary {
+  composes: outlined;
+  min-height: 60px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 20px/1.05 var(--font-title);
+}
+
+.outlined:active {
+  transform: translateY(2px);
+}
+
+.outlined:has(:focus-visible),
+.outlined:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.outlined:disabled {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ink) 15%, var(--paper));
+  color: color-mix(in srgb, var(--ink) 80%, var(--paper));
+  cursor: default;
+  transform: none;
+}

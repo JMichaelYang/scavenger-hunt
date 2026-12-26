@@ -1,0 +1,49 @@
+.hud {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 16px;
+  align-items: end;
+  padding: max(12px, env(safe-area-inset-top)) var(--gutter) 14px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.top {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.time {
+  text-align: right;
+}
+
+.label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.clock {
+  composes: number from "./shared.module.css";
+  display: block;
+  font-size: 32px;
+}
+
+.points {
+  composes: clock;
+  color: var(--highlight);
+}
+
+.low {
+  composes: clock;
+  color: var(--header);
+}

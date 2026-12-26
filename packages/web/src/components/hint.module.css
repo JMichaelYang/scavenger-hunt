@@ -1,0 +1,7 @@
+.hint {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 14px 16px;
+  background: var(--hint);
+}

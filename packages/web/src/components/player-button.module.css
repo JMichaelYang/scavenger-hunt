@@ -1,0 +1,22 @@
+.player {
+  composes: strip from "./shared.module.css";
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  min-height: 92px;
+  padding: 18px calc(var(--gutter) + 4px);
+  background: var(--paper);
+  font: 700 28px/1.05 var(--font-title);
+  transition: background 0.15s;
+}
+
+.player:active {
+  background: var(--highlight);
+}
+
+@media (hover: hover) {
+  .player:hover {
+    background: var(--highlight);
+  }
+}

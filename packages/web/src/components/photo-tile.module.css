@@ -1,0 +1,61 @@
+.tile {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+}
+
+.open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.open:focus-visible {
+  outline: 0;
+}
+
+.open:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--ink);
+  box-shadow: inset 0 0 0 4px var(--paper);
+  content: "";
+}
+
+.media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 8px 10px;
+  background: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.retry {
+  margin: 0 -4px -8px;
+  color: var(--highlight);
+}
+
+.track {
+  height: 6px;
+  margin-top: 5px;
+  background: color-mix(in srgb, var(--paper) 30%, var(--ink));
+}
+
+.bar {
+  height: 100%;
+  background: var(--highlight);
+}

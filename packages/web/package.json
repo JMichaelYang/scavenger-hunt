@@ -8,6 +8,7 @@
     "test": "pnpm --filter @scavenger-hunt/server run build && playwright install webkit && vitest run"
   },
   "dependencies": {
+    "@scavenger-hunt/hunts": "workspace:*",
     "@scavenger-hunt/sdk": "workspace:*",
     "@scavenger-hunt/server": "workspace:*",
     "hono": "^5.0.5",
