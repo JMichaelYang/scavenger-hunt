@@ -31,7 +31,7 @@ test("the host draws teams, creates the game and starts it, and each team sees o
   expect(getValue(await sdk.listGames())).toEqual([newGame]);
   for (const { id, name, players: teammates } of teams) {
     const link = getValue(await sdk.getTeam({ gameId, teamId: id }));
-    expect(link).toEqual({ id, name, players: teammates, huntName: "Sample Hunt" });
+    expect(link).toEqual({ id, name, players: teammates, huntId: sampleHunt.id, huntName: "Sample Hunt" });
     expect(await getOpenQuestIds(sdk.player({ gameId, teamId: id, playerId: teammates[0]?.id ?? "" }))).toEqual([]);
   }
 
