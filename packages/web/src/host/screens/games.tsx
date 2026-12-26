@@ -7,6 +7,7 @@ import { ProblemNotice } from "../../components/problem-notice";
 import { Strip } from "../../components/strip";
 import { getStage, useNow } from "../../state/use-clock";
 import type { Stage } from "../../state/use-clock";
+import { formatDay, formatMoment } from "../components/format-moment";
 import { HostScreen } from "../components/host-screen";
 import type { GameList } from "../state/use-games";
 import type { HostPage } from "../state/use-host-page";
@@ -64,13 +65,4 @@ function describeStage({ startsAt, endsAt }: GameSummaryDto, stage: Stage, now: 
   if (stage === "running") return endsAt === undefined ? "Running" : `Running, ends ${formatMoment(endsAt, now)}`;
   if (stage === "before") return startsAt === undefined ? "Not started" : `Starts ${formatMoment(startsAt, now)}`;
   return endsAt === undefined ? "Finished" : `Finished ${formatDay(endsAt)}`;
-}
-
-function formatMoment(at: number, now: number): string {
-  const time = `at ${new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
-  return formatDay(at) === formatDay(now) ? time : `${formatDay(at)} ${time}`;
-}
-
-function formatDay(at: number): string {
-  return new Date(at).toLocaleDateString([], { month: "long", day: "numeric" });
 }

@@ -1,8 +1,9 @@
-import type { TeamDetailsDto } from "@scavenger-hunt/sdk";
 import { useSyncExternalStore } from "react";
 import { serverNow } from "../api/server-time";
 
 export type Stage = "before" | "running" | "over";
+
+type Times = { startsAt?: number; endsAt?: number };
 
 export function useSecondsLeft(until: number): number {
   return useSyncExternalStore(everySecond, () => Math.max(0, Math.ceil((until - serverNow()) / 1000)));
@@ -13,11 +14,11 @@ export function useNow(): number {
   return serverNow();
 }
 
-export function useStage(team: TeamDetailsDto | undefined): Stage | undefined {
-  return useSyncExternalStore(everySecond, () => team && getStage(team, serverNow()));
+export function useStage(game: Times | undefined): Stage | undefined {
+  return useSyncExternalStore(everySecond, () => game && getStage(game, serverNow()));
 }
 
-export function getStage({ startsAt, endsAt }: { startsAt?: number; endsAt?: number }, now: number): Stage {
+export function getStage({ startsAt, endsAt }: Times, now: number): Stage {
   if (startsAt === undefined || now < startsAt) return "before";
   return endsAt !== undefined && now >= endsAt ? "over" : "running";
 }

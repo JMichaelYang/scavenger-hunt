@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Loading } from "../components/loading";
 import { ComingSoon } from "./screens/coming-soon";
+import { Game } from "./screens/game";
 import { Games } from "./screens/games";
 import { HostsOnly } from "./screens/hosts-only";
 import { NewGame } from "./screens/new-game";
@@ -42,7 +43,19 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
       if (!hasDrawnTeams(draftGame.draft)) return <Leave goBack={goBack} />;
       return <ComingSoon title="The teams" backLabel="New game" onBack={goBack} />;
     case "game":
-      return <ComingSoon title={page.gameId} backLabel="Games" onBack={goBack} />;
+      return (
+        <Game
+          key={page.gameId}
+          hostKey={hostKey}
+          forgetKey={forgetKey}
+          gameId={page.gameId}
+          onBack={goBack}
+          onDeleted={() => {
+            list.forgetGame(page.gameId);
+            goBack();
+          }}
+        />
+      );
     case "team":
       return <ComingSoon title="Team" backLabel="All teams" onBack={goBack} />;
   }

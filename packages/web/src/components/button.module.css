@@ -31,6 +31,18 @@
   color: var(--ink);
 }
 
+.outlinedOnDark {
+  composes: outlined;
+  border-color: var(--paper);
+}
+
+.quiet {
+  composes: outlined;
+  border-color: color-mix(in srgb, var(--paper) 50%, var(--ink));
+  background: none;
+  color: var(--paper);
+}
+
 .danger {
   composes: outlined;
   border-color: var(--wrong);
@@ -48,7 +60,9 @@
   outline-offset: 3px;
 }
 
-.primaryOnDark:focus-visible {
+.primaryOnDark:focus-visible,
+.outlinedOnDark:focus-visible,
+.quiet:focus-visible {
   outline-color: var(--paper);
 }
 
