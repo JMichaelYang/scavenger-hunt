@@ -5,6 +5,7 @@ import type { TeamDetailsDto } from "../../application/dto/team-details-dto";
 import type { BuyHintUseCase } from "../../application/usecase/buy-hint-usecase";
 import type { ChangeGameEndUseCase } from "../../application/usecase/change-game-end-usecase";
 import type { CreateGameUseCase } from "../../application/usecase/create-game-usecase";
+import type { DeleteGameUseCase } from "../../application/usecase/delete-game-usecase";
 import type { DrawTeamsUseCase } from "../../application/usecase/draw-teams-usecase";
 import type { GetGalleryUseCase } from "../../application/usecase/get-gallery-usecase";
 import type { GetGameOverviewUseCase } from "../../application/usecase/get-game-overview-usecase";
@@ -36,6 +37,7 @@ export class Sdk {
   private readonly createGameUseCase: CreateGameUseCase;
   private readonly startGameUseCase: StartGameUseCase;
   private readonly changeGameEndUseCase: ChangeGameEndUseCase;
+  private readonly deleteGameUseCase: DeleteGameUseCase;
   private readonly openQuestUseCase: OpenQuestUseCase;
   private readonly setSubmissionStatusUseCase: SetSubmissionStatusUseCase;
   private readonly getGameOverviewUseCase: GetGameOverviewUseCase;
@@ -55,6 +57,7 @@ export class Sdk {
     createGameUseCase: CreateGameUseCase,
     startGameUseCase: StartGameUseCase,
     changeGameEndUseCase: ChangeGameEndUseCase,
+    deleteGameUseCase: DeleteGameUseCase,
     openQuestUseCase: OpenQuestUseCase,
     setSubmissionStatusUseCase: SetSubmissionStatusUseCase,
     getGameOverviewUseCase: GetGameOverviewUseCase,
@@ -73,6 +76,7 @@ export class Sdk {
     this.createGameUseCase = createGameUseCase;
     this.startGameUseCase = startGameUseCase;
     this.changeGameEndUseCase = changeGameEndUseCase;
+    this.deleteGameUseCase = deleteGameUseCase;
     this.openQuestUseCase = openQuestUseCase;
     this.setSubmissionStatusUseCase = setSubmissionStatusUseCase;
     this.getGameOverviewUseCase = getGameOverviewUseCase;
@@ -108,6 +112,7 @@ export class Sdk {
       this.createGameUseCase,
       this.startGameUseCase,
       this.changeGameEndUseCase,
+      this.deleteGameUseCase,
       this.openQuestUseCase,
       this.setSubmissionStatusUseCase,
       this.getGameOverviewUseCase,

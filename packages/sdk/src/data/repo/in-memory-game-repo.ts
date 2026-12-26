@@ -16,4 +16,8 @@ export class InMemoryGameRepo implements GameRepo {
   async save(game: Game): Promise<void> {
     this.storedGames.set(game.id, JSON.stringify(game));
   }
+
+  async delete(gameId: string): Promise<void> {
+    this.storedGames.delete(gameId);
+  }
 }

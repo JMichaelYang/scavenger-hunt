@@ -15,6 +15,10 @@ export class R2MediaRepo implements MediaRepo {
   async createViewUrl(gameId: string, teamId: string, mediaId: string): Promise<string> {
     return this.source.signGet(toObjectKey(gameId, teamId, mediaId));
   }
+
+  async deleteAll(gameId: string): Promise<void> {
+    await this.source.delete(await this.source.list(`${toObjectKey(gameId)}/`));
+  }
 }
 
 function toObjectKey(...ids: string[]): string {

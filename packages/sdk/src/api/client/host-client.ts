@@ -3,6 +3,7 @@ import type { PlayerDto } from "../../application/dto/player-dto";
 import type {
   ChangeGameEndRefusalDto,
   CreateGameRefusalDto,
+  DeleteGameRefusalDto,
   DrawTeamsRefusalDto,
   GetGameOverviewRefusalDto,
   GetHostMediaUrlRefusalDto,
@@ -15,6 +16,7 @@ import type { HostStatusDto } from "../../application/dto/submission-dto";
 import type { TeamSetupDto } from "../../application/dto/team-setup-dto";
 import type { ChangeGameEndUseCase } from "../../application/usecase/change-game-end-usecase";
 import type { CreateGameUseCase } from "../../application/usecase/create-game-usecase";
+import type { DeleteGameUseCase } from "../../application/usecase/delete-game-usecase";
 import type { DrawTeamsUseCase } from "../../application/usecase/draw-teams-usecase";
 import type { GetGameOverviewUseCase } from "../../application/usecase/get-game-overview-usecase";
 import type { GetHostMediaUrlUseCase } from "../../application/usecase/get-host-media-url-usecase";
@@ -27,6 +29,7 @@ export class HostClient {
   private readonly createGameUseCase: CreateGameUseCase;
   private readonly startGameUseCase: StartGameUseCase;
   private readonly changeGameEndUseCase: ChangeGameEndUseCase;
+  private readonly deleteGameUseCase: DeleteGameUseCase;
   private readonly openQuestUseCase: OpenQuestUseCase;
   private readonly setSubmissionStatusUseCase: SetSubmissionStatusUseCase;
   private readonly getGameOverviewUseCase: GetGameOverviewUseCase;
@@ -38,6 +41,7 @@ export class HostClient {
     createGameUseCase: CreateGameUseCase,
     startGameUseCase: StartGameUseCase,
     changeGameEndUseCase: ChangeGameEndUseCase,
+    deleteGameUseCase: DeleteGameUseCase,
     openQuestUseCase: OpenQuestUseCase,
     setSubmissionStatusUseCase: SetSubmissionStatusUseCase,
     getGameOverviewUseCase: GetGameOverviewUseCase,
@@ -48,6 +52,7 @@ export class HostClient {
     this.createGameUseCase = createGameUseCase;
     this.startGameUseCase = startGameUseCase;
     this.changeGameEndUseCase = changeGameEndUseCase;
+    this.deleteGameUseCase = deleteGameUseCase;
     this.openQuestUseCase = openQuestUseCase;
     this.setSubmissionStatusUseCase = setSubmissionStatusUseCase;
     this.getGameOverviewUseCase = getGameOverviewUseCase;
@@ -69,6 +74,10 @@ export class HostClient {
 
   changeGameEnd(input: { endsAt?: number } = {}): Promise<ResultDto<undefined, ChangeGameEndRefusalDto>> {
     return this.changeGameEndUseCase.execute({ ...input, ...this.ids });
+  }
+
+  deleteGame(): Promise<ResultDto<undefined, DeleteGameRefusalDto>> {
+    return this.deleteGameUseCase.execute(this.ids);
   }
 
   openQuest(input: {

@@ -16,6 +16,7 @@ export type {
   BuyHintRefusalDto,
   ChangeGameEndRefusalDto,
   CreateGameRefusalDto,
+  DeleteGameRefusalDto,
   DrawTeamsRefusalDto,
   GetGalleryRefusalDto,
   GetGameOverviewRefusalDto,

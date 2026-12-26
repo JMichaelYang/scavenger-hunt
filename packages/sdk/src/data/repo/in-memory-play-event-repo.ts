@@ -14,4 +14,8 @@ export class InMemoryPlayEventRepo implements PlayEventRepo {
       .map((stored) => JSON.parse(stored) as PlayEvent)
       .filter((event) => event.gameId === gameId);
   }
+
+  async deleteAll(gameId: string): Promise<void> {
+    for (const { id } of await this.list(gameId)) this.storedEvents.delete(id);
+  }
 }
