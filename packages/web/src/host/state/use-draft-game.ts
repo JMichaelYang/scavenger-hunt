@@ -3,16 +3,19 @@ import { useEffect, useMemo, useState } from "react";
 
 export type DraftTeam = { name: string; players: PlayerDto[]; unlocks: Record<string, QuestUnlockDto> };
 
+export type CreateAttempt = { gameId: string; game: string };
+
 export type DraftGame = {
   huntId?: string;
   name: string;
   players: PlayerDto[];
   teamCount: number;
   teams: DraftTeam[];
+  attempts: CreateAttempt[];
 };
 
 const STORAGE_KEY = "draft-game";
-const EMPTY: DraftGame = { name: "", players: [], teamCount: 2, teams: [] };
+const EMPTY: DraftGame = { name: "", players: [], teamCount: 2, teams: [], attempts: [] };
 
 export type DraftGameState = ReturnType<typeof useDraftGame>;
 
@@ -55,6 +58,18 @@ export function useDraftGame() {
             return { ...team, players: position === toIndex ? [...others, player] : others };
           }),
         })),
+      setOverride: (index: number, questId: string, unlock: QuestUnlockDto) =>
+        setSaved((draft) => changeUnlocks(draft, index, (unlocks) => ({ ...unlocks, [questId]: unlock }))),
+      removeOverride: (index: number, questId: string) =>
+        setSaved((draft) =>
+          changeUnlocks(draft, index, (unlocks) =>
+            Object.fromEntries(Object.entries(unlocks).filter(([id]) => id !== questId)),
+          ),
+        ),
+      addAttempt: (attempt: CreateAttempt) =>
+        setSaved((draft) => ({ ...draft, attempts: [...withoutAttempt(draft.attempts, attempt), attempt] })),
+      removeAttempt: (attempt: CreateAttempt) =>
+        setSaved((draft) => ({ ...draft, attempts: withoutAttempt(draft.attempts, attempt) })),
       clear: () => setSaved(EMPTY),
     }),
     [],
@@ -72,6 +87,23 @@ export function hasDrawnTeams({ players, teamCount, teams }: DraftGame): boolean
     drawnIds.size === players.length &&
     players.every(({ id }) => drawnIds.has(id))
   );
+}
+
+function changeUnlocks(
+  draft: DraftGame,
+  index: number,
+  change: (unlocks: DraftTeam["unlocks"]) => DraftTeam["unlocks"],
+): DraftGame {
+  return {
+    ...draft,
+    teams: draft.teams.map((team, position) =>
+      position === index ? { ...team, unlocks: change(team.unlocks) } : team,
+    ),
+  };
+}
+
+function withoutAttempt(attempts: CreateAttempt[], { gameId, game }: CreateAttempt): CreateAttempt[] {
+  return attempts.filter((other) => other.gameId !== gameId || other.game !== game);
 }
 
 function read(): DraftGame {

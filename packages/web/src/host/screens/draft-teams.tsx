@@ -1,4 +1,4 @@
-import type { PlayerDto } from "@scavenger-hunt/sdk";
+import type { PlayerDto, QuestSummaryDto } from "@scavenger-hunt/sdk";
 import { useState } from "react";
 import { BackButton } from "../../components/back-button";
 import { Band } from "../../components/band";
@@ -17,16 +17,27 @@ type DraftTeamsProps = {
   hostKey: string;
   forgetKey: () => void;
   draftGame: DraftGameState;
+  quests?: QuestSummaryDto[];
   refreshGames: () => Promise<void>;
+  onOverride: (teamIndex: number, questId?: string) => void;
   onCreated: (gameId: string) => void;
   onBack: () => void;
 };
 
-export function DraftTeams({ hostKey, forgetKey, draftGame, refreshGames, onCreated, onBack }: DraftTeamsProps) {
+export function DraftTeams({
+  hostKey,
+  forgetKey,
+  draftGame,
+  quests,
+  refreshGames,
+  onOverride,
+  onCreated,
+  onBack,
+}: DraftTeamsProps) {
   const { draft, fillTeams, renameTeam, movePlayer } = draftGame;
   const [moving, setMoving] = useState<PlayerDto>();
   const { draw, drawing, problem: drawProblem } = useTeamDraw(hostKey, forgetKey, fillTeams);
-  const { create, creating, problem: createProblem } = useCreateGame(hostKey, refreshGames, onCreated);
+  const { create, creating, problem: createProblem } = useCreateGame(hostKey, draftGame, refreshGames, onCreated);
 
   const busy = drawing || creating;
   const missing = findMissing(draft);
@@ -47,12 +58,19 @@ export function DraftTeams({ hostKey, forgetKey, draftGame, refreshGames, onCrea
         {drawProblem && <p role="alert">{drawProblem}</p>}
         <ul className={styles.teams}>
           {draft.teams.map((team, index) => (
-            <DraftTeam key={index} team={team} onRename={(name) => renameTeam(index, name)} onPick={setMoving} />
+            <DraftTeam
+              key={index}
+              team={team}
+              quests={quests}
+              onRename={(name) => renameTeam(index, name)}
+              onPick={setMoving}
+              onOverride={(questId) => onOverride(index, questId)}
+            />
           ))}
         </ul>
         {missing && <p role="status">{missing}</p>}
         {createProblem && <p role="alert">{createProblem}</p>}
-        <Button primary onDark disabled={missing !== undefined || busy} onClick={() => create(draft)}>
+        <Button primary onDark disabled={missing !== undefined || busy} onClick={create}>
           {creating ? "Creating game…" : "Create game"}
         </Button>
       </div>

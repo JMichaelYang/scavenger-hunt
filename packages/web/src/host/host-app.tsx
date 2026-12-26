@@ -1,16 +1,19 @@
 import { useEffect } from "react";
 import { Loading } from "../components/loading";
+import { ProblemNotice } from "../components/problem-notice";
 import { ComingSoon } from "./screens/coming-soon";
 import { DraftTeams } from "./screens/draft-teams";
 import { Game } from "./screens/game";
 import { Games } from "./screens/games";
 import { HostsOnly } from "./screens/hosts-only";
 import { NewGame } from "./screens/new-game";
+import { TaskOverride } from "./screens/task-override";
 import { hasDrawnTeams, useDraftGame } from "./state/use-draft-game";
 import { useGames } from "./state/use-games";
 import { useHostKey } from "./state/use-host-key";
 import { useHostPage } from "./state/use-host-page";
 import { useHunts } from "./state/use-hunts";
+import type { HuntList } from "./state/use-hunts";
 
 export function HostApp() {
   const [hostKey, forgetKey] = useHostKey();
@@ -24,6 +27,7 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
   const list = useGames(hostKey, forgetKey);
   const huntList = useHunts(hostKey, forgetKey);
   const draftGame = useDraftGame();
+  const draftHunt = huntList.hunts?.find((hunt) => hunt.id === draftGame.draft.huntId);
 
   switch (page.name) {
     case "games":
@@ -41,13 +45,16 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
         />
       );
     case "newTeams":
-      if (!hasDrawnTeams(draftGame.draft)) return <Leave goBack={goBack} />;
+      if (!hasDrawnTeams(draftGame.draft)) return <Leave key={page.name} goBack={goBack} />;
+      if (!huntList.hunts) return <HuntsPending huntList={huntList} />;
       return (
         <DraftTeams
           hostKey={hostKey}
           forgetKey={forgetKey}
           draftGame={draftGame}
+          quests={draftHunt?.quests}
           refreshGames={list.refresh}
+          onOverride={(teamIndex, questId) => open({ name: "taskOverride", teamIndex, questId })}
           onCreated={(gameId) => {
             replaceAll({ name: "game", gameId });
             draftGame.clear();
@@ -55,6 +62,34 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
           onBack={goBack}
         />
       );
+    case "taskOverride": {
+      const { teamIndex, questId } = page;
+      const team = hasDrawnTeams(draftGame.draft) ? draftGame.draft.teams[teamIndex] : undefined;
+      if (!team || (questId !== undefined && !team.unlocks[questId])) {
+        return <Leave key={page.name} goBack={goBack} />;
+      }
+      if (!huntList.hunts) return <HuntsPending huntList={huntList} />;
+      if (!draftHunt) return <Leave key={page.name} goBack={goBack} />;
+      return (
+        <TaskOverride
+          key={`${teamIndex}/${questId}`}
+          teamName={team.name.trim() || `team ${teamIndex + 1}`}
+          unlocks={team.unlocks}
+          hunt={draftHunt}
+          editing={questId}
+          onSave={(newQuestId, unlock) => {
+            if (questId !== undefined && questId !== newQuestId) draftGame.removeOverride(teamIndex, questId);
+            draftGame.setOverride(teamIndex, newQuestId, unlock);
+            goBack();
+          }}
+          onRemove={(oldQuestId) => {
+            draftGame.removeOverride(teamIndex, oldQuestId);
+            goBack();
+          }}
+          onBack={goBack}
+        />
+      );
+    }
     case "game":
       return (
         <Game
@@ -74,6 +109,10 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
     case "team":
       return <ComingSoon title="Team" backLabel="All teams" onBack={goBack} />;
   }
+}
+
+function HuntsPending({ huntList: { problem, load } }: { huntList: HuntList }) {
+  return problem ? <ProblemNotice problem={problem} tryAgain={load} /> : <Loading />;
 }
 
 function Leave({ goBack }: { goBack: () => void }) {

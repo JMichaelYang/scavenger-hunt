@@ -5,6 +5,7 @@ export type HostPage =
   | { name: "games" }
   | { name: "newGame" }
   | { name: "newTeams" }
+  | { name: "taskOverride"; teamIndex: number; questId?: string }
   | { name: "game"; gameId: string }
   | { name: "team"; gameId: string; teamId: string };
 
@@ -79,12 +80,18 @@ function putAboveGames(page: HostPage): void {
 
 function readPage(): HostPage {
   const [, , section, ...ids] = location.pathname.split("/");
-  if (section === "new") return { name: ids[0] === "teams" ? "newTeams" : "newGame" };
+  if (section === "new") return readNewGamePage(ids);
   if (section !== "games") return { name: "games" };
 
   const [gameId, teamId] = ids.map(decodeId);
   if (!gameId) return { name: "games" };
   return teamId ? { name: "team", gameId, teamId } : { name: "game", gameId };
+}
+
+function readNewGamePage([section, position, questId]: string[]): HostPage {
+  if (section !== "teams") return { name: "newGame" };
+  if (!position) return { name: "newTeams" };
+  return { name: "taskOverride", teamIndex: Number(position) - 1, questId: questId ? decodeId(questId) : undefined };
 }
 
 function toPath(page: HostPage): string {
@@ -95,6 +102,10 @@ function toPath(page: HostPage): string {
       return "/host/new";
     case "newTeams":
       return "/host/new/teams";
+    case "taskOverride": {
+      const path = `/host/new/teams/${page.teamIndex + 1}`;
+      return page.questId === undefined ? path : `${path}/${encodeURIComponent(page.questId)}`;
+    }
     case "game":
       return `/host/games/${encodeURIComponent(page.gameId)}`;
     case "team":
@@ -104,6 +115,7 @@ function toPath(page: HostPage): string {
 
 function getPageAbove(page: HostPage): HostPage {
   if (page.name === "newTeams") return { name: "newGame" };
+  if (page.name === "taskOverride") return { name: "newTeams" };
   return page.name === "team" ? { name: "game", gameId: page.gameId } : { name: "games" };
 }
 
