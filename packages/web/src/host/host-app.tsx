@@ -1,9 +1,9 @@
-import { Loading } from "../components/loading";
-import { ProblemNotice } from "../components/problem-notice";
-import styles from "./host-app.module.css";
+import { ComingSoon } from "./screens/coming-soon";
+import { Games } from "./screens/games";
 import { HostsOnly } from "./screens/hosts-only";
+import { useGames } from "./state/use-games";
 import { useHostKey } from "./state/use-host-key";
-import { useKeyCheck } from "./state/use-key-check";
+import { useHostPage } from "./state/use-host-page";
 
 export function HostApp() {
   const [hostKey, forgetKey] = useHostKey();
@@ -13,14 +13,17 @@ export function HostApp() {
 }
 
 function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () => void }) {
-  const { accepted, problem, check } = useKeyCheck(hostKey, forgetKey);
+  const { page, open, goBack } = useHostPage();
+  const list = useGames(hostKey, forgetKey);
 
-  if (accepted) {
-    return (
-      <main className={styles.screen}>
-        <h1 className={styles.title}>Games</h1>
-      </main>
-    );
+  switch (page.name) {
+    case "games":
+      return <Games list={list} onOpen={open} />;
+    case "newGame":
+      return <ComingSoon title="New game" backLabel="Games" onBack={goBack} />;
+    case "game":
+      return <ComingSoon title={page.gameId} backLabel="Games" onBack={goBack} />;
+    case "team":
+      return <ComingSoon title="Team" backLabel="All teams" onBack={goBack} />;
   }
-  return problem ? <ProblemNotice problem={problem} tryAgain={check} /> : <Loading />;
 }
