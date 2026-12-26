@@ -14,10 +14,16 @@ export function Hud({ points, secondsLeft, children }: HudProps) {
         <span className={styles.label}>Points</span>
         <span className={styles.points}>{points}</span>
       </div>
-      <div className={styles.time}>
-        <span className={styles.label}>Time left</span>
-        <span className={secondsLeft < LOW_SECONDS ? styles.low : styles.clock}>{formatTime(secondsLeft)}</span>
-      </div>
+      <TimeLeft secondsLeft={secondsLeft} />
+    </div>
+  );
+}
+
+export function TimeLeft({ secondsLeft }: { secondsLeft: number }) {
+  return (
+    <div className={styles.time}>
+      <span className={styles.label}>Time left</span>
+      <span className={secondsLeft > 0 && secondsLeft < LOW_SECONDS ? styles.low : styles.clock}>{formatTime(secondsLeft)}</span>
     </div>
   );
 }

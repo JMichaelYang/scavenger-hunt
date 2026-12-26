@@ -1,0 +1,11 @@
+.game {
+  margin: 0;
+  font: inherit;
+  text-align: right;
+}
+
+.end {
+  composes: number from "../../components/shared.module.css";
+  display: block;
+  font-size: 26px;
+}
