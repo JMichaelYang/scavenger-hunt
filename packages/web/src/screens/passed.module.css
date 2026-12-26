@@ -1,0 +1,60 @@
+.passed {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: 100dvh;
+  padding: max(24px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 19px;
+  font-weight: 600;
+  text-align: center;
+  overflow: hidden;
+}
+
+.passed:focus-visible {
+  outline: 4px solid var(--paper);
+  outline-offset: -8px;
+}
+
+.phrase {
+  composes: title from "../components/shared.module.css";
+  --edge: calc(var(--slant) * 3.4px);
+  padding: 58px var(--gutter);
+  background: var(--highlight);
+  clip-path: polygon(0 0, 100% var(--edge), 100% 100%, 0 calc(100% - var(--edge)));
+  color: var(--ink);
+  font-size: 54px;
+  animation: slam 0.35s cubic-bezier(0.2, 1.5, 0.5, 1);
+}
+
+.points {
+  composes: number from "../components/shared.module.css";
+  margin: 26px 0 6px;
+  color: var(--highlight);
+  font-size: 76px;
+}
+
+.task {
+  padding: 0 var(--gutter);
+}
+
+.back {
+  margin-top: 34px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@keyframes slam {
+  from {
+    transform: scale(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phrase {
+    animation: none;
+  }
+}

@@ -1,0 +1,9 @@
+.section {
+  padding: 0 var(--gutter) 24px;
+}
+
+.title {
+  composes: title from "../components/shared.module.css";
+  padding-bottom: 10px;
+  font-size: 20px;
+}

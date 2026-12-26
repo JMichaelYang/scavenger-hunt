@@ -1,6 +1,6 @@
 .screen {
   min-height: 100dvh;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
   background: var(--paper);
 }
 
@@ -40,4 +40,10 @@
   margin: 0;
   padding: 14px var(--gutter) 22px;
   font-size: 19px;
+}
+
+.pictures {
+  display: grid;
+  gap: 12px;
+  padding: 0 var(--gutter) 24px;
 }
