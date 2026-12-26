@@ -4,36 +4,64 @@ import styles from "./photo-tile.module.css";
 import { Viewer } from "./viewer";
 import type { MediaKind } from "./viewer";
 
-type PhotoTileProps = { kind: MediaKind; src: string; status?: PhotoStatus };
+type PhotoTileProps = {
+  kind: MediaKind;
+  src?: string;
+  broken?: boolean;
+  status?: PhotoStatus;
+  onError?: () => void;
+};
 
 export type PhotoStatus =
   | { type: "sending"; percent: number }
   | { type: "failed"; onRetry: () => void }
   | { type: "sent" };
 
-export function PhotoTile({ kind, src, status }: PhotoTileProps) {
+export function PhotoTile({ kind, src, broken = false, status, onError }: PhotoTileProps) {
   const [open, setOpen] = useState(false);
+  const [shownSrc, setShownSrc] = useState<string>();
+  const loading = !broken && (src === undefined || (kind === "photo" && shownSrc !== src));
 
   return (
     <div className={styles.tile}>
-      <button
-        type="button"
-        className={styles.open}
-        aria-label={`Open ${kind} full screen`}
-        onClick={() => setOpen(true)}
-      >
-        {kind === "video" ? (
-          <video className={styles.media} src={`${src}#t=0.001`} preload="metadata" muted playsInline />
-        ) : (
-          <img className={styles.media} src={src} alt="" />
-        )}
-      </button>
+      {loading && <div className={styles.loading} />}
+      {broken && <p className={styles.broken}>This {kind} can’t be shown</p>}
+      {src !== undefined && !broken && (
+        <button
+          type="button"
+          className={styles.open}
+          aria-label={`Open ${kind} full screen`}
+          onClick={() => setOpen(true)}
+        >
+          {kind === "video" ? (
+            <video
+              className={styles.media}
+              src={`${src}#t=0.001`}
+              preload="metadata"
+              muted
+              playsInline
+              onError={onError}
+            />
+          ) : (
+            <img
+              className={styles.media}
+              src={src}
+              alt=""
+              decoding="async"
+              onLoad={() => setShownSrc(src)}
+              onError={onError}
+            />
+          )}
+        </button>
+      )}
       {status && (
         <div className={styles.caption}>
           <Caption status={status} />
         </div>
       )}
-      {open && <Viewer kind={kind} src={src} onClose={() => setOpen(false)} />}
+      {open && src !== undefined && !broken && (
+        <Viewer kind={kind} src={src} onError={onError} onClose={() => setOpen(false)} />
+      )}
     </div>
   );
 }

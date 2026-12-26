@@ -6,17 +6,16 @@ import { Notice } from "./components/notice";
 import { ProblemMessage } from "./components/problem-message";
 import { Strip } from "./components/strip";
 import { Landing } from "./screens/landing";
-import { Over } from "./screens/over";
 import { PlayerSelect } from "./screens/player-select";
+import { Results } from "./screens/results";
 import { TaskList } from "./screens/task-list";
 import { TaskPage } from "./screens/task-page";
 import { Waiting } from "./screens/waiting";
 import { useGame } from "./state/use-game";
+import type { Game } from "./state/use-game";
 import { useOpenTask } from "./state/use-open-task";
 import { usePictureReady } from "./theme/use-picture-ready";
 import { useHuntTheme, useTheme } from "./theme/use-theme";
-
-type Game = ReturnType<typeof useGame>;
 
 export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string }) {
   const game = useGame(gameId, teamId);
@@ -69,7 +68,7 @@ function GameScreen({ game, team, fadeTo }: GameScreenProps) {
   }, [taskGone, closeTask]);
 
   if (!player) return <PlayerSelect team={team} onChoose={(id) => fadeTo(() => choosePlayer(id))} />;
-  if (stage === "over") return <Over onSwitchPlayer={switchPlayer} />;
+  if (stage === "over") return <Results game={game} playerName={player.name} teamId={team.id} onSwitchPlayer={switchPlayer} />;
   if (stage === "before" || team.endsAt === undefined) {
     return <Waiting playerName={player.name} teamName={team.name} onSwitchPlayer={switchPlayer} />;
   }

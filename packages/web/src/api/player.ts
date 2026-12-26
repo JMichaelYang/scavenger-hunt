@@ -7,6 +7,11 @@ export interface PlayerIds {
   playerId: string;
 }
 
+export interface MediaIds {
+  ownerTeamId: string;
+  mediaId: string;
+}
+
 export type AnswerInput = Parameters<PlayerClient["submitAnswer"]>[0];
 export type HintInput = Parameters<PlayerClient["buyHint"]>[0];
 
@@ -29,6 +34,11 @@ export async function buyHint(param: PlayerIds, json: HintInput) {
 
 export async function getStandings(param: PlayerIds) {
   const response = await player.standings.$get({ param });
+  return response.json();
+}
+
+export async function getMediaUrl(param: PlayerIds & MediaIds) {
+  const response = await player.media[":ownerTeamId"][":mediaId"].$get({ param });
   return response.json();
 }
 
