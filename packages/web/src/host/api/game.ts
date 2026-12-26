@@ -1,7 +1,15 @@
+import type { TeamSetupDto } from "@scavenger-hunt/sdk";
 import { createHostClient } from "./host-client";
+
+export type NewTeam = Omit<TeamSetupDto, "id">;
 
 export async function getOverview(hostKey: string, gameId: string) {
   const response = await openGame(hostKey).$get({ param: toParam(gameId) });
+  return response.json();
+}
+
+export async function createGame(hostKey: string, gameId: string, game: { huntId: string; teams: NewTeam[] }) {
+  const response = await openGame(hostKey).$post({ param: toParam(gameId), json: game });
   return response.json();
 }
 

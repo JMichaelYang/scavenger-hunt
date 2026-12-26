@@ -1,4 +1,4 @@
-import type { GameOverviewDto } from "@scavenger-hunt/sdk";
+import type { GameOverviewDto, HuntSummaryDto } from "@scavenger-hunt/sdk";
 import { useState } from "react";
 import { BackButton } from "../../components/back-button";
 import { Band } from "../../components/band";
@@ -12,21 +12,20 @@ import { HostScreen } from "../components/host-screen";
 import { StartLaterSheet } from "../components/start-later-sheet";
 import { StartNowSheet } from "../components/start-now-sheet";
 import type { HostGame } from "../state/use-host-game";
-import { useHuntDuration } from "../state/use-hunt-duration";
 import styles from "./ready.module.css";
 
 type ReadyProps = {
-  hostKey: string;
+  hunts?: HuntSummaryDto[];
   game: HostGame;
   overview: GameOverviewDto;
   onBack: () => void;
   onDeleted: () => void;
 };
 
-export function Ready({ hostKey, game, overview, onBack, onDeleted }: ReadyProps) {
+export function Ready({ hunts, game, overview, onBack, onDeleted }: ReadyProps) {
   const { id: gameId, huntId, huntName, startsAt, teams } = overview;
   const now = useNow();
-  const durationMs = useHuntDuration(hostKey, huntId);
+  const durationMs = hunts?.find(({ id }) => id === huntId)?.durationMs;
   const [sheet, setSheet] = useState<"now" | "later">();
 
   const starts = startsAt === undefined ? "Not started." : `Starts ${formatMoment(startsAt, now)}.`;

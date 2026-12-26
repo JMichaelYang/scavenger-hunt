@@ -8,11 +8,12 @@ export type HostPage =
   | { name: "game"; gameId: string }
   | { name: "team"; gameId: string; teamId: string };
 
-type HistoryEntry = { opened?: boolean; scroll?: number };
+type HistoryEntry = { depth?: number; scroll?: number };
 
 export function useHostPage() {
   const [page, setPage] = useState(readPage);
   const goingBack = useRef(false);
+  const replacement = useRef<HostPage>(undefined);
 
   const show = useCallback((next: HostPage, scroll = 0) => {
     flushSync(() => setPage(next));
@@ -22,6 +23,11 @@ export function useHostPage() {
   useEffect(() => {
     function showEntry() {
       goingBack.current = false;
+      if (replacement.current) {
+        putAboveGames(replacement.current);
+        replacement.current = undefined;
+        return;
+      }
       show(readPage(), readEntry().scroll);
     }
 
@@ -33,7 +39,7 @@ export function useHostPage() {
   const open = useCallback(
     (next: HostPage) => {
       history.replaceState({ ...readEntry(), scroll: window.scrollY } satisfies HistoryEntry, "");
-      history.pushState({ opened: true } satisfies HistoryEntry, "", toPath(next));
+      history.pushState({ depth: getDepth() + 1 } satisfies HistoryEntry, "", toPath(next));
       show(next);
     },
     [show],
@@ -41,7 +47,7 @@ export function useHostPage() {
 
   const goBack = useCallback(() => {
     if (goingBack.current) return;
-    if (readEntry().opened) {
+    if (getDepth() > 0) {
       goingBack.current = true;
       history.back();
       return;
@@ -51,7 +57,24 @@ export function useHostPage() {
     show(above);
   }, [show]);
 
-  return { page, open, goBack };
+  const replaceAll = useCallback(
+    (next: HostPage) => {
+      const depth = getDepth();
+      show(next);
+      if (depth === 0) return putAboveGames(next);
+      replacement.current = next;
+      goingBack.current = true;
+      history.go(-depth);
+    },
+    [show],
+  );
+
+  return { page, open, goBack, replaceAll };
+}
+
+function putAboveGames(page: HostPage): void {
+  if (readPage().name === "games") history.pushState({ depth: 1 } satisfies HistoryEntry, "", toPath(page));
+  else history.replaceState(null, "", toPath(page));
 }
 
 function readPage(): HostPage {
@@ -90,6 +113,10 @@ function decodeId(id: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+function getDepth(): number {
+  return readEntry().depth ?? 0;
 }
 
 function readEntry(): HistoryEntry {

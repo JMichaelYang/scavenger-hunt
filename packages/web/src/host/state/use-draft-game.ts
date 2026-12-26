@@ -42,6 +42,20 @@ export function useDraftGame() {
             players,
           })),
         })),
+      renameTeam: (index: number, name: string) =>
+        setSaved((draft) => ({
+          ...draft,
+          teams: draft.teams.map((team, position) => (position === index ? { ...team, name } : team)),
+        })),
+      movePlayer: (player: PlayerDto, toIndex: number) =>
+        setSaved((draft) => ({
+          ...draft,
+          teams: draft.teams.map((team, position) => {
+            const others = team.players.filter(({ id }) => id !== player.id);
+            return { ...team, players: position === toIndex ? [...others, player] : others };
+          }),
+        })),
+      clear: () => setSaved(EMPTY),
     }),
     [],
   );
