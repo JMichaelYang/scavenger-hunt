@@ -1,0 +1,12 @@
+.screen {
+  min-height: 100dvh;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  background: var(--ink);
+}
+
+.empty {
+  margin: 0;
+  padding: 24px var(--gutter);
+  color: var(--paper);
+  font-size: 19px;
+}

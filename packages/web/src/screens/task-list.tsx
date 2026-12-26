@@ -1,0 +1,49 @@
+import type { TeamProgressDto } from "@scavenger-hunt/sdk";
+import { GroupHeading } from "../components/group-heading";
+import { LinkButton } from "../components/link-button";
+import { TaskRow } from "../components/task-row";
+import { groupTasks } from "../state/group-tasks";
+import { useTheme } from "../theme/use-theme";
+import { GameHud } from "./game-hud";
+import styles from "./task-list.module.css";
+
+type TaskListProps = {
+  progress: TeamProgressDto;
+  endsAt: number;
+  playerName: string;
+  teamName: string;
+  onSwitchPlayer: () => void;
+  onOpen: (taskId: string) => void;
+};
+
+export function TaskList({ progress, endsAt, playerName, teamName, onSwitchPlayer, onOpen }: TaskListProps) {
+  const groups = groupTasks(progress, useTheme());
+
+  return (
+    <main className={styles.screen}>
+      <GameHud points={progress.score} endsAt={endsAt}>
+        <span>
+          {playerName}, {teamName}
+        </span>
+        <LinkButton onClick={onSwitchPlayer}>Not you?</LinkButton>
+      </GameHud>
+      {groups.length === 0 && <p className={styles.empty}>Your first tasks are on their way.</p>}
+      {groups.map(({ label, tasks, doneCount }) => (
+        <section key={label}>
+          <GroupHeading label={label} done={doneCount} total={tasks.length} />
+          {tasks.map(({ id, title, type, answerType, points, done }) => (
+            <TaskRow
+              key={id}
+              title={title}
+              type={type}
+              answerType={answerType}
+              points={points}
+              done={done}
+              onClick={() => onOpen(id)}
+            />
+          ))}
+        </section>
+      ))}
+    </main>
+  );
+}

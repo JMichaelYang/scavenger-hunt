@@ -1,14 +1,18 @@
 import type { TeamDetailsDto } from "@scavenger-hunt/sdk";
-import { useState } from "react";
-import { Button } from "./components/button";
+import { useEffect, useState } from "react";
 import { Fade } from "./components/fade";
+import { Loading } from "./components/loading";
 import { Notice } from "./components/notice";
 import { ProblemMessage } from "./components/problem-message";
 import { Strip } from "./components/strip";
 import { Landing } from "./screens/landing";
+import { Over } from "./screens/over";
 import { PlayerSelect } from "./screens/player-select";
+import { TaskList } from "./screens/task-list";
+import { TaskPage } from "./screens/task-page";
 import { Waiting } from "./screens/waiting";
 import { useGame } from "./state/use-game";
+import { useOpenTask } from "./state/use-open-task";
 import { usePictureReady } from "./theme/use-picture-ready";
 import { useHuntTheme, useTheme } from "./theme/use-theme";
 
@@ -36,7 +40,7 @@ export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string 
   const message = problem && <ProblemMessage problem={problem} tryAgain={refresh} />;
 
   if (!team || !pictureReady) {
-    return <Notice>{message ?? <p role="status">Loading…</p>}</Notice>;
+    return message ? <Notice>{message}</Notice> : <Loading />;
   }
   return (
     <>
@@ -54,17 +58,31 @@ export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string 
 type GameScreenProps = { game: Game; team: TeamDetailsDto; fadeTo: (change: () => void) => void };
 
 function GameScreen({ game, team, fadeTo }: GameScreenProps) {
-  const { stage, player, choosePlayer } = game;
+  const { stage, player, choosePlayer, progress } = game;
+  const { taskId, openTask, closeTask } = useOpenTask();
   const switchPlayer = () => fadeTo(() => choosePlayer(undefined));
 
+  const task = progress?.openQuests.find(({ id }) => id === taskId);
+  const taskGone = taskId !== undefined && (stage === "over" || (progress !== undefined && !task));
+  useEffect(() => {
+    if (taskGone) closeTask();
+  }, [taskGone, closeTask]);
+
   if (!player) return <PlayerSelect team={team} onChoose={(id) => fadeTo(() => choosePlayer(id))} />;
-  if (stage === "before") {
+  if (stage === "over") return <Over onSwitchPlayer={switchPlayer} />;
+  if (stage === "before" || team.endsAt === undefined) {
     return <Waiting playerName={player.name} teamName={team.name} onSwitchPlayer={switchPlayer} />;
   }
+  if (!progress) return <Loading />;
+  if (task) return <TaskPage task={task} score={progress.score} endsAt={team.endsAt} onBack={closeTask} />;
   return (
-    <Notice>
-      <h1>{team.name}</h1>
-      <Button onClick={switchPlayer}>Not you?</Button>
-    </Notice>
+    <TaskList
+      progress={progress}
+      endsAt={team.endsAt}
+      playerName={player.name}
+      teamName={team.name}
+      onSwitchPlayer={switchPlayer}
+      onOpen={openTask}
+    />
   );
 }
