@@ -6,7 +6,9 @@ import { ProblemMessage } from "../../components/problem-message";
 import { Strip } from "../../components/strip";
 import { HostScreen } from "../components/host-screen";
 import { useHostGame } from "../state/use-host-game";
+import { OpenAnswerContext } from "../state/use-open-answer";
 import { useSeenEvents } from "../state/use-seen-events";
+import { Answer } from "./answer";
 import styles from "./game.module.css";
 import { LiveGame } from "./live-game";
 import { Ready } from "./ready";
@@ -17,20 +19,24 @@ type GameProps = {
   forgetKey: () => void;
   gameId: string;
   teamId?: string;
+  submissionId?: string;
   hunts?: HuntSummaryDto[];
   onBack: () => void;
   onDeleted: () => void;
   onOpenTeam: (teamId: string) => void;
+  onOpenAnswer: (teamId: string, submissionId: string) => void;
 };
 
-export function Game({ hostKey, forgetKey, gameId, teamId, hunts, onBack, onDeleted, onOpenTeam }: GameProps) {
+export function Game(props: GameProps) {
+  const { hostKey, forgetKey, gameId, teamId, submissionId, hunts, onBack, onDeleted, onOpenTeam, onOpenAnswer } = props;
   const game = useHostGame(hostKey, forgetKey, gameId);
   const seenEvents = useSeenEvents(gameId, teamId);
   const { overview, stage, problem, refresh } = game;
+  const above = submissionId !== undefined ? "Back" : teamId === undefined ? "Games" : "All teams";
 
   if (problem && (!overview || !problem.canRetry)) {
     return (
-      <HostScreen top={<BackButton onClick={onBack}>{teamId === undefined ? "Games" : "All teams"}</BackButton>}>
+      <HostScreen top={<BackButton onClick={onBack}>{above}</BackButton>}>
         <Band title={gameId} color="waiting" />
         <div className={styles.problem}>
           <ProblemMessage problem={problem} tryAgain={refresh} />
@@ -43,8 +49,12 @@ export function Game({ hostKey, forgetKey, gameId, teamId, hunts, onBack, onDele
   const screen = { game, overview, onBack };
   return (
     <>
-      {teamId !== undefined ? (
-        <Team key={teamId} {...screen} teamId={teamId} seenEvents={seenEvents} />
+      {teamId !== undefined && submissionId !== undefined ? (
+        <Answer key={submissionId} {...screen} teamId={teamId} submissionId={submissionId} />
+      ) : teamId !== undefined ? (
+        <OpenAnswerContext value={(id) => onOpenAnswer(teamId, id)}>
+          <Team key={teamId} {...screen} teamId={teamId} seenEvents={seenEvents} />
+        </OpenAnswerContext>
       ) : stage === "before" ? (
         <Ready {...screen} hunts={hunts} onDeleted={onDeleted} />
       ) : (

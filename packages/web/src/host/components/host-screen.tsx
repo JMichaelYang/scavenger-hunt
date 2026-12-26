@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import styles from "./host-screen.module.css";
 
-export function HostScreen({ top, children }: { top?: ReactNode; children: ReactNode }) {
+type HostScreenProps = { top?: ReactNode; light?: boolean; children: ReactNode };
+
+export function HostScreen({ top, light = false, children }: HostScreenProps) {
   return (
-    <main className={styles.screen}>
+    <main className={light ? styles.light : styles.screen}>
       {top && <div className={styles.top}>{top}</div>}
       {children}
     </main>

@@ -7,7 +7,8 @@ export type HostPage =
   | { name: "newTeams" }
   | { name: "taskOverride"; teamIndex: number; questId?: string }
   | { name: "game"; gameId: string }
-  | { name: "team"; gameId: string; teamId: string };
+  | { name: "team"; gameId: string; teamId: string }
+  | { name: "answer"; gameId: string; teamId: string; submissionId: string };
 
 type HistoryEntry = { depth?: number; scroll?: number };
 
@@ -83,9 +84,10 @@ function readPage(): HostPage {
   if (section === "new") return readNewGamePage(ids);
   if (section !== "games") return { name: "games" };
 
-  const [gameId, teamId] = ids.map(decodeId);
+  const [gameId, teamId, submissionId] = ids.map(decodeId);
   if (!gameId) return { name: "games" };
-  return teamId ? { name: "team", gameId, teamId } : { name: "game", gameId };
+  if (!teamId) return { name: "game", gameId };
+  return submissionId ? { name: "answer", gameId, teamId, submissionId } : { name: "team", gameId, teamId };
 }
 
 function readNewGamePage([section, position, questId]: string[]): HostPage {
@@ -110,12 +112,15 @@ function toPath(page: HostPage): string {
       return `/host/games/${encodeURIComponent(page.gameId)}`;
     case "team":
       return `/host/games/${encodeURIComponent(page.gameId)}/${encodeURIComponent(page.teamId)}`;
+    case "answer":
+      return `${toPath(getPageAbove(page))}/${encodeURIComponent(page.submissionId)}`;
   }
 }
 
 function getPageAbove(page: HostPage): HostPage {
   if (page.name === "newTeams") return { name: "newGame" };
   if (page.name === "taskOverride") return { name: "newTeams" };
+  if (page.name === "answer") return { name: "team", gameId: page.gameId, teamId: page.teamId };
   return page.name === "team" ? { name: "game", gameId: page.gameId } : { name: "games" };
 }
 
