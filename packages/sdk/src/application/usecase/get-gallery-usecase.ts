@@ -10,6 +10,7 @@ import type { HuntRepo } from "../repo/hunt-repo";
 import type { PlayEventRepo } from "../repo/play-event-repo";
 import { loadGame } from "./util/load-game";
 import { getSubmittedMedia } from "./util/submitted-media";
+import { getSubmissionStatus } from "./util/team-progress";
 
 export class GetGalleryUseCase {
   private readonly huntRepo: HuntRepo;
@@ -38,6 +39,10 @@ export class GetGalleryUseCase {
     if (!viewerTeam.players.some(({ id }) => id === playerId)) return refuse("playerNotFound");
     if (!isOver(hunt, game, now)) return refuse("gameNotOver");
 
-    return succeed(game.teams.map((team) => toTeamGalleryDto(team, getSubmittedMedia(events, team.id))));
+    const statusChanges = events.filter((event) => event.type === "statusChanged");
+    const shownEvents = events.filter(
+      (event) => event.type !== "submitted" || getSubmissionStatus(hunt, event, statusChanges) !== "disqualified",
+    );
+    return succeed(game.teams.map((team) => toTeamGalleryDto(team, getSubmittedMedia(shownEvents, team.id))));
   }
 }

@@ -121,7 +121,7 @@ test("a host runs a game from drawing teams to the final standings", async () =>
   expect(await gallery.json()).toEqual({
     ok: true,
     value: [
-      { teamId: foxesId, teamName: "Foxes", media: [{ id: foxPhoto.mediaId, kind: "photo" }] },
+      { teamId: foxesId, teamName: "Foxes", media: [] },
       { teamId: owlsId, teamName: "Owls", media: [{ id: owlPhoto.mediaId, kind: "photo" }] },
     ],
   });

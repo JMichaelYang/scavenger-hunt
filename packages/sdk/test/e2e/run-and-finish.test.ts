@@ -8,7 +8,7 @@ import { failNextFileDeletion } from "./support/storage";
 
 const done = { ok: true, value: undefined };
 const accepted = { ok: true, value: { status: "accepted" } };
-const photo: AnswerDto = { type: "media", media: [{ id: "photo", kind: "photo" }] };
+const photo = { type: "media", media: [{ id: "photo", kind: "photo" }] } satisfies AnswerDto;
 
 async function getTeamOverview(host: HostClient, teamId: string): Promise<TeamOverviewDto> {
   const team = getValue(await host.getGameOverview()).teams.find(({ id }) => id === teamId);
@@ -153,6 +153,14 @@ test("the game runs over, ends in a tie, and a late disqualification changes the
   const bella = sdk.player(players.bella);
   const gina = sdk.player(players.gina);
   const redPhoto = { teamId: "red", mediaId: "photo" };
+  const redExtraPhoto = { teamId: "red", mediaId: "extra-photo" };
+  const photoAndExtra = {
+    type: "media",
+    media: [
+      { id: "photo", kind: "photo" },
+      { id: "extra-photo", kind: "photo" },
+    ],
+  } satisfies AnswerDto;
   const unsent = "ruby's unsent photo (1).jpg";
   const originalEnd = clock.now() + sampleHunt.durationMs;
 
@@ -167,10 +175,13 @@ test("the game runs over, ends in a tie, and a late disqualification changes the
   );
 
   expect(await uploadFile(ruby, "photo", photoFile)).toBe(200);
+  expect(await uploadFile(ruby, "extra-photo", photoFile)).toBe(200);
   expect(await uploadFile(ruby, unsent, photoFile)).toBe(200);
   expect(await uploadFile(bella, "photo", photoFile)).toBe(200);
   expect(await ruby.submitAnswer({ requestId: "ruby-1", questId: "first-red", answer: photo })).toEqual(accepted);
-  expect(await ruby.submitAnswer({ requestId: "ruby-2", questId: "first-blue", answer: photo })).toEqual(accepted);
+  expect(await ruby.submitAnswer({ requestId: "ruby-2", questId: "first-blue", answer: photoAndExtra })).toEqual(
+    accepted,
+  );
   expect(await bella.submitAnswer({ requestId: "bella-1", questId: "first-blue", answer: photo })).toEqual(accepted);
 
   clock.advance(sampleHunt.durationMs - 5 * MINUTE_MS);
@@ -199,12 +210,13 @@ test("the game runs over, ends in a tie, and a late disqualification changes the
     expect(standings).toHaveLength(tied.length);
     expect(standings).toEqual(expect.arrayContaining(tied));
   }
+  const fullGallery = [
+    { teamId: "red", teamName: "Red Team", media: photoAndExtra.media },
+    { teamId: "blue", teamName: "Blue Team", media: photo.media },
+    { teamId: "green", teamName: "Green Team", media: [] },
+  ];
   for (const player of [ruby, bella, gina]) {
-    expect(getValue(await player.getGallery())).toEqual([
-      { teamId: "red", teamName: "Red Team", media: [{ id: "photo", kind: "photo" }] },
-      { teamId: "blue", teamName: "Blue Team", media: [{ id: "photo", kind: "photo" }] },
-      { teamId: "green", teamName: "Green Team", media: [] },
-    ]);
+    expect(getValue(await player.getGallery())).toEqual(fullGallery);
     const { url } = getValue(await player.getMediaUrl(redPhoto));
     expect(await openFile(url)).toEqual(photoFile);
   }
@@ -230,6 +242,20 @@ test("the game runs over, ends in a tie, and a late disqualification changes the
       { place: 2, teamId: "red", teamName: "Red Team", score: 10 },
       { place: 3, teamId: "green", teamName: "Green Team", score: 0 },
     ]);
+    expect(getValue(await player.getGallery())).toEqual([
+      { teamId: "red", teamName: "Red Team", media: photo.media },
+      ...fullGallery.slice(1),
+    ]);
+  }
+  for (const client of [host, gina]) {
+    const { url } = getValue(await client.getMediaUrl(redExtraPhoto));
+    expect(await openFile(url)).toEqual(photoFile);
+  }
+
+  expect(await host.setSubmissionStatus({ requestId: "second-look", submissionId, status: "accepted" })).toEqual(done);
+  for (const player of [ruby, bella]) {
+    expect(getValue(await player.getStandings())).toEqual(expect.arrayContaining(tied));
+    expect(getValue(await player.getGallery())).toEqual(fullGallery);
   }
 
   const { url: oldPhotoUrl } = getValue(await host.getMediaUrl(redPhoto));
