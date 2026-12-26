@@ -3,8 +3,10 @@ import { createGame } from "../../../../server/test/e2e/support/create-game";
 import type { LocalServer } from "../../../../server/test/e2e/support/local-server";
 import { uploadFile } from "../../../../server/test/e2e/support/upload-file";
 
-const PIXEL =
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+export const PIXEL = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
 
 export async function createCancunGame(server: LocalServer) {
   const gameId = "beach-day";
@@ -40,7 +42,7 @@ export async function createCancunGame(server: LocalServer) {
     answerAsRival: (questId: string, text: string) => answer(cam, questId, { type: "text", text }),
     sendPhotoAsBen: async (questId: string) => {
       const mediaId = crypto.randomUUID();
-      const bytes = Uint8Array.from(Buffer.from(PIXEL, "base64"));
+      const bytes = Uint8Array.from(PIXEL);
       await uploadFile(server, ben, { mediaId, contentType: "image/png", bytes });
       await answer(ben, questId, { type: "media", media: [{ id: mediaId, kind: "photo" }] });
     },

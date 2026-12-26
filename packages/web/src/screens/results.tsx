@@ -1,17 +1,16 @@
-import type { MediaDto } from "@scavenger-hunt/sdk";
 import { GroupHeading } from "../components/group-heading";
 import { LinkButton } from "../components/link-button";
 import { Loading } from "../components/loading";
 import { Notice } from "../components/notice";
-import { PhotoTile } from "../components/photo-tile";
+import { PhotoGrid } from "../components/photo-grid";
 import { ProblemMessage } from "../components/problem-message";
 import { ScoreRow } from "../components/score-row";
 import { describePlace } from "../state/describe-place";
 import type { Game } from "../state/use-game";
-import { useMediaUrl } from "../state/use-media-url";
 import { useResults } from "../state/use-results";
 import { useTheme } from "../theme/use-theme";
 import styles from "./results.module.css";
+import { SentTile } from "./sent-tile";
 
 type ResultsProps = { game: Game; playerName: string; teamId: string; onSwitchPlayer: () => void };
 
@@ -51,11 +50,11 @@ export function Results({ game, playerName, teamId, onSwitchPlayer }: ResultsPro
         {teamsWithMedia.map(({ teamId: id, teamName, media }) => (
           <section key={id} className={styles.team}>
             <h3 className={styles.teamName}>{teamName}</h3>
-            <div className={styles.grid}>
+            <PhotoGrid>
               {media.map((item) => (
-                <GalleryTile key={item.id} media={item} teamId={id} getMediaUrl={game.getMediaUrl} />
+                <SentTile key={item.id} media={item} teamId={id} getMediaUrl={game.getMediaUrl} />
               ))}
-            </div>
+            </PhotoGrid>
           </section>
         ))}
       </section>
@@ -64,17 +63,5 @@ export function Results({ game, playerName, teamId, onSwitchPlayer }: ResultsPro
         <LinkButton onClick={onSwitchPlayer}>Not you?</LinkButton>
       </footer>
     </main>
-  );
-}
-
-type GalleryTileProps = { media: MediaDto; teamId: string; getMediaUrl: Game["getMediaUrl"] };
-
-function GalleryTile({ media, teamId, getMediaUrl }: GalleryTileProps) {
-  const { ref, url, broken, handleFileError } = useMediaUrl(getMediaUrl, teamId, media.id);
-
-  return (
-    <div ref={ref}>
-      <PhotoTile kind={media.kind} src={url} broken={broken} onError={handleFileError} />
-    </div>
   );
 }

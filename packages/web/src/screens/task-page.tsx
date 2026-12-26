@@ -3,9 +3,12 @@ import { BackButton } from "../components/back-button";
 import { Picture } from "../components/picture";
 import { useAnswer } from "../state/use-answer";
 import type { Game } from "../state/use-game";
+import { usePhotosPassed } from "../state/use-photos-passed";
+import type { Uploads } from "../state/use-uploads";
 import { useQuestType } from "../theme/use-theme";
 import { GameHud } from "./game-hud";
 import { Passed } from "./passed";
+import { PhotoAnswer } from "./photo-answer";
 import { TaskAnswer } from "./task-answer";
 import { TaskHints } from "./task-hints";
 import styles from "./task-page.module.css";
@@ -14,14 +17,18 @@ type TaskPageProps = {
   task: OpenQuestDto;
   progress: TeamProgressDto;
   endsAt: number;
+  teamId: string;
+  uploads: Uploads;
   onBack: () => void;
-} & Pick<Game, "submitAnswer" | "buyHint" | "refresh">;
+} & Pick<Game, "submitAnswer" | "buyHint" | "getMediaUrl" | "refresh">;
 
-export function TaskPage({ task, progress, endsAt, onBack, submitAnswer, buyHint, refresh }: TaskPageProps) {
+export function TaskPage(props: TaskPageProps) {
+  const { task, progress, endsAt, teamId, uploads, onBack, submitAnswer, buyHint, getMediaUrl, refresh } = props;
   const { label, color } = useQuestType(task.type);
   const { accepted, passed, field } = useAnswer(task.id, progress.submissions, submitAnswer);
+  const photosPassed = usePhotosPassed(task.id, progress.submissions, uploads.batches);
 
-  if (passed) return <Passed title={task.title} points={task.points} onBack={onBack} />;
+  if (passed || photosPassed) return <Passed title={task.title} points={task.points} onBack={onBack} />;
 
   return (
     <main className={styles.screen}>
@@ -52,7 +59,17 @@ export function TaskPage({ task, progress, endsAt, onBack, submitAnswer, buyHint
         buyHint={buyHint}
         refresh={refresh}
       />
-      <TaskAnswer answerType={task.answerType} accepted={accepted} field={field} />
+      {task.answerType === "media" ? (
+        <PhotoAnswer
+          taskId={task.id}
+          teamId={teamId}
+          submissions={progress.submissions}
+          uploads={uploads}
+          getMediaUrl={getMediaUrl}
+        />
+      ) : (
+        <TaskAnswer accepted={accepted} field={field} />
+      )}
     </main>
   );
 }

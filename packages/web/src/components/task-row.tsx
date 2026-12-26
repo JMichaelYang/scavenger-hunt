@@ -8,10 +8,11 @@ type TaskRowProps = {
   answerType: "text" | "media";
   points: number;
   done: boolean;
+  note?: string;
   onClick: () => void;
 };
 
-export function TaskRow({ title, type, answerType, points, done, onClick }: TaskRowProps) {
+export function TaskRow({ title, type, answerType, points, done, note, onClick }: TaskRowProps) {
   const { color } = useQuestType(type);
   const AnswerIcon = answerType === "media" ? CameraIcon : PencilIcon;
   const answerLabel = answerType === "media" ? "Photo or video" : "Type an answer";
@@ -26,7 +27,7 @@ export function TaskRow({ title, type, answerType, points, done, onClick }: Task
       {done ? <CheckIcon /> : <AnswerIcon />}
       <span>
         <span className={styles.title}>{title}</span>
-        <span className={styles.note}>{done ? "Done" : answerLabel}</span>
+        <span className={styles.note}>{note ?? (done ? "Done" : answerLabel)}</span>
       </span>
       <span className={styles.points}>
         {done && "+"}

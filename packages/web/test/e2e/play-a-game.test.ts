@@ -1,8 +1,8 @@
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { startLocalServer } from "../../../server/test/e2e/support/local-server";
 import type { LocalServer } from "../../../server/test/e2e/support/local-server";
-import { createCancunGame } from "./support/cancun-game";
+import { createCancunGame, PIXEL } from "./support/cancun-game";
 import { openPhone } from "./support/phone";
 import type { Phone } from "./support/phone";
 
@@ -140,26 +140,72 @@ test("a team plays a game on a phone", async () => {
   expect(await answer.count()).toBe(0);
   expect(await whoAreYou.count()).toBe(0);
 
+  await page.getByRole("button", { name: "All tasks" }).click();
+  const letters = page.getByRole("button", { name: "Find the big letters" });
+  await letters.click();
+  const reconnect = await dropFirstUpload(page);
+  await page.getByLabel("Take or choose a photo or video").setInputFiles([
+    { name: "whole-team.png", mimeType: "image/png", buffer: PIXEL },
+    { name: "sign.png", mimeType: "image/png", buffer: PIXEL },
+    { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("Bring water") },
+  ]);
+  await page.getByRole("alert").getByText("“notes.txt” isn’t a photo or video we can take.").waitFor();
+  await page.getByRole("alert").getByText("Didn’t send").waitFor();
+  await page.getByText("Sent", { exact: true }).waitFor();
+
+  await page.getByRole("button", { name: "All tasks" }).click();
+  await letters.getByText("Didn’t send").waitFor();
+  await letters.click();
+  await reconnect();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByRole("button", { name: "Task passed! +10 Find the big letters" }).click();
+  await page.getByText("2 of 4 done").waitFor();
+  await letters.getByText("Done").waitFor();
+
+  const photos = page.getByRole("button", { name: "Open photo full screen" });
+  await letters.click();
+  await page.getByText("Add another").waitFor();
+  await expect.poll(() => countShown(photos)).toBe(2);
+
   await game.sendPhotoAsBen("spot-an-iguana");
   await game.answerAsRival("good-beginnings", "smile");
   await game.end();
   await refresh(page);
   await page.getByRole("heading", { name: "Time’s up!" }).waitFor();
   await page.getByText("Foxes finished first.").waitFor();
-  await page.getByText("1Foxes23", { exact: true }).waitFor();
+  await page.getByText("1Foxes33", { exact: true }).waitFor();
   await page.getByText("2Iguanas20", { exact: true }).waitFor();
 
-  const photo = page.getByRole("button", { name: "Open photo full screen" });
-  await photo.click();
+  await expect.poll(() => countShown(photos)).toBe(3);
+  await photos.first().click();
   const fullScreen = page.getByRole("dialog", { name: "Picture" });
   await expect.poll(() => fullScreen.locator("img").evaluate(isShown)).toBe(true);
   await fullScreen.getByRole("button", { name: "Tap to close" }).click();
   await fullScreen.waitFor({ state: "detached" });
-  expect(await photo.locator("img").evaluate(isShown)).toBe(true);
+  expect(await countShown(photos)).toBe(3);
 });
 
 function isShown(image: Element) {
   return image instanceof HTMLImageElement && image.naturalWidth > 0;
+}
+
+async function countShown(photos: Locator) {
+  const images = await photos.locator("img").all();
+  const shown = await Promise.all(images.map((image) => image.evaluate(isShown)));
+  return shown.filter(Boolean).length;
+}
+
+async function dropFirstUpload(page: Page) {
+  const storage = "**/r2/s3/**";
+  let dropped: string | undefined;
+  await page.route(storage, (route) => {
+    const request = route.request();
+    if (request.method() !== "PUT") return route.continue();
+    const { pathname } = new URL(request.url());
+    dropped ??= pathname;
+    return pathname === dropped ? route.abort() : route.continue();
+  });
+  return () => page.unroute(storage);
 }
 
 function getScroll(page: Page) {
