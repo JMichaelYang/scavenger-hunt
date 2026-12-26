@@ -17,7 +17,8 @@ async function getTeamOverview(host: HostClient, teamId: string): Promise<TeamOv
 }
 
 test("the host watches both teams and corrects submissions without closing the quests they opened", async () => {
-  const { sdk, host } = await setUpGame({ started: true });
+  const { sdk, host, clock } = await setUpGame({ started: true });
+  const startedAt = clock.now();
   const ruby = sdk.player(players.ruby);
   const rory = sdk.player(players.rory);
   const bella = sdk.player(players.bella);
@@ -36,6 +37,7 @@ test("the host watches both teams and corrects submissions without closing the q
     })),
   );
 
+  clock.advance(MINUTE_MS);
   expect(await ruby.submitAnswer({ requestId: "ruby-photo", questId: "first-red", answer: photo })).toEqual(accepted);
   expect(await bella.submitAnswer({ requestId: "bella-photo", questId: "first-blue", answer: photo })).toEqual(
     accepted,
@@ -64,6 +66,15 @@ test("the host watches both teams and corrects submissions without closing the q
   const { url } = getValue(await host.getMediaUrl({ teamId: "red", mediaId: "photo" }));
   expect(await openFile(url)).toEqual(photoFile);
 
+  const feedAfterPassing = (await getTeamOverview(host, "red")).feed;
+  expect(feedAfterPassing).toMatchObject([
+    { type: "questsOpened", at: startedAt + MINUTE_MS, questIds: ["first-blue", "first-green", "text"] },
+    { type: "answerSubmitted", at: startedAt + MINUTE_MS, submissionId: "ruby-photo" },
+    { type: "questsOpened", at: startedAt, questIds: ["first-red"] },
+    { type: "gameStarted", at: startedAt },
+  ]);
+
+  clock.advance(MINUTE_MS);
   const openAfterPassing = ["first-red", "first-blue", "first-green", "text"];
   expect(await getOpenQuestIds(ruby)).toEqual(openAfterPassing);
   expect(
@@ -83,12 +94,14 @@ test("the host watches both teams and corrects submissions without closing the q
     expect(await getOpenQuestIds(player)).toEqual(openAfterPassing);
   }
 
+  clock.advance(MINUTE_MS);
   expect(await rory.submitAnswer({ requestId: "rory-photo", questId: "first-red", answer: photo })).toEqual(accepted);
   expect(getValue(await ruby.getProgress())).toMatchObject({
     score: 10,
     submissions: [{ status: "disqualified" }, { status: "accepted" }],
   });
 
+  clock.advance(MINUTE_MS);
   const blueSubmissionId = (await getTeamOverview(host, "blue")).progress.submissions[0]?.id ?? "";
   expect(
     await host.setSubmissionStatus({
@@ -120,11 +133,34 @@ test("the host watches both teams and corrects submissions without closing the q
   ).toEqual(done);
   expect(getValue(await ruby.getProgress()).score).toBe(90);
   expect(await getOpenQuestIds(ruby)).toEqual([...openAfterPassing, "media"]);
-  expect((await getTeamOverview(host, "blue")).progress.score).toBe(20);
+
+  const red = await getTeamOverview(host, "red");
+  expect(red.feed).toMatchObject([
+    { type: "questsOpened", questIds: ["media"] },
+    { type: "statusChanged", submissionId: wrongAnswer?.id, status: "accepted" },
+    { type: "answerSubmitted", submissionId: wrongAnswer?.id },
+    { type: "answerSubmitted", submissionId: "rory-photo" },
+    { type: "statusChanged", submissionId: "ruby-photo", status: "disqualified" },
+    ...feedAfterPassing,
+  ]);
+  expect(red.progress.submissions.map(({ id }) => id)).toEqual(["ruby-photo", "rory-photo", wrongAnswer?.id]);
+  const blue = await getTeamOverview(host, "blue");
+  expect(blue.progress.score).toBe(20);
+  expect(blue.feed.slice(0, 2)).toMatchObject([
+    { type: "statusChanged", submissionId: blueSubmissionId, status: "accepted" },
+    { type: "statusChanged", submissionId: blueSubmissionId, status: "disqualified" },
+  ]);
+  const ids = [...red.feed, ...blue.feed].map(({ id }) => id);
+  expect(new Set(ids).size).toBe(ids.length);
 });
 
 test("a team is stuck on its first quest, so the host opens another one and the team plays on", async () => {
-  const { sdk, host, clock } = await setUpGame({ started: true });
+  const { sdk, host, clock } = await setUpGame();
+  const startsAt = clock.now() + MINUTE_MS;
+  expect((await getTeamOverview(host, "blue")).feed).toEqual([]);
+  expect(await host.startGame({ startsAt })).toEqual(done);
+  expect((await getTeamOverview(host, "blue")).feed).toEqual([]);
+  clock.advance(MINUTE_MS);
   const bella = sdk.player(players.bella);
   const rescue = { requestId: "rescue", teamId: "blue", questId: "text" };
 
@@ -149,6 +185,25 @@ test("a team is stuck on its first quest, so the host opens another one and the 
   ]);
   expect(await getOpenQuestIds(sdk.player(players.ruby))).toEqual(["first-red"]);
 
+  expect(await bella.buyHint({ requestId: "bella-hint", questId: "text", hintId: "text-hint-1" })).toMatchObject({
+    ok: true,
+  });
+  const feedAfterHint = (await getTeamOverview(host, "blue")).feed;
+  expect(feedAfterHint).toMatchObject([
+    {
+      type: "hintBought",
+      at: openedAt + MINUTE_MS,
+      playerId: "bella",
+      questId: "text",
+      hintId: "text-hint-1",
+      cost: 3,
+    },
+    { type: "questOpenedByHost", at: openedAt, questId: "text" },
+    { type: "questsOpened", at: startsAt, questIds: ["first-blue"] },
+    { type: "gameStarted", at: startsAt },
+  ]);
+
+  clock.advance(MINUTE_MS);
   expect(
     await bella.submitAnswer({
       requestId: "bella-text",
@@ -158,7 +213,16 @@ test("a team is stuck on its first quest, so the host opens another one and the 
   ).toEqual(accepted);
   expect(await getOpenQuestIds(bella)).toEqual(["first-blue", "text", "media"]);
   expect(await bella.submitAnswer({ requestId: "bella-photo", questId: "media", answer: photo })).toEqual(accepted);
-  expect((await getTeamOverview(host, "blue")).progress.score).toBe(240);
+  expect((await getTeamOverview(host, "blue")).progress.score).toBe(237);
+
+  clock.advance(sampleHunt.durationMs);
+  expect((await getTeamOverview(host, "blue")).feed).toMatchObject([
+    { type: "questsOpened", at: startsAt + 30 * MINUTE_MS, questIds: ["timed"] },
+    { type: "questsOpened", questIds: ["media"] },
+    { type: "answerSubmitted", submissionId: "bella-photo" },
+    { type: "answerSubmitted", submissionId: "bella-text" },
+    ...feedAfterHint,
+  ]);
 });
 
 test("the game runs over, ends in a tie, and a late disqualification changes the standings", async () => {
