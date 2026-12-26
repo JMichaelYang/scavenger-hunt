@@ -24,7 +24,7 @@ export function Game({ hostKey, forgetKey, gameId, onBack, onDeleted }: GameProp
   if (problem && (!overview || !problem.canRetry)) {
     return (
       <HostScreen top={<BackButton onClick={onBack}>Games</BackButton>}>
-        <Band title={gameId} color="header" />
+        <Band title={gameId} color="waiting" />
         <div className={styles.problem}>
           <ProblemMessage problem={problem} tryAgain={refresh} />
         </div>
@@ -33,10 +33,10 @@ export function Game({ hostKey, forgetKey, gameId, onBack, onDeleted }: GameProp
   }
   if (!overview) return <Loading />;
 
-  const Screen = stage === "before" ? Ready : LiveGame;
+  const screen = { game, overview, onBack, onDeleted };
   return (
     <>
-      <Screen game={game} overview={overview} onBack={onBack} onDeleted={onDeleted} />
+      {stage === "before" ? <Ready {...screen} hostKey={hostKey} /> : <LiveGame {...screen} />}
       {problem && (
         <Strip>
           <ProblemMessage problem={problem} tryAgain={refresh} />

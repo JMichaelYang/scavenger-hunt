@@ -1,0 +1,35 @@
+.teams {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px var(--gutter);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.name {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.players {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.actions {
+  display: grid;
+  gap: 14px;
+  padding: 32px var(--gutter) 28px;
+}
