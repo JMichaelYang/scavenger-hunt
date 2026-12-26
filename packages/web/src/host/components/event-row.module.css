@@ -3,11 +3,19 @@
   flex-wrap: wrap;
   gap: 14px;
   align-items: center;
+  width: 100%;
   min-height: 64px;
   margin-top: 5px;
   padding: 14px var(--gutter);
+  border: 0;
   background: var(--done);
   color: var(--paper);
+  text-align: left;
+}
+
+button.row:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: -7px;
 }
 
 .quiet {
@@ -29,8 +37,8 @@
   line-height: 1.35;
 }
 
-.words p {
-  margin: 0;
+.words > span {
+  display: block;
 }
 
 .text {
@@ -54,7 +62,6 @@
 
 .points {
   composes: number from "../../components/shared.module.css";
-  margin: 0;
   font-size: 24px;
 }
 

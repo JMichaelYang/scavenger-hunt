@@ -93,13 +93,15 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
     }
     case "game":
     case "team":
+    case "answer":
       return (
         <Game
           key={page.gameId}
           hostKey={hostKey}
           forgetKey={forgetKey}
           gameId={page.gameId}
-          teamId={page.name === "team" ? page.teamId : undefined}
+          teamId={page.name === "game" ? undefined : page.teamId}
+          submissionId={page.name === "answer" ? page.submissionId : undefined}
           hunts={huntList.hunts}
           onBack={goBack}
           onDeleted={() => {
@@ -107,6 +109,7 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
             goBack();
           }}
           onOpenTeam={(teamId) => open({ name: "team", gameId: page.gameId, teamId })}
+          onOpenAnswer={(teamId, submissionId) => open({ name: "answer", gameId: page.gameId, teamId, submissionId })}
         />
       );
   }

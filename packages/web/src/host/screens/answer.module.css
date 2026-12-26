@@ -1,0 +1,38 @@
+.message {
+  margin: 0;
+  padding: 18px var(--gutter) 28px;
+}
+
+.media {
+  background: var(--ink);
+}
+
+.details {
+  display: grid;
+  gap: 14px;
+  padding: 18px var(--gutter) 28px;
+}
+
+.details p {
+  margin: 0;
+}
+
+.title {
+  composes: title from "../../components/shared.module.css";
+  font-size: 28px;
+}
+
+.details .sender {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.accepted {
+  color: var(--right);
+  font-weight: 700;
+}
+
+.turnedDown {
+  color: var(--wrong);
+  font-weight: 700;
+}

@@ -10,8 +10,6 @@ export function describeEvent(
 ): EventDescription {
   const findQuest = (questId: string | undefined) => quests.find(({ id }) => id === questId);
   const findSubmission = (submissionId: string) => team.progress.submissions.find(({ id }) => id === submissionId);
-  const findPlayer = (playerId: string | undefined) =>
-    team.players.find(({ id }) => id === playerId)?.name ?? "Someone";
 
   switch (event.type) {
     case "gameStarted":
@@ -29,14 +27,14 @@ export function describeEvent(
       const quest = findQuest(submission?.questId);
       const finished = quest && findFinish(team, quest.id)?.id === event.submissionId;
       return {
-        text: `${findPlayer(submission?.playerId)} ${describeAnswer(submission?.answer)}`,
+        text: `${getPlayerName(team, submission?.playerId)} ${describeAnswer(submission?.answer)}`,
         questTitle: quest?.title,
         points: finished ? quest.points : undefined,
       };
     }
     case "hintBought":
       return {
-        text: `${findPlayer(event.playerId)} bought a hint`,
+        text: `${getPlayerName(team, event.playerId)} bought a hint`,
         questTitle: findQuest(event.questId)?.title,
         points: -event.cost,
       };
@@ -53,6 +51,10 @@ export function describeEvent(
   }
 }
 
+export function getPlayerName(team: TeamOverviewDto, playerId: string | undefined): string {
+  return team.players.find(({ id }) => id === playerId)?.name ?? "Someone";
+}
+
 function describeAnswer(answer: AnswerDto | undefined): string {
   if (answer?.type === "text") return `answered “${answer.text}”`;
   if (answer?.type !== "media") return "sent an answer";
@@ -64,7 +66,7 @@ export function nameAnswer(answer: AnswerDto | undefined): string {
   return answer?.type === "media" ? nameMedia(answer.media) : "answer";
 }
 
-function nameMedia(media: MediaDto[]): string {
+export function nameMedia(media: MediaDto[]): string {
   const kinds = new Set(media.map(({ kind }) => kind));
   if (kinds.size > 1) return "photos and videos";
   const kind = kinds.has("video") ? "video" : "photo";

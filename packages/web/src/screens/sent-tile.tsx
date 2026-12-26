@@ -1,14 +1,14 @@
 import type { MediaDto } from "@scavenger-hunt/sdk";
 import { PhotoTile } from "../components/photo-tile";
 import type { PhotoStatus } from "../components/photo-tile";
-import type { Game } from "../state/use-game";
 import { useMediaUrl } from "../state/use-media-url";
+import type { GetMediaUrl } from "../state/use-media-url";
 
 type SentTileProps = {
   media: MediaDto;
   teamId: string;
   status?: PhotoStatus;
-  getMediaUrl: Game["getMediaUrl"];
+  getMediaUrl: GetMediaUrl;
 };
 
 export function SentTile({ media, teamId, status, getMediaUrl }: SentTileProps) {
