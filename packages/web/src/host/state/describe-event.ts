@@ -60,7 +60,7 @@ function describeAnswer(answer: AnswerDto | undefined): string {
   return `sent ${count === 1 ? "a" : count} ${nameMedia(answer.media)}`;
 }
 
-function nameAnswer(answer: AnswerDto | undefined): string {
+export function nameAnswer(answer: AnswerDto | undefined): string {
   return answer?.type === "media" ? nameMedia(answer.media) : "answer";
 }
 

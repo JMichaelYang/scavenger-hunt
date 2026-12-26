@@ -17,7 +17,7 @@ type TeamFeedProps = {
 export function TeamFeed({ game, overview, team, seenEvents }: TeamFeedProps) {
   const now = useNow();
   const { markShown } = seenEvents;
-  const { fresh, seen } = seenEvents.split(team);
+  const { fresh, seen } = seenEvents.split(team, overview);
 
   useEffect(() => {
     function markIfVisible() {

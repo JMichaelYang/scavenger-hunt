@@ -11,6 +11,7 @@ import { formatMoment } from "../components/format-moment";
 import { HostScreen } from "../components/host-screen";
 import { StartLaterSheet } from "../components/start-later-sheet";
 import { StartNowSheet } from "../components/start-now-sheet";
+import { toTeamLink } from "../state/to-team-link";
 import type { HostGame } from "../state/use-host-game";
 import styles from "./ready.module.css";
 
@@ -68,8 +69,4 @@ export function Ready({ hunts, game, overview, onBack, onDeleted }: ReadyProps) 
       )}
     </HostScreen>
   );
-}
-
-function toTeamLink(gameId: string, teamId: string): string {
-  return `${location.origin}/play/${encodeURIComponent(gameId)}/${encodeURIComponent(teamId)}`;
 }

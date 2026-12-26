@@ -1,4 +1,4 @@
-import type { GameSummaryDto, TeamEventDto, TeamOverviewDto } from "@scavenger-hunt/sdk";
+import type { GameOverviewDto, GameSummaryDto, TeamEventDto, TeamOverviewDto } from "@scavenger-hunt/sdk";
 import { useCallback, useEffect, useState } from "react";
 
 const KEY_PREFIX = "seen-events:";
@@ -22,9 +22,12 @@ export function useSeenEvents(gameId: string, openTeamId: string | undefined) {
     [gameId],
   );
 
-  function split({ id: teamId, feed }: TeamOverviewDto) {
+  function split({ id: teamId, feed }: TeamOverviewDto, { startsAt }: GameOverviewDto) {
     const seenIds = new Set(visit.seen[teamId]);
-    const isNew = ({ id, type }: TeamEventDto) => !seenIds.has(id) && !NEVER_NEW.includes(type);
+    const isNew = ({ id, type, at }: TeamEventDto) => {
+      const openedAtStart = type === "questsOpened" && at === startsAt;
+      return !seenIds.has(id) && !NEVER_NEW.includes(type) && !openedAtStart;
+    };
     return { fresh: feed.filter(isNew), seen: feed.filter((event) => !isNew(event)) };
   }
 

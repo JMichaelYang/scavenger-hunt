@@ -7,6 +7,7 @@ import type { HostGame } from "../state/use-host-game";
 import { useRememberedTab } from "../state/use-remembered-tab";
 import type { SeenEvents } from "../state/use-seen-events";
 import { TeamFeed } from "./team-feed";
+import { TeamTasks } from "./team-tasks";
 import styles from "./team.module.css";
 
 const TABS = { feed: "What happened", tasks: "Tasks" };
@@ -51,7 +52,7 @@ export function Team({ game, overview, teamId, seenEvents, onBack }: TeamProps) 
         {tab === "feed" ? (
           <TeamFeed game={game} overview={overview} team={team} seenEvents={seenEvents} />
         ) : (
-          <p className={styles.message}>This page isn’t ready yet.</p>
+          <TeamTasks game={game} overview={overview} team={team} />
         )}
       </div>
     </HostScreen>

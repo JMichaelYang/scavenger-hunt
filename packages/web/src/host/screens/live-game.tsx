@@ -33,7 +33,7 @@ export function LiveGame({ game, overview, seenEvents, onBack, onDeleted, onOpen
           key={team.id}
           team={team}
           overview={overview}
-          newCount={seenEvents.split(team).fresh.length}
+          newCount={seenEvents.split(team, overview).fresh.length}
           now={now}
           onClick={() => onOpenTeam(team.id)}
         />
