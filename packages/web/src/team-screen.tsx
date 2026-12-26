@@ -57,7 +57,7 @@ export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string 
 type GameScreenProps = { game: Game; team: TeamDetailsDto; fadeTo: (change: () => void) => void };
 
 function GameScreen({ game, team, fadeTo }: GameScreenProps) {
-  const { stage, player, choosePlayer, progress } = game;
+  const { stage, player, choosePlayer, progress, submitAnswer, buyHint, refresh } = game;
   const { taskId, openTask, closeTask } = useOpenTask();
   const switchPlayer = () => fadeTo(() => choosePlayer(undefined));
 
@@ -73,7 +73,20 @@ function GameScreen({ game, team, fadeTo }: GameScreenProps) {
     return <Waiting playerName={player.name} teamName={team.name} onSwitchPlayer={switchPlayer} />;
   }
   if (!progress) return <Loading />;
-  if (task) return <TaskPage task={task} score={progress.score} endsAt={team.endsAt} onBack={closeTask} />;
+  if (task) {
+    return (
+      <TaskPage
+        key={task.id}
+        task={task}
+        progress={progress}
+        endsAt={team.endsAt}
+        onBack={closeTask}
+        submitAnswer={submitAnswer}
+        buyHint={buyHint}
+        refresh={refresh}
+      />
+    );
+  }
   return (
     <TaskList
       progress={progress}

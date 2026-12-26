@@ -1,0 +1,9 @@
+.right {
+  margin: 0 0 12px;
+  color: var(--right);
+  font-weight: 700;
+}
+
+.text {
+  margin: 0 0 12px;
+}

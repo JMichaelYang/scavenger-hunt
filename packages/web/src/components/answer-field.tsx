@@ -5,12 +5,13 @@ import { Button } from "./button";
 type AnswerFieldProps = {
   value: string;
   wrong: boolean;
+  problem?: string;
   sending: boolean;
   onChange: (value: string) => void;
   onSubmit: () => void;
 };
 
-export function AnswerField({ value, wrong, sending, onChange, onSubmit }: AnswerFieldProps) {
+export function AnswerField({ value, wrong, problem, sending, onChange, onSubmit }: AnswerFieldProps) {
   const inputId = useId();
   const messageId = useId();
 
@@ -41,9 +42,18 @@ export function AnswerField({ value, wrong, sending, onChange, onSubmit }: Answe
           Not quite. Have another go.
         </p>
       )}
+      {problem && (
+        <p ref={scrollToMiddle} role="alert" className={styles.message}>
+          {problem}
+        </p>
+      )}
       <Button type="submit" primary disabled={sending}>
         Send answer
       </Button>
     </form>
   );
+}
+
+function scrollToMiddle(element: HTMLElement | null) {
+  element?.scrollIntoView({ block: "center" });
 }

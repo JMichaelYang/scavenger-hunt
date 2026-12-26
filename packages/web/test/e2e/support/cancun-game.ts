@@ -37,7 +37,6 @@ export async function createCancunGame(server: LocalServer) {
       const started = await response.json();
       if (!started.ok) throw new Error(started.reason);
     },
-    answerAsBen: (questId: string, text: string) => answer(ben, questId, { type: "text", text }),
     answerAsRival: (questId: string, text: string) => answer(cam, questId, { type: "text", text }),
     sendPhotoAsBen: async (questId: string) => {
       const mediaId = crypto.randomUUID();

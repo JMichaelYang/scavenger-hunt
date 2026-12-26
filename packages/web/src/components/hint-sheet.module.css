@@ -27,3 +27,9 @@
 .text {
   margin: 0 0 6px;
 }
+
+.problem {
+  composes: text;
+  color: var(--wrong);
+  font-weight: 700;
+}
