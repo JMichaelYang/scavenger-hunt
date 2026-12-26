@@ -1,0 +1,18 @@
+.photos {
+  margin-bottom: 12px;
+}
+
+.note {
+  margin: 0 0 12px;
+}
+
+.problem {
+  margin: 0 0 12px;
+  color: var(--wrong);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.retry {
+  margin-bottom: 12px;
+}

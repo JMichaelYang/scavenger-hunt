@@ -1,5 +1,6 @@
 import type { TeamDetailsDto } from "@scavenger-hunt/sdk";
 import { useEffect, useState } from "react";
+import { Button } from "./components/button";
 import { Fade } from "./components/fade";
 import { Loading } from "./components/loading";
 import { Notice } from "./components/notice";
@@ -11,14 +12,19 @@ import { Results } from "./screens/results";
 import { TaskList } from "./screens/task-list";
 import { TaskPage } from "./screens/task-page";
 import { Waiting } from "./screens/waiting";
+import { REFUSALS } from "./state/messages";
+import { getSendingState } from "./state/uploads";
 import { useGame } from "./state/use-game";
 import type { Game } from "./state/use-game";
 import { useOpenTask } from "./state/use-open-task";
+import { useUploads } from "./state/use-uploads";
+import type { Uploads } from "./state/use-uploads";
 import { usePictureReady } from "./theme/use-picture-ready";
 import { useHuntTheme, useTheme } from "./theme/use-theme";
 
 export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string }) {
   const game = useGame(gameId, teamId);
+  const uploads = useUploads(game);
   const { team, problem, refresh } = game;
   const themeReady = useHuntTheme(team?.huntId);
   const { pictures } = useTheme();
@@ -44,7 +50,7 @@ export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string 
   return (
     <>
       {started ? (
-        <GameScreen game={game} team={team} fadeTo={fadeTo} />
+        <GameScreen game={game} uploads={uploads} team={team} fadeTo={fadeTo} />
       ) : (
         <Landing huntName={team.huntName} onStart={() => fadeTo(() => setStarted(true))} />
       )}
@@ -54,10 +60,15 @@ export function TeamScreen({ gameId, teamId }: { gameId: string; teamId: string 
   );
 }
 
-type GameScreenProps = { game: Game; team: TeamDetailsDto; fadeTo: (change: () => void) => void };
+type GameScreenProps = {
+  game: Game;
+  uploads: Uploads;
+  team: TeamDetailsDto;
+  fadeTo: (change: () => void) => void;
+};
 
-function GameScreen({ game, team, fadeTo }: GameScreenProps) {
-  const { stage, player, choosePlayer, progress, submitAnswer, buyHint, refresh } = game;
+function GameScreen({ game, uploads, team, fadeTo }: GameScreenProps) {
+  const { stage, player, choosePlayer, progress, submitAnswer, buyHint, getMediaUrl, refresh } = game;
   const { taskId, openTask, closeTask } = useOpenTask();
   const switchPlayer = () => fadeTo(() => choosePlayer(undefined));
 
@@ -68,7 +79,19 @@ function GameScreen({ game, team, fadeTo }: GameScreenProps) {
   }, [taskGone, closeTask]);
 
   if (!player) return <PlayerSelect team={team} onChoose={(id) => fadeTo(() => choosePlayer(id))} />;
-  if (stage === "over") return <Results game={game} playerName={player.name} teamId={team.id} onSwitchPlayer={switchPlayer} />;
+  if (stage === "over") {
+    return (
+      <>
+        <Results game={game} playerName={player.name} teamId={team.id} onSwitchPlayer={switchPlayer} />
+        {getSendingState(uploads.batches) === "failed" && (
+          <Strip>
+            <p role="status">{REFUSALS.gameNotRunning} Your last photos didn’t send.</p>
+            <Button onClick={uploads.discardFailed}>OK</Button>
+          </Strip>
+        )}
+      </>
+    );
+  }
   if (stage === "before" || team.endsAt === undefined) {
     return <Waiting playerName={player.name} teamName={team.name} onSwitchPlayer={switchPlayer} />;
   }
@@ -80,9 +103,12 @@ function GameScreen({ game, team, fadeTo }: GameScreenProps) {
         task={task}
         progress={progress}
         endsAt={team.endsAt}
+        teamId={team.id}
+        uploads={uploads}
         onBack={closeTask}
         submitAnswer={submitAnswer}
         buyHint={buyHint}
+        getMediaUrl={getMediaUrl}
         refresh={refresh}
       />
     );
@@ -90,6 +116,7 @@ function GameScreen({ game, team, fadeTo }: GameScreenProps) {
   return (
     <TaskList
       progress={progress}
+      batches={uploads.batches}
       endsAt={team.endsAt}
       playerName={player.name}
       teamName={team.name}

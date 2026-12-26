@@ -13,6 +13,7 @@ export interface MediaIds {
 }
 
 export type AnswerInput = Parameters<PlayerClient["submitAnswer"]>[0];
+export type UploadInput = Parameters<PlayerClient["startUpload"]>[0];
 export type HintInput = Parameters<PlayerClient["buyHint"]>[0];
 
 const player = client.api.games[":gameId"].teams[":teamId"].players[":playerId"];
@@ -24,6 +25,11 @@ export async function getProgress(param: PlayerIds) {
 
 export async function submitAnswer(param: PlayerIds, json: AnswerInput) {
   const response = await player.answers.$post({ param, json });
+  return response.json();
+}
+
+export async function startUpload(param: PlayerIds, json: UploadInput) {
+  const response = await player.uploads.$post({ param, json });
   return response.json();
 }
 

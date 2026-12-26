@@ -66,8 +66,15 @@
   font-weight: 600;
 }
 
-.retry {
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   margin: 0 -4px -8px;
+  font-size: 14px;
+}
+
+.retry {
   color: var(--highlight);
 }
 

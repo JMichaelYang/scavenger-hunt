@@ -14,7 +14,7 @@ type PhotoTileProps = {
 
 export type PhotoStatus =
   | { type: "sending"; percent: number }
-  | { type: "failed"; onRetry: () => void }
+  | { type: "failed"; onRetry: () => void; onLeaveOut: () => void }
   | { type: "sent" };
 
 export function PhotoTile({ kind, src, broken = false, status, onError }: PhotoTileProps) {
@@ -72,8 +72,11 @@ function Caption({ status }: { status: PhotoStatus }) {
     return (
       <>
         <span role="alert">Didn’t send</span>
-        <div className={styles.retry}>
-          <LinkButton onClick={status.onRetry}>Try again</LinkButton>
+        <div className={styles.choices}>
+          <span className={styles.retry}>
+            <LinkButton onClick={status.onRetry}>Try again</LinkButton>
+          </span>
+          <LinkButton onClick={status.onLeaveOut}>Leave it out</LinkButton>
         </div>
       </>
     );
