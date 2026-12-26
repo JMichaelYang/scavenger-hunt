@@ -1,0 +1,9 @@
+.feed {
+  padding-bottom: 32px;
+}
+
+.empty {
+  margin: 0;
+  padding: 0 var(--gutter) 8px;
+  font-weight: 600;
+}

@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { Loading } from "../components/loading";
 import { ProblemNotice } from "../components/problem-notice";
-import { ComingSoon } from "./screens/coming-soon";
 import { DraftTeams } from "./screens/draft-teams";
 import { Game } from "./screens/game";
 import { Games } from "./screens/games";
@@ -14,6 +13,7 @@ import { useHostKey } from "./state/use-host-key";
 import { useHostPage } from "./state/use-host-page";
 import { useHunts } from "./state/use-hunts";
 import type { HuntList } from "./state/use-hunts";
+import { useForgetDeletedGames } from "./state/use-seen-events";
 
 export function HostApp() {
   const [hostKey, forgetKey] = useHostKey();
@@ -28,6 +28,7 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
   const huntList = useHunts(hostKey, forgetKey);
   const draftGame = useDraftGame();
   const draftHunt = huntList.hunts?.find((hunt) => hunt.id === draftGame.draft.huntId);
+  useForgetDeletedGames(list.games);
 
   switch (page.name) {
     case "games":
@@ -91,12 +92,14 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
       );
     }
     case "game":
+    case "team":
       return (
         <Game
           key={page.gameId}
           hostKey={hostKey}
           forgetKey={forgetKey}
           gameId={page.gameId}
+          teamId={page.name === "team" ? page.teamId : undefined}
           hunts={huntList.hunts}
           onBack={goBack}
           onDeleted={() => {
@@ -106,8 +109,6 @@ function HostScreens({ hostKey, forgetKey }: { hostKey: string; forgetKey: () =>
           onOpenTeam={(teamId) => open({ name: "team", gameId: page.gameId, teamId })}
         />
       );
-    case "team":
-      return <ComingSoon title="Team" backLabel="All teams" onBack={goBack} />;
   }
 }
 

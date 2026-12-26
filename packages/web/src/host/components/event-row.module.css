@@ -1,0 +1,75 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  min-height: 64px;
+  margin-top: 5px;
+  padding: 14px var(--gutter);
+  background: var(--done);
+  color: var(--paper);
+}
+
+.quiet {
+  min-height: 0;
+  padding-block: 10px;
+  background: none;
+}
+
+.new {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.words {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.words p {
+  margin: 0;
+}
+
+.text {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.quiet .text {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.flag {
+  color: var(--header);
+}
+
+.new .flag {
+  color: var(--wrong);
+}
+
+.points {
+  composes: number from "../../components/shared.module.css";
+  margin: 0;
+  font-size: 24px;
+}
+
+.accept {
+  flex: none;
+}
+
+.accept button {
+  min-height: 48px;
+  padding: 6px 14px;
+  font-size: 16px;
+}
+
+.problem {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
+}

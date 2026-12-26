@@ -1,0 +1,24 @@
+.tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-top: -1px;
+}
+
+.tab {
+  min-height: 52px;
+  border: 0;
+  background: var(--done);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+.tab:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: -7px;
+}

@@ -3,6 +3,7 @@ import type {
   CreateGameRefusalDto,
   DeleteGameRefusalDto,
   GetGameOverviewRefusalDto,
+  SetSubmissionStatusRefusalDto,
   StartGameRefusalDto,
 } from "@scavenger-hunt/sdk";
 
@@ -11,7 +12,8 @@ export type HostRefusal =
   | GetGameOverviewRefusalDto
   | StartGameRefusalDto
   | ChangeGameEndRefusalDto
-  | DeleteGameRefusalDto;
+  | DeleteGameRefusalDto
+  | SetSubmissionStatusRefusalDto;
 
 export const HOST_REFUSALS: Record<HostRefusal, string> = {
   huntNotFound: "We can’t find this hunt. Go back and pick another one.",
@@ -24,4 +26,5 @@ export const HOST_REFUSALS: Record<HostRefusal, string> = {
   notStarted: "This game hasn’t started yet.",
   endInPast: "That time has already passed. Try again.",
   gameRunning: "This game is running. End it before you delete it.",
+  submissionNotFound: "We can’t find this answer any more.",
 };

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import type { MediaIds } from "../api/player";
 import { createTurns } from "./take-turn";
-import type { Game } from "./use-game";
 
 const NEAR_SCREEN = "400px 0px";
 const RETRY_MS = 5000;
@@ -8,9 +8,11 @@ const MAX_AT_ONCE = 4;
 
 const takeTurn = createTurns(MAX_AT_ONCE);
 
+export type GetMediaUrl = (media: MediaIds) => Promise<{ ok: true; value: { url: string } } | { ok: false }>;
+
 type MediaFile = { url?: string; failedOnce: boolean; broken: boolean };
 
-export function useMediaUrl(getMediaUrl: Game["getMediaUrl"], ownerTeamId: string, mediaId: string) {
+export function useMediaUrl(getMediaUrl: GetMediaUrl, ownerTeamId: string, mediaId: string) {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [file, setFile] = useState<MediaFile>({ failedOnce: false, broken: false });
