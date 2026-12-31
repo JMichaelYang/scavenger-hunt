@@ -1,7 +1,7 @@
 .picture {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   padding: 0;
   border: 3px solid var(--ink);
   border-radius: 0;

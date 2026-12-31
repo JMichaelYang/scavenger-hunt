@@ -27,6 +27,10 @@
   font-weight: 600;
 }
 
+.details .description {
+  white-space: pre-line;
+}
+
 .accepted {
   color: var(--right);
   font-weight: 700;
