@@ -108,7 +108,7 @@ function withoutAttempt(attempts: CreateAttempt[], { gameId, game }: CreateAttem
 
 function read(): DraftGame {
   try {
-    return { ...EMPTY, ...JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "{}") };
+    return { ...EMPTY, ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") };
   } catch {
     return EMPTY;
   }
@@ -116,7 +116,7 @@ function read(): DraftGame {
 
 function write(draft: DraftGame): void {
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
   } catch (error) {
     console.warn("This phone can’t remember the new game", error);
   }

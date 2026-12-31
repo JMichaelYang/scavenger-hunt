@@ -65,6 +65,11 @@ test("a host runs a game on one phone while a team plays it on another", async (
   await host.getByRole("button", { name: "Save" }).click();
   await foxes.getByRole("button", { name: "Catch of the day Opens after Look closer" }).waitFor();
 
+  const laterTab = await host.context().newPage();
+  await laterTab.goto("/host/new/teams");
+  await laterTab.getByRole("button", { name: "Catch of the day Opens after Look closer" }).waitFor();
+  await laterTab.close();
+
   await host.getByRole("button", { name: "Create game" }).click();
   await host.getByRole("heading", { name: "beach-day" }).waitFor();
   const foxesLink = await copyTeamLink(host, "Foxes");
