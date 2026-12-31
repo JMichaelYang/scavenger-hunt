@@ -34,7 +34,7 @@ test("a host runs a game on one phone while a team plays it on another", async (
   await noGames.waitFor();
 
   await host.getByRole("button", { name: "New game" }).click();
-  await host.getByRole("radio", { name: "Lost in Cancun" }).check();
+  await host.getByRole("radio", { name: "Lost in Cancun demo" }).check();
   await host.getByRole("textbox", { name: "Game name" }).fill("Beach day");
   await host.getByText("Players see beach-day in their link.").waitFor();
   for (const name of ["Ana", "Ben", "Cam"]) {
@@ -74,7 +74,7 @@ test("a host runs a game on one phone while a team plays it on another", async (
   await page.getByRole("alert").getByText("We can’t find this team").waitFor();
 
   await page.goto(foxesLink);
-  const landing = page.getByRole("button", { name: "Lost in Cancun Tap to start" });
+  const landing = page.getByRole("button", { name: "Lost in Cancun demo Tap to start" });
   const teamName = page.getByRole("heading", { name: "Foxes" });
   const whoAreYou = page.getByRole("heading", { name: "Who are you?" });
   await landing.click();
