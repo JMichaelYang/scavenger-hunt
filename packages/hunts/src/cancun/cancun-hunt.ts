@@ -141,7 +141,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 10,
       answer: { type: "media" },
-      unlock: afterAnyStartingTask,
+      unlock: { type: "atStart" },
       hints: [],
     },
     {
@@ -152,7 +152,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 10,
       answer: { type: "media" },
-      unlock: afterAnyStartingTask,
+      unlock: { type: "atStart" },
       hints: [],
     },
     {
@@ -164,7 +164,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 10,
       answer: { type: "media" },
-      unlock: afterAnyStartingTask,
+      unlock: { type: "atStart" },
       hints: [],
     },
     {
@@ -175,7 +175,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 10,
       answer: { type: "media" },
-      unlock: afterAnyStartingTask,
+      unlock: { type: "atStart" },
       hints: [],
     },
     {
@@ -186,7 +186,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 10,
       answer: { type: "media" },
-      unlock: afterAnyStartingTask,
+      unlock: { type: "atStart" },
       hints: [],
     },
     {
@@ -197,7 +197,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 10,
       answer: { type: "media" },
-      unlock: afterAnyStartingTask,
+      unlock: { type: "atStart" },
       hints: [],
     },
     {
