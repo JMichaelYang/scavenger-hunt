@@ -55,7 +55,7 @@ export function Answer({ game, overview, teamId, submissionId, onBack }: AnswerP
             {getPlayerName(team, submission.playerId)}, {team.name}, {formatAge(submission.submittedAt, now)}
           </p>
         </div>
-        <p>{quest.description}</p>
+        <p className={styles.description}>{quest.description}</p>
         {quest.images.map((image) => (
           <Picture key={image} src={image} />
         ))}
