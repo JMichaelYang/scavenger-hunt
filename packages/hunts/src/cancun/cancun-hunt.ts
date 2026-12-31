@@ -18,7 +18,7 @@ const afterAnyStartingTask: QuestUnlockDto = {
   count: 1,
 };
 
-const afterOneHour: QuestUnlockDto = { type: "afterGameStart", durationMs: 60 * 60_000 };
+const afterHalfAnHour: QuestUnlockDto = { type: "afterGameStart", durationMs: 30 * 60_000 };
 
 export const cancunHunt: HuntSetupDto = {
   id: "cancun",
@@ -141,7 +141,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 10,
       answer: { type: "media" },
-      unlock: afterAnyStartingTask,
+      unlock: { type: "atStart" },
       hints: [],
     },
     {
@@ -152,7 +152,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 10,
       answer: { type: "media" },
-      unlock: afterAnyStartingTask,
+      unlock: { type: "atStart" },
       hints: [],
     },
     {
@@ -164,7 +164,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 10,
       answer: { type: "media" },
-      unlock: afterAnyStartingTask,
+      unlock: { type: "atStart" },
       hints: [],
     },
     {
@@ -175,7 +175,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 10,
       answer: { type: "media" },
-      unlock: afterAnyStartingTask,
+      unlock: { type: "atStart" },
       hints: [],
     },
     {
@@ -186,7 +186,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 10,
       answer: { type: "media" },
-      unlock: afterAnyStartingTask,
+      unlock: { type: "atStart" },
       hints: [],
     },
     {
@@ -197,7 +197,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 10,
       answer: { type: "media" },
-      unlock: afterAnyStartingTask,
+      unlock: { type: "atStart" },
       hints: [],
     },
     {
@@ -208,7 +208,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 50,
       answer: { type: "media" },
-      unlock: afterOneHour,
+      unlock: afterHalfAnHour,
       hints: [],
     },
     {
@@ -219,7 +219,7 @@ export const cancunHunt: HuntSetupDto = {
       images: [],
       points: 50,
       answer: { type: "media" },
-      unlock: afterOneHour,
+      unlock: afterHalfAnHour,
       hints: [],
     },
   ],
