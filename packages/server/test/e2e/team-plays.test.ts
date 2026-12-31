@@ -124,7 +124,7 @@ test("a team plays a game from its link", async () => {
   expect(afterPhoto.value.score).toBe(28);
 
   const trip = { gameId: "trip" };
-  const [travellers] = await createGame(server, trip.gameId, { ...newGame, huntId: "cancun" });
+  const [travellers] = await createGame(server, trip.gameId, { ...newGame, huntId: "cancun-demo" });
   await server.hostClient.api.host.games[":gameId"].start.$post({ param: trip, json: {} });
   const tripProgress = await player.progress.$get({
     param: { ...trip, teamId: travellers?.id ?? "", playerId: "ana" },

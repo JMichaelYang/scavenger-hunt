@@ -7,6 +7,7 @@ export { defaultTheme };
 
 const themeLoaders = new Map<string, () => Promise<{ theme: Theme }>>([
   ["cancun", () => import("../cancun/theme/theme")],
+  ["cancun-demo", () => import("../cancun/theme/theme")],
 ]);
 
 export async function loadTheme(huntId: string): Promise<Theme> {

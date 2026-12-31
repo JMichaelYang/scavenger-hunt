@@ -34,7 +34,7 @@ export const theme: Theme = {
     start: "Tap to start",
     waiting: "Hold tight",
     passed: "Task passed!",
-    ended: "Time’s up!",
+    ended: "Time’s up! Meet in the lobby",
   },
   pictures: { landing, team, waiting },
 };
